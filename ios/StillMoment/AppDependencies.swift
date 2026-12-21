@@ -38,6 +38,8 @@ struct AppDependencies {
     let searchHistoryStore: SearchHistoryStore
     let guidedSettingsRepository: GuidedSettingsRepository
     let waveformProvider: WaveformProviderProtocol
+    /// The spoken text of the library for the search (ios-067)
+    let transcriptProvider: MeditationTranscriptProviderProtocol
     let downloadService: AudioDownloadServiceProtocol
     /// Resolves a shared Apple Podcasts episode to its audio file (shared-128)
     let episodeResolver: PodcastEpisodeResolverProtocol
@@ -88,6 +90,7 @@ struct AppDependencies {
             searchHistoryStore: UserDefaultsSearchHistoryStore(userDefaults: userDefaults),
             guidedSettingsRepository: GuidedMeditationSettingsRepository(userDefaults: userDefaults),
             waveformProvider: Self.makeWaveformProvider(meditationService, baseDirectory: baseDirectory),
+            transcriptProvider: Self.makeTranscriptProvider(meditationService, coordinator, baseDirectory),
             downloadService: AudioDownloadService(),
             episodeResolver: ApplePodcastsEpisodeResolver(),
             makeGongPlayer: makeGongPlayer,
@@ -110,6 +113,31 @@ struct AppDependencies {
             generationService: WaveformGenerationService(),
             cacheService: WaveformCacheService(baseDirectory: baseDirectory),
             meditationService: meditationService
+        )
+    }
+
+    /// The one provider of spoken text (ios-067). Builds nothing but the object graph:
+    /// stored texts are loaded on first use, off the main thread.
+    @MainActor
+    private static func makeTranscriptProvider(
+        _ meditationService: GuidedMeditationServiceProtocol,
+        _ coordinator: AudioSessionCoordinatorProtocol,
+        _ baseDirectory: URL
+    ) -> MeditationTranscriptProvider {
+        // The only availability check of the feature: everything else asks the service at
+        // runtime what the device can recognize (ADR-005)
+        let transcriptionService: TranscriptionServiceProtocol =
+            if #available(iOS 26.0, *) {
+                SpeechAnalyzerTranscriptionService()
+            } else {
+                UnavailableTranscriptionService()
+            }
+        return MeditationTranscriptProvider(
+            transcriptionService: transcriptionService,
+            conditionsProvider: SystemDeviceConditionsProvider(coordinator: coordinator),
+            meditationService: meditationService,
+            baseDirectory: baseDirectory,
+            appLanguage: TranscriptLanguage(appLocalization: Bundle.main.preferredLocalizations.first)
         )
     }
 
@@ -153,7 +181,8 @@ extension AppDependencies {
             audioService: self.audioService,
             meditationSourceRepository: self.meditationSourceRepository,
             searchHistoryStore: self.searchHistoryStore,
-            waveformProvider: self.waveformProvider
+            waveformProvider: self.waveformProvider,
+            transcriptProvider: self.transcriptProvider
         )
     }
 

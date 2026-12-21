@@ -10,12 +10,15 @@ import SwiftUI
 /// Zeigt die flachen Treffer einer Bibliotheks-Suche.
 ///
 /// Pro Zeile: Titel + Lehrer/Dauer-Untertitel + Play-Button. Match-Highlight
-/// in beiden Texten. Swipe-Actions identisch zur normalen Liste.
+/// in beiden Texten. Swipe-Actions identisch zur normalen Liste. Braucht ein Treffer den
+/// gesprochenen Text, steht darunter ein Ausschnitt um die Fundstelle (ios-067).
 struct SearchResultsListView: View {
     let meditations: [GuidedMeditation]
     /// Gesamtbestand der Bibliothek — zweite Zahl der Zaehlzeile (shared-081).
     let totalCount: Int
     let query: String
+    /// Ausschnitt aus dem gesprochenen Text je Meditation — nur fuer Treffer, die ihn brauchen (ios-067).
+    let snippets: [UUID: String]
     let previewingMeditationId: UUID?
     let previewCurrentTime: TimeInterval
     let previewDuration: TimeInterval
@@ -86,6 +89,9 @@ struct SearchResultsListView: View {
                         Text(meditation.formattedDuration)
                             .textStyle(.caption, color: \.textSecondary)
                     }
+                    if let snippet = self.snippets[meditation.id] {
+                        self.snippetLine(snippet)
+                    }
                 }
                 Spacer()
                 self.playButton(for: meditation)
@@ -104,6 +110,20 @@ struct SearchResultsListView: View {
         .cardRowBackground()
         .animation(.easeInOut(duration: 0.25), value: isThisPreviewing)
         .accessibilityIdentifier("library.search.row.\(meditation.id.uuidString)")
+    }
+
+    /// Wenige gesprochene Woerter um die Fundstelle, hoechstens zwei Zeilen.
+    private func snippetLine(_ snippet: String) -> some View {
+        HighlightedText(text: snippet, query: self.query, isSpokenText: true)
+            .textStyle(.caption, color: \.textSecondary)
+            .lineLimit(2)
+            .accessibilityLabel(String(
+                format: NSLocalizedString(
+                    "accessibility.library.search.spokenText",
+                    comment: "VoiceOver: snippet of the spoken text of a search hit"
+                ),
+                snippet
+            ))
     }
 
     private func playButton(for meditation: GuidedMeditation) -> some View {

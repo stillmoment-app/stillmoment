@@ -20,7 +20,8 @@ private func previewLibrary(meditations: [GuidedMeditation]) -> some View {
         audioService: MockPreviewAudioService(),
         meditationSourceRepository: dependencies.meditationSourceRepository,
         searchHistoryStore: dependencies.searchHistoryStore,
-        waveformProvider: PreviewWaveformProvider()
+        waveformProvider: PreviewWaveformProvider(),
+        transcriptProvider: PreviewMeditationTranscriptProvider()
     )
     return NavigationStack {
         GuidedMeditationsListView(viewModel: viewModel, dependencies: dependencies)

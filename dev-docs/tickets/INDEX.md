@@ -22,7 +22,9 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 
 ### iOS
 
-_Keine Tickets._
+| Nr | Ticket | Phase | Status | Abhaengigkeit |
+|----|--------|-------|--------|---------------|
+| [ios-067](ios/ios-067-gesprochener-text-in-der-suche.md) | Gesprochener Text in der Bibliothekssuche | 3-Feature | [~] | - |
 
 ### Android
 

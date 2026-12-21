@@ -57,6 +57,7 @@ final class AppDependenciesTests: XCTestCase {
         XCTAssertTrue(dependencies.audioService is AudioService)
         XCTAssertTrue(dependencies.waveformProvider is WaveformProvider)
         XCTAssertTrue(dependencies.meditationService is GuidedMeditationService)
+        XCTAssertTrue(dependencies.transcriptProvider is MeditationTranscriptProvider)
     }
 
     func testTimerAndPlayerShareOneAudioSessionCoordinator() throws {
@@ -105,6 +106,18 @@ final class AppDependenciesTests: XCTestCase {
         // Then — both used the same provider, so in-flight generation is de-duplicated app-wide
         XCTAssertEqual(mocked.waveformProvider.removedCachedIds, [Self.meditation.id])
         XCTAssertEqual(mocked.waveformProvider.waveformCallCount, 1)
+    }
+
+    func testLibraryTalksToTheSharedTranscriptProvider() {
+        // Given
+        let mocked = MockedAppDependencies()
+        let library = mocked.dependencies.makeGuidedListViewModel()
+
+        // When — the library deletes a meditation
+        library.deleteMeditation(Self.meditation)
+
+        // Then — its spoken text is dropped in the one provider of the app (ios-067)
+        XCTAssertEqual(mocked.transcriptProvider.removedIds, [Self.meditation.id])
     }
 
     func testLibraryAndPlayerReadTheSameLibrary() async {

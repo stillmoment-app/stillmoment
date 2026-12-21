@@ -165,7 +165,8 @@ final class LibrarySearchViewModelTests: XCTestCase {
             audioService: MockAudioService(),
             meditationSourceRepository: MockMeditationSourceRepository(),
             searchHistoryStore: self.mockHistoryStore,
-            waveformProvider: MockWaveformProvider()
+            waveformProvider: MockWaveformProvider(),
+            transcriptProvider: MockMeditationTranscriptProvider()
         )
     }
 

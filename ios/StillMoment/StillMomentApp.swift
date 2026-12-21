@@ -149,7 +149,17 @@ struct StillMomentApp: App {
 
                         // App Settings Tab
                         NavigationStack {
+                            #if DEBUG
+                            AppSettingsView(
+                                settingsRepository: self.dependencies.guidedSettingsRepository,
+                                debugTranscripts: DebugTranscriptsView.Services(
+                                    transcriptProvider: self.dependencies.transcriptProvider,
+                                    meditationService: self.dependencies.meditationService
+                                )
+                            )
+                            #else
                             AppSettingsView(settingsRepository: self.dependencies.guidedSettingsRepository)
+                            #endif
                         }
                         .tabItem {
                             Label("tab.settings", systemImage: "slider.horizontal.3")

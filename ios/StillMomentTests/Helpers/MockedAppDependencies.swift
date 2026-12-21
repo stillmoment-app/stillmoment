@@ -20,11 +20,13 @@ struct MockedAppDependencies {
     init() {
         let audioService = MockAudioService()
         let waveformProvider = MockWaveformProvider()
+        let transcriptProvider = MockMeditationTranscriptProvider()
         let meditationService = MockGuidedMeditationService()
         let playerService = MockAudioPlayerService()
 
         self.audioService = audioService
         self.waveformProvider = waveformProvider
+        self.transcriptProvider = transcriptProvider
         self.meditationService = meditationService
         self.playerService = playerService
         self.dependencies = AppDependencies(
@@ -41,6 +43,7 @@ struct MockedAppDependencies {
             searchHistoryStore: MockSearchHistoryStore(),
             guidedSettingsRepository: MockGuidedMeditationSettingsRepository(),
             waveformProvider: waveformProvider,
+            transcriptProvider: transcriptProvider,
             downloadService: MockAudioDownloadService(),
             episodeResolver: MockPodcastEpisodeResolver(),
             makeGongPlayer: { MockMeditationGongPlayer() },
@@ -54,6 +57,7 @@ struct MockedAppDependencies {
 
     let audioService: MockAudioService
     let waveformProvider: MockWaveformProvider
+    let transcriptProvider: MockMeditationTranscriptProvider
     let meditationService: MockGuidedMeditationService
     let playerService: MockAudioPlayerService
     let dependencies: AppDependencies

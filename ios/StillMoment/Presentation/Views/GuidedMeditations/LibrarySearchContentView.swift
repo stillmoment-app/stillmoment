@@ -41,6 +41,7 @@ struct LibrarySearchContentView<IdleContent: View>: View {
                 meditations: self.viewModel.visibleMeditations,
                 totalCount: self.viewModel.meditations.count,
                 query: self.viewModel.searchQuery,
+                snippets: self.viewModel.searchSnippets,
                 previewingMeditationId: self.viewModel.previewingMeditationId,
                 previewCurrentTime: self.viewModel.previewCurrentTime,
                 previewDuration: self.viewModel.previewDuration,

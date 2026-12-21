@@ -326,6 +326,7 @@
 "accessibility.library.search.field" = "Bibliothek durchsuchen";
 "accessibility.library.search.clear" = "Eingabe löschen";
 "accessibility.library.search.cancel" = "Suche abbrechen";
+"accessibility.library.search.spokenText" = "Gesprochener Text: %@";
 
 // MARK: - Library Dauer-Filter (shared-081)
 
