@@ -90,30 +90,32 @@ final class LibrarySpokenTextSearchViewModelTests: XCTestCase {
 
     // MARK: - Erkennung anstossen und aufraeumen
 
-    func testLoadingTheLibraryAsksToTranscribeIt() async {
-        // Given
+    func testAMigratedLibraryIsCaughtUpOnceItIsStored() async {
+        // Given — a library waiting for its migration (the provider leaves it alone meanwhile)
         let meditation = self.makeMeditation(name: "Abendruhe", teacher: "Tara Brach")
         self.mockMeditationService.meditations = [meditation]
+        self.mockMeditationService.mockNeedsMigration = true
 
         // When
         await self.sut.loadMeditations()
 
         // Then
-        XCTAssertEqual(self.mockTranscriptProvider.keptLibraries, [[meditation]])
+        XCTAssertEqual(self.mockTranscriptProvider.catchUpCount, 1)
     }
 
-    func testLibraryThatFailsToLoadIsNotReportedAsEmpty() async {
+    func testALibraryThatFailsToLoadAfterItsMigrationIsNotCaughtUp() async {
         // Given
+        self.mockMeditationService.mockNeedsMigration = true
         self.mockMeditationService.loadShouldThrow = true
 
         // When
         await self.sut.loadMeditations()
 
-        // Then — eine nicht ladbare Bibliothek darf nicht wie eine leere aussehen
-        XCTAssertTrue(self.mockTranscriptProvider.keptLibraries.isEmpty)
+        // Then
+        XCTAssertEqual(self.mockTranscriptProvider.catchUpCount, 0)
     }
 
-    func testFinishedImportAsksToTranscribeTheLibraryIncludingTheNewMeditation() async {
+    func testFinishedImportIsCaughtUpOnceTheNewMeditationIsStored() async {
         // Given
         let existing = self.makeMeditation(name: "Abendruhe", teacher: "Tara Brach")
         self.mockMeditationService.meditations = [existing]
@@ -122,12 +124,41 @@ final class LibrarySpokenTextSearchViewModelTests: XCTestCase {
             XCTFail("Edit-Sheet sollte mit Draft geoeffnet sein")
             return
         }
+        var storedAtCatchUp: [UUID] = []
+        let service = self.mockMeditationService
+        self.mockTranscriptProvider.onCatchUp = { storedAtCatchUp = service?.meditations.map(\.id) ?? [] }
 
         // When
         self.sut.handleEditSheetSave(draft)
 
+        // Then — the provider reads the stored library, so the import must be stored first
+        XCTAssertEqual(self.mockTranscriptProvider.catchUpCount, 1)
+        XCTAssertEqual(storedAtCatchUp, [existing.id, draft.id])
+    }
+
+    func testAnEditedMeditationIsCaughtUpOnceTheChangeIsStored() {
+        // Given
+        let meditation = self.makeMeditation(name: "Abendruhe", teacher: "Tara Brach")
+        self.mockMeditationService.meditations = [meditation]
+        var storedNames: [String] = []
+        let service = self.mockMeditationService
+        self.mockTranscriptProvider.onCatchUp = { storedNames = service?.meditations.map(\.name) ?? [] }
+
+        // When
+        let edited = GuidedMeditation(
+            id: meditation.id,
+            localFilePath: meditation.localFilePath ?? "",
+            fileName: meditation.fileName,
+            duration: meditation.duration,
+            teacher: meditation.teacher,
+            name: "Morgenruhe",
+            dateAdded: meditation.dateAdded
+        )
+        self.sut.updateMeditation(edited)
+
         // Then
-        XCTAssertEqual(self.mockTranscriptProvider.keptLibraries.map { $0.map(\.id) }, [[existing.id, draft.id]])
+        XCTAssertEqual(self.mockTranscriptProvider.catchUpCount, 1)
+        XCTAssertEqual(storedNames, ["Morgenruhe"])
     }
 
     func testDeletingAMeditationRemovesItsSpokenText() {

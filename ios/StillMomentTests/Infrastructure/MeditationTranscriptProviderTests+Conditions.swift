@@ -13,7 +13,7 @@ extension MeditationTranscriptProviderTests {
     func testStartingTimerMeditationOrPreviewDoesNotCancelTheRunningJob() async {
         // Given — a recognition is in progress in the open app
         let meditation = self.makeMeditation("lang.mp3")
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
         await self.waitForRun(1)
 
         // When — the user starts something that plays
@@ -29,7 +29,7 @@ extension MeditationTranscriptProviderTests {
         // Given — a recognition is in progress
         let first = self.makeMeditation("first.mp3", addedAt: 2)
         let second = self.makeMeditation("second.mp3", addedAt: 1)
-        self.sut.keepTranscribed([first, second])
+        self.changeLibrary([first, second])
         await self.waitForRun(1)
 
         // When — a meditation runs and the user locks the screen
@@ -46,7 +46,7 @@ extension MeditationTranscriptProviderTests {
         self.conditions.change(to: MockDeviceConditionsProvider.meditationWithScreenLocked)
 
         // When — the library reports a meditation without spoken text
-        self.sut.keepTranscribed([self.makeMeditation("new.mp3")])
+        self.changeLibrary([self.makeMeditation("new.mp3")])
 
         // Then — it is recognized right away
         await self.waitForRun(1)
@@ -57,7 +57,7 @@ extension MeditationTranscriptProviderTests {
         // Given — recognition runs during a meditation with the screen locked
         self.conditions.change(to: MockDeviceConditionsProvider.meditationWithScreenLocked)
         let meditation = self.makeMeditation("long.mp3")
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
         await self.waitForRun(1)
 
         // When — the meditation ends while the screen stays locked
@@ -80,7 +80,7 @@ extension MeditationTranscriptProviderTests {
     func testLowPowerModeCancelsTheJobEvenDuringAMeditation() async {
         // Given — recognition runs during a meditation with the screen locked
         self.conditions.change(to: MockDeviceConditionsProvider.meditationWithScreenLocked)
-        self.sut.keepTranscribed([self.makeMeditation()])
+        self.changeLibrary([self.makeMeditation()])
         await self.waitForRun(1)
 
         // When — Low Power Mode is switched on
@@ -96,7 +96,7 @@ extension MeditationTranscriptProviderTests {
         // Given — both languages available, the second probe is in progress
         self.engine.availabilities = [.german: .ready, .english: .ready]
         let meditation = self.makeMeditation("lang.mp3")
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
         await self.waitForRun(1)
         self.engine.finish(confidence: 0.9)
         await self.waitForRun(2)
@@ -128,7 +128,7 @@ extension MeditationTranscriptProviderTests {
         let long = self.makeMeditation("long.mp3", addedAt: 3)
         let second = self.makeMeditation("second.mp3", addedAt: 2)
         let third = self.makeMeditation("third.mp3", addedAt: 1)
-        self.sut.keepTranscribed([long, second, third])
+        self.changeLibrary([long, second, third])
         await self.waitForRun(1)
         self.conditions.change(to: MockDeviceConditionsProvider.inBackground)
         await self.waitUntil("run cancelled") { self.engine.runsInProgress == 0 }
@@ -161,8 +161,8 @@ extension MeditationTranscriptProviderTests {
         // When — first one meditation is imported, then a second one
         let first = self.makeMeditation("first.mp3", addedAt: 1)
         let second = self.makeMeditation("second.mp3", addedAt: 2)
-        self.sut.keepTranscribed([known, first])
-        self.sut.keepTranscribed([known, first, second])
+        self.changeLibrary([known, first])
+        self.changeLibrary([known, first, second])
 
         // Then — nothing began in between: once the mode is off, the newest import is the first job
         self.conditions.change(to: MockDeviceConditionsProvider.favourable)
@@ -173,14 +173,14 @@ extension MeditationTranscriptProviderTests {
     func testNothingStartsWhileTheAppIsInTheBackgroundWithoutAudio() async {
         // Given — a job is in progress when the user leaves the app
         let running = self.makeMeditation("running.mp3", addedAt: 1)
-        self.sut.keepTranscribed([running])
+        self.changeLibrary([running])
         await self.waitForRun(1)
         self.conditions.change(to: MockDeviceConditionsProvider.inBackground)
         await self.waitUntil("run cancelled") { self.engine.runsInProgress == 0 }
 
         // When — a file shared into the app is imported while it is still in the background
         let shared = self.makeMeditation("shared.mp3", addedAt: 2)
-        self.sut.keepTranscribed([running, shared])
+        self.changeLibrary([running, shared])
 
         // Then — recognition only continues when the app is open again
         self.conditions.change(to: MockDeviceConditionsProvider.favourable)

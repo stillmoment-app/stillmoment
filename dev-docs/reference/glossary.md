@@ -226,7 +226,8 @@ Treffer im gesprochenen Text einen Ausschnitt mit hervorgehobener Fundstelle.
 **Beschreibung:**
 Das, was in einer Meditation gesprochen wird, einmal auf dem Gerät erkannt und gemerkt, damit
 die Suche es findet. Der Text entsteht ohne Zutun: nach dem Import für die neue Meditation,
-für den Bestand nach und nach, immer nur eine Meditation zur Zeit. Wo das Gerät keine
+für den Bestand nach und nach, immer nur eine Meditation zur Zeit — auch wenn die Bibliothek
+in dieser Sitzung nie geöffnet wird (die App startet im zuletzt gewählten Tab). Wo das Gerät keine
 Erkennung kann, gibt es keinen gesprochenen Text, und nichts weist darauf hin.
 
 **Fachlich Erklärungsbedürftiges:**

@@ -10,16 +10,19 @@ import Foundation
 @MainActor
 final class MockMeditationTranscriptProvider: MeditationTranscriptProviderProtocol {
     private let snapshotSubject = CurrentValueSubject<TranscriptSnapshot, Never>(.empty)
-    /// Every library handed to `keepTranscribed`, in call order
-    private(set) var keptLibraries: [[GuidedMeditation]] = []
+    /// How often `catchUp()` was called
+    private(set) var catchUpCount = 0
     private(set) var removedIds: [UUID] = []
+    /// Runs on every `catchUp()` — lets a test see what was stored at that moment.
+    var onCatchUp: (() -> Void)?
 
     var snapshotPublisher: AnyPublisher<TranscriptSnapshot, Never> {
         self.snapshotSubject.eraseToAnyPublisher()
     }
 
-    func keepTranscribed(_ library: [GuidedMeditation]) {
-        self.keptLibraries.append(library)
+    func catchUp() {
+        self.catchUpCount += 1
+        self.onCatchUp?()
     }
 
     func remove(id: UUID) {

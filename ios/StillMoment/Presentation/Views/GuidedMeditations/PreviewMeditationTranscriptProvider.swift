@@ -24,7 +24,7 @@ final class PreviewMeditationTranscriptProvider: MeditationTranscriptProviderPro
         Just(self.snapshot).eraseToAnyPublisher()
     }
 
-    func keepTranscribed(_: [GuidedMeditation]) {}
+    func catchUp() {}
 
     func remove(id _: UUID) {}
 

@@ -34,6 +34,8 @@ final class MockGuidedMeditationService: GuidedMeditationServiceProtocol {
         if self.loadShouldThrow {
             throw GuidedMeditationError.persistenceFailed(reason: "Mock error")
         }
+        // Like the real service, a successful load performs a pending migration
+        self.mockNeedsMigration = false
         return self.meditations
     }
 

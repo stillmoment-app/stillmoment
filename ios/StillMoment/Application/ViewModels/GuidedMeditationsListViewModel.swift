@@ -221,6 +221,9 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             Logger.guidedMeditation.info("Migration needed, starting async migration")
             try? await Task.sleep(nanoseconds: 100_000_000) // 0.1s — overlay sichtbar machen
             await self.performLoad()
+            // The transcript provider leaves a library waiting for its migration alone; once the
+            // migration is stored, it catches up (ios-067)
+            if !self.meditationService.needsMigration() { self.transcriptProvider.catchUp() }
             self.isMigrating = false
         } else {
             await self.performLoad()
@@ -230,20 +233,16 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     /// Performs the actual load operation
     private func performLoad() async {
         self.isLoading = true
+        defer { self.isLoading = false }
         self.errorMessage = nil
 
         do {
             self.meditations = try self.meditationService.loadMeditations()
             Logger.guidedMeditation.info("Loaded \(self.meditations.count) meditations")
-            // Catch up on meditations without spoken text (ios-067). Only after a successful
-            // load — a library that failed to load must not look like an empty one.
-            self.transcriptProvider.keepTranscribed(self.meditations)
         } catch {
             Logger.guidedMeditation.error("Failed to load meditations", error: error)
             self.errorMessage = NSLocalizedString("error.meditationsLoadFailed", comment: "Failed to load meditations")
         }
-
-        self.isLoading = false
     }
 
     /// Startet einen Import via DocumentPicker.
@@ -357,8 +356,9 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             // Precompute the waveform in the background so the trim editor opens instantly
             // later (shared-107). Fire-and-forget — the import does not wait for it.
             self.waveformProvider.precompute(for: imported)
-            // Recognize the spoken text of the new meditation in the background (ios-067).
-            self.transcriptProvider.keepTranscribed(self.meditations)
+            // Recognize the spoken text of the new meditation in the background (ios-067) —
+            // after it is stored, since the provider reads the stored library.
+            self.transcriptProvider.catchUp()
             Logger.guidedMeditation.info(
                 "Successfully imported meditation",
                 metadata: ["fileName": pending.url.lastPathComponent]
@@ -408,6 +408,8 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             try self.meditationService.updateMeditation(meditation)
             // Reload to get sorted list
             self.meditations = try self.meditationService.loadMeditations()
+            // The provider reads the stored library — let it see the change (ios-067)
+            self.transcriptProvider.catchUp()
             Logger.guidedMeditation.info("Updated meditation", metadata: ["id": meditation.id.uuidString])
         } catch {
             Logger.guidedMeditation.error("Failed to update meditation", error: error)

@@ -56,8 +56,8 @@ final class MeditationTranscriptProviderTests: XCTestCase {
         // Given
         let meditation = self.makeMeditation("felsen.mp3")
 
-        // When — the library reports the import and the engine recognizes the file
-        self.sut.keepTranscribed([meditation])
+        // When — the import is stored and the engine recognizes the file
+        self.changeLibrary([meditation])
         await self.waitForRun(1)
         self.engine.finish(text: "Ein Felsen am Meer", confidence: 0.8)
 
@@ -94,7 +94,7 @@ final class MeditationTranscriptProviderTests: XCTestCase {
         let library = [self.makeMeditation("a.mp3"), self.makeMeditation("b.mp3"), self.makeMeditation("c.mp3")]
 
         // When — all of them are caught up
-        self.sut.keepTranscribed(library)
+        self.changeLibrary(library)
         for run in 1...3 {
             await self.waitForRun(run)
             XCTAssertEqual(self.engine.runsInProgress, 1)
@@ -129,9 +129,9 @@ final class MeditationTranscriptProviderTests: XCTestCase {
         let meditation = self.makeMeditation()
         await self.recognize(meditation, text: "Stille")
 
-        // When — the library is reported empty (as before loading, or after a failed load),
+        // When — the stored library is empty (say, everything was deleted elsewhere),
         // and afterwards another meditation is recognized
-        self.sut.keepTranscribed([])
+        self.changeLibrary([])
         await self.recognize(self.makeMeditation("other.mp3"))
 
         // Then — the stored text is untouched
@@ -168,10 +168,16 @@ final class MeditationTranscriptProviderTests: XCTestCase {
         )
     }
 
+    /// Stores a library, as an import or edit would, and lets the provider catch up on it.
+    func changeLibrary(_ library: [GuidedMeditation]) {
+        self.meditationService.meditations = library
+        self.sut.catchUp()
+    }
+
     /// Lets the provider recognize one meditation from start to finish (one language available).
     func recognize(_ meditation: GuidedMeditation, text: String = "spoken text") async {
         let runsBefore = self.engine.calls.count
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
         await self.waitForRun(runsBefore + 1)
         self.engine.finish(text: text)
         await self.waitUntil("\(meditation.fileName) recognized") { self.snapshot.spokenTexts[meditation.id] != nil }

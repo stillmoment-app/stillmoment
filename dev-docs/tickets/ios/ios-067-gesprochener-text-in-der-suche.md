@@ -46,6 +46,7 @@ Kein Schalter, kein Fortschritt, kein Hinweis auf fehlende Unterstuetzung.
 
 - [ ] Nach dem Import wird die neue Meditation ohne Zutun erkannt und ist danach ueber ihren gesprochenen Text auffindbar
 - [ ] Meditationen, die schon vor dem Update in der Bibliothek waren, werden nach und nach nachgeholt, immer nur eine zur Zeit
+- [ ] Das Nachholen beginnt auch, wenn die App im Timer oder in den Einstellungen startet und die Bibliothek nie geoeffnet wird
 - [ ] Die Sprache wird ohne Zutun gewaehlt: Deutsch und Englisch werden angetestet, die sicherer erkannte Sprache gewinnt; kann das Geraet nur eine der beiden, wird diese genommen
 - [ ] Erkannt wird im Vordergrund, egal ob etwas spielt, und waehrend eines Timers oder einer gefuehrten Meditation auch bei gesperrtem Bildschirm; geht die App ohne laufende Meditation in den Hintergrund, bricht die laufende Erkennung ab und wird spaeter neu begonnen. Kontrollzentrum oder ein Hinweis des Systems brechen nichts ab
 - [ ] Im Stromsparmodus und bei warmem Geraet wird nicht erkannt
@@ -81,8 +82,11 @@ Die echte Spracherkennung laeuft nicht im Simulator und nicht in CI. Geprueft wi
 11. App mit grosser bestehender Bibliothek einige Minuten in der Bibliothek offen lassen. Erwartung: Meditationen werden nacheinander fertig, Geraet wird nicht auffaellig warm.
 12. VoiceOver einschalten, nach einem nur gesprochenen Wort suchen und den Treffer ansteuern. Erwartung: VoiceOver liest den Ausschnitt mit seinem erklaerenden Vorsatz vor (DE und EN pruefen).
 13. Meditation importieren, in der erst nach mehr als drei Minuten Musik gesprochen wird (am besten in der Sprache, die nicht die Sprache der App ist). Erwartung: richtige Sprache, Text plausibel.
+14. Mit unerkannten Meditationen in der Bibliothek in den Timer-Tab wechseln, die App beenden und neu starten (sie startet im Timer), die Bibliothek nicht oeffnen. Eine Timer-Meditation starten und den Bildschirm sperren. Erwartung: danach stehen im Debug-Bildschirm weitere Meditationen als fertig; im Log steht beim Start „Transcription read the library" mit der Zahl der Meditationen, nicht „library=0".
 
 Der Schutz bei warmem Geraet laesst sich nicht von Hand ausloesen; er ist nur ueber die Tests zu `DeviceConditions` belegt.
+
+Bekannte Grenze: Wartet eine alte Bibliothek noch auf ihre Umstellung auf lokale Dateien, beginnt das Nachholen erst, nachdem die Bibliothek einmal geoeffnet wurde — die Umstellung zeigt der Bibliothek-Tab an (siehe ADR-005).
 
 ---
 

@@ -120,6 +120,31 @@ final class AppDependenciesTests: XCTestCase {
         XCTAssertEqual(mocked.transcriptProvider.removedIds, [Self.meditation.id])
     }
 
+    func testLaunchStartsCatchingUpWithoutTheLibraryScreen() async {
+        // Given — a stored meditation without spoken text, and the app's wiring around a real
+        // transcript provider
+        let engine = MockTranscriptionService()
+        let baseDirectory = self.storage.baseDirectory
+        let mocked = MockedAppDependencies { meditationService in
+            MeditationTranscriptProvider(
+                transcriptionService: engine,
+                conditionsProvider: MockDeviceConditionsProvider(),
+                meditationService: meditationService,
+                baseDirectory: baseDirectory,
+                appLanguage: .german
+            )
+        }
+        mocked.meditationService.meditations = [Self.meditation]
+
+        // When — the app launches; no screen is ever built (it opens in the timer tab)
+        mocked.dependencies.startLaunchWork()
+
+        // Then — recognition of the stored meditation starts (ios-067)
+        await self.waitUntil("recognition started", on: engine.activity) { engine.calls.count == 1 }
+        XCTAssertEqual(engine.calls.map(\.fileName), [Self.meditation.fileName])
+        engine.cancelAllRuns()
+    }
+
     func testLibraryAndPlayerReadTheSameLibrary() async {
         // Given — the library holds one meditation
         let mocked = MockedAppDependencies()

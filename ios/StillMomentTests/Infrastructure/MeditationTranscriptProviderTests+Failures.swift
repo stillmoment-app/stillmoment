@@ -17,7 +17,7 @@ extension MeditationTranscriptProviderTests {
         let broken = self.makeMeditation("broken.mp3", addedAt: 3)
         let fine = self.makeMeditation("fine.mp3", addedAt: 2)
         let later = self.makeMeditation("later.mp3", addedAt: 1)
-        self.sut.keepTranscribed([broken, fine])
+        self.changeLibrary([broken, fine])
         await self.waitForRun(1)
         self.engine.fail()
 
@@ -25,7 +25,7 @@ extension MeditationTranscriptProviderTests {
         await self.waitForRun(2)
         self.engine.finish()
         await self.waitUntil("fine recognized") { self.snapshot.spokenTexts[fine.id] != nil }
-        self.sut.keepTranscribed([broken, fine, later])
+        self.changeLibrary([broken, fine, later])
 
         // Then — the failed one waits for a later session, although it would come first
         await self.waitForRun(3)
@@ -60,7 +60,7 @@ extension MeditationTranscriptProviderTests {
 
         // When — the app starts again and the library is caught up
         self.startProvider()
-        self.sut.keepTranscribed([broken, self.makeMeditation("fine.mp3", addedAt: 1)])
+        self.changeLibrary([broken, self.makeMeditation("fine.mp3", addedAt: 1)])
 
         // Then — the next job skips the broken one
         await self.waitForRun(4)
@@ -73,12 +73,11 @@ extension MeditationTranscriptProviderTests {
         let meditation = self.makeMeditation()
         await self.failOnce(meditation, expecting: .open(attempts: 1))
 
-        // When — the app starts again and the next attempt is cancelled because the user leaves the app
+        // When — the app starts again, retries on its own, and the retry is cancelled because
+        // the user leaves the app
         self.startProvider()
         await self.waitUntil("attempt remembered") { self.snapshot.states[meditation.id] == .open(attempts: 1) }
-        let runsBefore = self.engine.calls.count
-        self.sut.keepTranscribed([meditation])
-        await self.waitForRun(runsBefore + 1)
+        await self.waitForRun(2)
         self.conditions.change(to: MockDeviceConditionsProvider.inBackground)
         await self.waitUntil("retry cancelled") { self.engine.runsInProgress == 0 }
         self.startProvider()
@@ -96,13 +95,13 @@ extension MeditationTranscriptProviderTests {
         // When — the language model is not available on four occasions, more often than
         // failed attempts are allowed
         for run in 1...4 {
-            self.sut.keepTranscribed([meditation])
+            self.changeLibrary([meditation])
             await self.waitForRun(run)
             self.engine.fail(with: TranscriptionError.languageModelUnavailable)
         }
 
         // Then — the meditation is still open and recognized at the next occasion
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
         await self.waitForRun(5)
         XCTAssertNil(self.snapshot.states[meditation.id])
         self.engine.finish(text: "Endlich erkannt")
@@ -112,7 +111,7 @@ extension MeditationTranscriptProviderTests {
     func testACancelledJobIsNotAFailedAttempt() async {
         // Given
         let meditation = self.makeMeditation()
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
 
         // When — leaving the app cancels the job four times
         for run in 1...4 {
@@ -144,7 +143,7 @@ extension MeditationTranscriptProviderTests {
         let fine = self.makeMeditation("fine.mp3", addedAt: 1)
 
         // When
-        self.sut.keepTranscribed([missing, fine])
+        self.changeLibrary([missing, fine])
         await self.waitForRun(1)
 
         // Then — the engine never sees the missing one, the queue moves on
@@ -156,7 +155,7 @@ extension MeditationTranscriptProviderTests {
         // Given — a meditation is being recognized
         let deleted = self.makeMeditation("deleted.mp3", addedAt: 2)
         let other = self.makeMeditation("other.mp3", addedAt: 1)
-        self.sut.keepTranscribed([deleted, other])
+        self.changeLibrary([deleted, other])
         await self.waitForRun(1)
 
         // When — the user deletes it
@@ -182,9 +181,9 @@ extension MeditationTranscriptProviderTests {
 
         // When — the library reports a new import, twice
         let imported = self.makeMeditation("imported.mp3")
-        self.sut.keepTranscribed([known, imported])
+        self.changeLibrary([known, imported])
         await self.waitUntil("asked once") { self.engine.availabilityQueries.count == queriesBefore + 2 }
-        self.sut.keepTranscribed([known, imported])
+        self.changeLibrary([known, imported])
         await self.waitUntil("asked twice") { self.engine.availabilityQueries.count == queriesBefore + 4 }
 
         // Then — the old text is searchable, the import was never handed to the engine
@@ -223,9 +222,11 @@ extension MeditationTranscriptProviderTests {
         // ... and the library reports an import, on two occasions (the second one is only
         // looked at once the first is over and done with)
         let imported = self.makeMeditation("imported.mp3")
-        provider.keepTranscribed([known, imported])
+        self.meditationService.meditations = [known, imported]
+        provider.catchUp()
         await self.waitUntil("asked once", on: events) { unavailable.availabilityQueries.count == 2 }
-        provider.keepTranscribed([known, imported])
+        self.meditationService.meditations = [known, imported]
+        provider.catchUp()
         await self.waitUntil("asked twice", on: events) { unavailable.availabilityQueries.count == 4 }
 
         // Then — the old text is searchable; the import was never handed to the service and
@@ -247,7 +248,7 @@ extension MeditationTranscriptProviderTests {
         XCTAssertEqual(self.snapshot.spokenTexts[meditation.id]?.original, "Alter Text")
 
         // When — the library is caught up
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
         await self.waitForRun(1)
         self.engine.finish(text: "Neuer Text")
 
@@ -262,7 +263,7 @@ extension MeditationTranscriptProviderTests {
         let meditation = self.makeMeditation()
         try self.storeTextInOlderFormat("Alter Text", for: meditation)
         self.startProvider()
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
         await self.waitForRun(1)
         self.engine.fail()
         await self.waitUntil("attempt counted") { self.snapshot.states[meditation.id] == .open(attempts: 1) }
@@ -286,7 +287,7 @@ extension MeditationTranscriptProviderTests {
         self.startProvider()
 
         // When — the library is caught up
-        self.sut.keepTranscribed([damaged, incomplete])
+        self.changeLibrary([damaged, incomplete])
         await self.waitForRun(1)
         self.engine.finish(text: "Neu erkannt")
         await self.waitForRun(2)
@@ -302,7 +303,7 @@ extension MeditationTranscriptProviderTests {
         // Given — one meditation is recognized, the recognition of another one fails
         let recognized = self.makeMeditation("recognized.mp3", addedAt: 2)
         let broken = self.makeMeditation("broken.mp3", addedAt: 1)
-        self.sut.keepTranscribed([recognized, broken])
+        self.changeLibrary([recognized, broken])
         await self.waitForRun(1)
         self.engine.finish(text: "Ein Felsen am Meer", confidence: 0.5)
         await self.waitForRun(2)
@@ -336,7 +337,7 @@ extension MeditationTranscriptProviderTests {
     /// Lets the recognition of a meditation fail once in the current app session.
     private func failOnce(_ meditation: GuidedMeditation, expecting state: TranscriptionState) async {
         let runsBefore = self.engine.calls.count
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
         await self.waitForRun(runsBefore + 1)
         self.engine.fail()
         await self.waitUntil("failed attempt counted") { self.snapshot.states[meditation.id] == state }

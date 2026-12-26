@@ -11,10 +11,11 @@ import OSLog
 
 /// Haelt den gesprochenen Text der Bibliothek bereit und laesst ihn nach und nach entstehen.
 ///
-/// Hinter der kleinen Schnittstelle liegt alles Uebrige: immer nur ein Auftrag zur Zeit,
-/// die Ablage je Meditation (`TranscriptFiles`) samt Zaehler der Fehlversuche und das Laden
-/// des Gespeicherten abseits des Main-Threads. Gearbeitet wird erst ab der ersten Nutzung,
-/// nie beim Aufbau des Objektgraphen.
+/// Hier liegt die Planung: welche Meditation als naechste dran ist (`TranscriptionPlan`),
+/// immer nur ein Auftrag zur Zeit, Abbrechen und Wiederaufnehmen nach den Geraetebedingungen.
+/// Die Bibliothek liest der Provider selbst aus dem gespeicherten Bestand. Eine Datei erkennt
+/// `TranscriptRecognizer`, was bekannt und gespeichert ist, haelt `TranscriptArchive`.
+/// Gearbeitet wird erst ab der ersten Nutzung, nie beim Aufbau des Objektgraphen.
 @MainActor
 final class MeditationTranscriptProvider: MeditationTranscriptProviderProtocol {
     // MARK: Lifecycle
@@ -22,7 +23,7 @@ final class MeditationTranscriptProvider: MeditationTranscriptProviderProtocol {
     /// - Parameters:
     ///   - transcriptionService: Erkennt eine Audiodatei in einer Sprache.
     ///   - conditionsProvider: Meldet, ob das Geraet gerade erkennen darf.
-    ///   - meditationService: Loest eine Meditation zu ihrer Audiodatei auf (`fileURL(for:)`).
+    ///   - meditationService: Die gespeicherte Bibliothek und die Audiodatei je Meditation.
     ///   - baseDirectory: Ordner, in dem der Unterordner `Transcripts` liegt.
     ///   - appLanguage: Die Sprache der App — sie wird zuerst angetestet und gewinnt bei Gleichstand.
     init(
@@ -32,31 +33,31 @@ final class MeditationTranscriptProvider: MeditationTranscriptProviderProtocol {
         baseDirectory: URL,
         appLanguage: TranscriptLanguage
     ) {
-        self.transcriptionService = transcriptionService
+        self.recognizer = TranscriptRecognizer(transcriptionService: transcriptionService, appLanguage: appLanguage)
         self.conditionsProvider = conditionsProvider
         self.meditationService = meditationService
-        self.files = TranscriptFiles(baseDirectory: baseDirectory)
-        self.appLanguage = appLanguage
+        self.archive = TranscriptArchive(baseDirectory: baseDirectory)
     }
 
     // MARK: Internal
 
     var snapshotPublisher: AnyPublisher<TranscriptSnapshot, Never> {
         self.startIfNeeded()
-        return self.snapshotSubject.eraseToAnyPublisher()
+        return self.archive.snapshotPublisher
     }
 
-    func keepTranscribed(_ library: [GuidedMeditation]) {
+    func catchUp() {
         self.startIfNeeded()
-        self.library = library
+        guard self.isLoaded else {
+            // The library is read as soon as the stored texts are loaded
+            return
+        }
+        self.readLibrary()
         self.startNextJob()
     }
 
     func remove(id: UUID) {
         self.startIfNeeded()
-        if !self.isLoaded {
-            self.removedWhileLoading.insert(id)
-        }
         if self.jobMeditationID == id {
             // The running job belongs to the removed meditation: its result is discarded
             self.job?.cancel()
@@ -65,50 +66,17 @@ final class MeditationTranscriptProvider: MeditationTranscriptProviderProtocol {
         self.library.removeAll { $0.id == id }
         self.failedThisSession.remove(id)
         self.interruptedThisSession.removeAll { $0 == id }
-        self.states[id] = nil
-        self.spokenTexts[id] = nil
-        self.files.delete(id: id)
-        self.publish()
+        self.archive.remove(id: id)
     }
 
     // MARK: Private
 
-    /// What a job ended with.
-    private enum JobOutcome {
-        case recognized(MeditationTranscript)
-        case failed
-        case skipped
-        /// Nothing can be recognized right now — wait for the next occasion
-        case notNow
-        case cancelled
-    }
-
-    /// What was stored in earlier sessions, prepared for the search off the main thread.
-    private struct StoredTranscripts {
-        // MARK: Lifecycle
-
-        init(_ records: [UUID: TranscriptRecord]) {
-            self.states = records.mapValues { TranscriptionPlan.state(of: $0) }
-            // A text in an older format stays searchable until it is recognized again
-            self.spokenTexts = records.compactMapValues(\.transcript).mapValues { SpokenText($0.text) }
-        }
-
-        // MARK: Internal
-
-        let states: [UUID: TranscriptionState]
-        let spokenTexts: [UUID: SpokenText]
-    }
-
-    private let transcriptionService: TranscriptionServiceProtocol
+    private let recognizer: TranscriptRecognizer
     private let conditionsProvider: DeviceConditionsProviderProtocol
     private let meditationService: GuidedMeditationServiceProtocol
-    private let files: TranscriptFiles
-    private let appLanguage: TranscriptLanguage
+    private let archive: TranscriptArchive
 
-    private let snapshotSubject = CurrentValueSubject<TranscriptSnapshot, Never>(.empty)
-    private var states: [UUID: TranscriptionState] = [:]
-    private var spokenTexts: [UUID: SpokenText] = [:]
-    /// The library as last reported. Only says what to recognize — never what to delete.
+    /// The stored library as last read. Only says what to recognize — never what to delete.
     private var library: [GuidedMeditation] = []
 
     /// Meditations whose recognition failed since this provider was created. They are not
@@ -125,7 +93,6 @@ final class MeditationTranscriptProvider: MeditationTranscriptProviderProtocol {
 
     private var isStarted = false
     private var isLoaded = false
-    private var removedWhileLoading: Set<UUID> = []
 
     /// The one job in progress; stays set until the job has ended completely.
     private var job: Task<Void, Never>?
@@ -134,17 +101,10 @@ final class MeditationTranscriptProvider: MeditationTranscriptProviderProtocol {
     /// An occasion to plan came up while a job was still ending — it is made up for afterwards.
     private var plansAgainAfterJob = false
 
-    /// How much of a file is recognized to probe a language: three minutes from the first
-    /// spoken word (`TranscriptionTimeLimit`), so intro music does not use up the probe.
-    /// Short enough that a job, which starts over after every interruption, still gets through.
-    private static let probeDuration: TimeInterval = 180
-
-    private func publish() {
-        self.snapshotSubject.send(TranscriptSnapshot(spokenTexts: self.spokenTexts, states: self.states))
-    }
-
     // MARK: - Start
 
+    /// Once started, the provider follows the stored library: whatever starts it, catching up
+    /// begins as soon as the stored texts are loaded.
     private func startIfNeeded() {
         guard !self.isStarted else {
             return
@@ -156,22 +116,35 @@ final class MeditationTranscriptProvider: MeditationTranscriptProviderProtocol {
             .sink { [weak self] conditions in
                 self?.conditionsChanged(to: conditions)
             }
-        let files = self.files
         Task { [weak self] in
-            let stored = await Task.detached(priority: .utility) {
-                StoredTranscripts(files.loadAll())
-            }.value
-            self?.finishLoading(stored)
+            await self?.archive.load()
+            self?.finishLoading()
         }
     }
 
-    private func finishLoading(_ stored: StoredTranscripts) {
-        self.states = stored.states.filter { !self.removedWhileLoading.contains($0.key) }
-        self.spokenTexts = stored.spokenTexts.filter { !self.removedWhileLoading.contains($0.key) }
-        self.removedWhileLoading = []
+    private func finishLoading() {
         self.isLoaded = true
-        self.publish()
+        self.readLibrary()
         self.startNextJob()
+    }
+
+    /// Reads the stored library. Read on the main actor like the library screen does — it is a
+    /// small decode, and the service is not safe to share across threads.
+    ///
+    /// A library that cannot be read is not an empty one: what is known stays, until the next
+    /// `catchUp()`. A library still waiting for its migration is left to the library screen,
+    /// which shows the migration and calls `catchUp()` afterwards.
+    private func readLibrary() {
+        guard !self.meditationService.needsMigration() else {
+            Logger.infrastructure.info("Transcription waits for the library migration")
+            return
+        }
+        do {
+            self.library = try self.meditationService.loadMeditations()
+            Logger.infrastructure.info("Transcription read the library", metadata: ["library": self.library.count])
+        } catch {
+            Logger.infrastructure.error("Transcription could not read the library", error: error)
+        }
     }
 
     /// Unfavourable conditions cancel the running job (it starts over later); favourable
@@ -204,7 +177,7 @@ final class MeditationTranscriptProvider: MeditationTranscriptProviderProtocol {
         }
         let next = TranscriptionPlan.next(
             in: self.library,
-            states: self.states,
+            states: self.archive.states,
             failedThisSession: self.failedThisSession,
             interruptedThisSession: self.interruptedThisSession
         )
@@ -221,10 +194,11 @@ final class MeditationTranscriptProvider: MeditationTranscriptProviderProtocol {
     }
 
     private func run(_ meditation: GuidedMeditation) async {
-        let outcome = await self.attempt(meditation)
+        let fileURL = self.meditationService.fileURL(for: meditation)
+        let outcome = await self.recognizer.recognize(fileURL, id: meditation.id)
         Logger.infrastructure.info(
             "Transcription job ended",
-            metadata: ["name": meditation.name, "outcome": Self.label(of: outcome)]
+            metadata: ["name": meditation.name, "outcome": outcome.label]
         )
         let continues = await self.conclude(outcome, for: meditation.id)
         self.job = nil
@@ -234,133 +208,25 @@ final class MeditationTranscriptProvider: MeditationTranscriptProviderProtocol {
         }
     }
 
-    private func attempt(_ meditation: GuidedMeditation) async -> JobOutcome {
-        // Asked again before every job: what the device can recognize may change at any time
-        var availabilities: [TranscriptLanguage: TranscriptionAvailability] = [:]
-        for language in TranscriptLanguage.candidates(appLanguageFirst: self.appLanguage) {
-            availabilities[language] = await self.transcriptionService.availability(for: language)
-        }
-        let languages = TranscriptLanguageChoice.probeOrder(
-            appLanguage: self.appLanguage,
-            availabilities: availabilities
-        )
-        Logger.infrastructure.info("Transcription languages", metadata: [
-            "availabilities": availabilities.map { "\($0.key.rawValue)=\($0.value)" }.sorted().joined(separator: ","),
-            "probeOrder": languages.map(\.rawValue).joined(separator: ",")
-        ])
-        guard !languages.isEmpty else {
-            return .notNow
-        }
-        guard let fileURL = self.meditationService.fileURL(for: meditation) else {
-            return .skipped
-        }
-        do {
-            return try await .recognized(self.recognize(fileURL, in: languages))
-        } catch {
-            return Self.outcome(of: error, for: meditation.id)
-        }
-    }
-
-    private static func label(of outcome: JobOutcome) -> String {
-        switch outcome {
-        case .recognized: "recognized"
-        case .failed: "failed"
-        case .skipped: "skipped"
-        case .notNow: "notNow"
-        case .cancelled: "cancelled"
-        }
-    }
-
-    /// Tells a failed attempt from "not now": a cancelled job and a missing language model
-    /// never count against the meditation.
-    private static func outcome(of error: Error, for id: UUID) -> JobOutcome {
-        if Task.isCancelled {
-            return .cancelled
-        }
-        if error is CancellationError || error as? TranscriptionError == .languageModelUnavailable {
-            return .notNow
-        }
-        Logger.infrastructure.error("Transcription failed", error: error, metadata: ["id": id.uuidString])
-        return .failed
-    }
-
-    /// Recognizes the file in the language that fits best.
-    ///
-    /// With two languages both are probed on the first minutes of speech, in the order given,
-    /// then the whole file is recognized once, in the winner. A single language is taken
-    /// without probing. A file without speech is done after the first probe.
-    private func recognize(
-        _ fileURL: URL,
-        in languages: [TranscriptLanguage]
-    ) async throws -> MeditationTranscript {
-        var probes: [TranscriptProbe] = []
-        if languages.count > 1 {
-            for language in languages {
-                try Task.checkCancellation()
-                let probe = try await self.transcriptionService.transcribe(
-                    fileURL: fileURL,
-                    language: language,
-                    upTo: Self.probeDuration
-                )
-                probes.append(TranscriptProbe(language: language, confidence: probe.meanConfidence))
-                Logger.infrastructure.info("Transcription probe done", metadata: [
-                    "language": language.rawValue,
-                    "confidence": probe.meanConfidence,
-                    "segments": probe.segments.count
-                ])
-                if probes.count == 1, probe.segments.isEmpty {
-                    // A probe counts from the first spoken word, so one without any segment has
-                    // been through the whole file: there is no speech, and nothing more to find
-                    return MeditationTranscript(
-                        language: languages.contains(self.appLanguage) ? self.appLanguage : language,
-                        probes: probes,
-                        segments: []
-                    )
-                }
-            }
-        }
-        let chosen = TranscriptLanguageChoice.language(for: probes, appLanguage: self.appLanguage)
-        guard let language = chosen ?? languages.first else {
-            throw TranscriptionError.languageModelUnavailable
-        }
-        try Task.checkCancellation()
-        let result = try await self.transcriptionService.transcribe(fileURL: fileURL, language: language, upTo: nil)
-        if probes.isEmpty {
-            probes = [TranscriptProbe(language: language, confidence: result.meanConfidence)]
-        }
-        return MeditationTranscript(
-            language: language,
-            probes: self.inStoredOrder(probes),
-            segments: result.segments
-        )
-    }
-
-    /// The probes as they are stored: app language first, whatever order they were run in.
-    private func inStoredOrder(_ probes: [TranscriptProbe]) -> [TranscriptProbe] {
-        TranscriptLanguage.candidates(appLanguageFirst: self.appLanguage).compactMap { language in
-            probes.first { $0.language == language }
-        }
-    }
-
     /// Records what the job ended with.
     ///
     /// - Returns: Whether the next job may start right away.
-    private func conclude(_ outcome: JobOutcome, for id: UUID) async -> Bool {
+    private func conclude(_ outcome: TranscriptRecognizer.Outcome, for id: UUID) async -> Bool {
         guard self.jobMeditationID == id else {
+            // Removed while it was recognized
             return true
         }
         self.interruptedThisSession.removeAll { $0 == id }
         switch outcome {
         case let .recognized(transcript):
-            await self.keep(transcript, for: id)
+            await self.archive.keep(transcript, for: id)
             return true
         case .failed:
             self.failedThisSession.insert(id)
-            await self.countFailedAttempt(for: id)
+            await self.archive.countFailedAttempt(for: id)
             return true
         case .skipped:
-            self.states[id] = .skipped
-            self.publish()
+            self.archive.markSkipped(id)
             return true
         case .cancelled:
             self.interruptedThisSession.append(id)
@@ -368,42 +234,5 @@ final class MeditationTranscriptProvider: MeditationTranscriptProviderProtocol {
         case .notNow:
             return false
         }
-    }
-
-    /// Stores and publishes what the domain notes after a failed attempt, so that giving up
-    /// survives a restart.
-    private func countFailedAttempt(for id: UUID) async {
-        let record = TranscriptionPlan.record(afterFailedAttemptIn: self.states[id])
-        // A text in an older format is worth more than the count: it is never overwritten
-        if self.spokenTexts[id] == nil {
-            let files = self.files
-            await Task.detached(priority: .utility) {
-                files.store(record, id: id)
-            }.value
-            guard self.jobMeditationID == id else {
-                // Removed while the count was being written
-                self.files.delete(id: id)
-                return
-            }
-        }
-        self.states[id] = TranscriptionPlan.state(of: record)
-        self.publish()
-    }
-
-    private func keep(_ transcript: MeditationTranscript, for id: UUID) async {
-        let record = TranscriptRecord(.transcript(transcript))
-        let files = self.files
-        let spokenText = await Task.detached(priority: .utility) {
-            files.store(record, id: id)
-            return SpokenText(transcript.text)
-        }.value
-        guard self.jobMeditationID == id else {
-            // Removed while the text was being written
-            self.files.delete(id: id)
-            return
-        }
-        self.states[id] = TranscriptionPlan.state(of: record)
-        self.spokenTexts[id] = spokenText
-        self.publish()
     }
 }

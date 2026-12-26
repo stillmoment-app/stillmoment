@@ -51,7 +51,7 @@ final class DebugTranscriptsModel: ObservableObject {
     /// Verwirft den gespeicherten Text und laesst die Meditation neu erkennen.
     func recognizeAgain(_ meditation: GuidedMeditation) {
         self.transcriptProvider.remove(id: meditation.id)
-        self.transcriptProvider.keepTranscribed(self.meditations)
+        self.transcriptProvider.catchUp()
     }
 
     func stateLabel(for meditation: GuidedMeditation) -> String {

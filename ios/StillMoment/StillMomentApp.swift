@@ -113,6 +113,11 @@ struct StillMomentApp: App {
             inboxDirectoryURL: storage.shareInboxDirectory,
             isEditorOpen: isEditorOpen
         ))
+
+        // Background work starts once, after the migrations and seeding above (ios-067: catching
+        // up on spoken text, whichever tab the app opens in). The library's own legacy migration
+        // runs later, in the library screen; until then the provider waits for it.
+        dependencies.startLaunchWork()
     }
 
     // MARK: Internal

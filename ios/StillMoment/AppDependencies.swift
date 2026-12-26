@@ -116,8 +116,8 @@ struct AppDependencies {
         )
     }
 
-    /// The one provider of spoken text (ios-067). Builds nothing but the object graph:
-    /// stored texts are loaded on first use, off the main thread.
+    /// The one provider of spoken text (ios-067). Builds nothing but the object graph: it starts
+    /// working on first use, at the latest with `startLaunchWork()`.
     @MainActor
     private static func makeTranscriptProvider(
         _ meditationService: GuidedMeditationServiceProtocol,
@@ -163,6 +163,16 @@ struct AppDependencies {
 /// call these instead of picking fields themselves, so the wiring is one place and testable.
 @MainActor
 extension AppDependencies {
+    /// What the app sets going once at launch, after migrations and before any screen shows.
+    /// `live()` itself does no work; this is the one place where background work begins.
+    ///
+    /// Catching up on spoken text (ios-067) starts here, not when the library screen appears:
+    /// the app opens in the last used tab, and recognition is meant to run during a timer
+    /// meditation too, by people who may never open the library.
+    func startLaunchWork() {
+        self.transcriptProvider.catchUp()
+    }
+
     func makeTimerViewModel() -> TimerViewModel {
         TimerViewModel(
             timerService: self.timerService,

@@ -15,7 +15,7 @@ extension MeditationTranscriptProviderTests {
         let meditation = self.makeMeditation("rock.mp3")
 
         // When — the probe of the first minutes is far more confident in English
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
         await self.waitForRun(1)
         self.engine.finish(text: "a rog bei se", confidence: 0.3)
         await self.waitForRun(2)
@@ -47,7 +47,7 @@ extension MeditationTranscriptProviderTests {
         let meditation = self.makeMeditation("rock.mp3")
 
         // When
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
         await self.waitForRun(1)
         self.engine.finish(text: "A rock by the sea", confidence: 0.7)
 
@@ -66,7 +66,7 @@ extension MeditationTranscriptProviderTests {
         let meditation = self.makeMeditation("fels.mp3")
 
         // When — the engine loads the model on its own; German turns out to be more confident
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
         await self.waitForRun(1)
         self.engine.finish(text: "ine felsen am mere", confidence: 0.2)
         await self.waitForRun(2)
@@ -98,11 +98,11 @@ extension MeditationTranscriptProviderTests {
 
         // When — on two occasions the engine reports that the model is not available
         for run in 1...2 {
-            self.sut.keepTranscribed([meditation])
+            self.changeLibrary([meditation])
             await self.waitForRun(run)
             self.engine.fail(with: TranscriptionError.languageModelUnavailable)
         }
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
         await self.waitForRun(3)
 
         // Then — the ready language was never recognized in vain, and no attempt was counted
@@ -119,7 +119,7 @@ extension MeditationTranscriptProviderTests {
         let meditation = self.makeMeditation("intro.mp3")
 
         // When — the probes count from the first spoken word, so both have something to judge
-        self.sut.keepTranscribed([meditation])
+        self.changeLibrary([meditation])
         await self.waitForRun(1)
         self.engine.finish(text: "a rog bei se", confidence: 0.3, speechStartsAt: 400)
         await self.waitForRun(2)
@@ -140,7 +140,7 @@ extension MeditationTranscriptProviderTests {
         let other = self.makeMeditation("other.mp3", addedAt: 1)
 
         // When — the first probe finds no speech; to know that, it went through the whole file
-        self.sut.keepTranscribed([music, other])
+        self.changeLibrary([music, other])
         await self.waitForRun(1)
         self.engine.finishWithoutSpeech()
 
@@ -162,14 +162,14 @@ extension MeditationTranscriptProviderTests {
         // Given — a file without speech was analysed once
         self.engine.availabilities = [.german: .ready, .english: .ready]
         let music = self.makeMeditation("music.mp3", addedAt: 2)
-        self.sut.keepTranscribed([music])
+        self.changeLibrary([music])
         await self.waitForRun(1)
         self.engine.finishWithoutSpeech()
         await self.waitUntil("music done") { self.snapshot.states[music.id] != nil }
 
         // When — the app starts again and the library is caught up
         self.startProvider()
-        self.sut.keepTranscribed([music, self.makeMeditation("other.mp3", addedAt: 1)])
+        self.changeLibrary([music, self.makeMeditation("other.mp3", addedAt: 1)])
 
         // Then — only the other meditation is recognized
         await self.waitForRun(2)
@@ -181,7 +181,7 @@ extension MeditationTranscriptProviderTests {
         let library = [self.makeMeditation("a.mp3"), self.makeMeditation("b.mp3")]
 
         // When
-        self.sut.keepTranscribed(library)
+        self.changeLibrary(library)
         await self.waitForRun(1)
         self.engine.finish()
         await self.waitForRun(2)

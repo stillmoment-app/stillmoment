@@ -53,7 +53,7 @@ Der Text ist zwar abgeleitet, auf einem aelteren Geraet aber nicht neu erzeugbar
 deshalb im gesicherten Bereich der App (`TranscriptFiles`), getrennt von den Bibliotheksdaten,
 eine Datei je Meditation. So nimmt, wer auf ein Geraet ohne Erkennung wiederherstellt, seine
 Texte mit. Geloescht wird ein Text nur ausdruecklich, zusammen mit seiner Meditation — nie, weil
-eine Meditation in einer gemeldeten Bibliothek fehlt.
+eine Meditation in der gelesenen Bibliothek fehlt.
 
 ### 4. Bei offener App oder waehrend einer Meditation
 
@@ -71,6 +71,14 @@ beginnen.
 Eine pausierte gefuehrte Meditation behaelt ihre Audio-Session. Im Vordergrund aendert das nichts.
 Im Hintergrund spielt dann aber nichts mehr, und das System kann die App anhalten; der Auftrag
 steht still und geht spaeter weiter oder beginnt von vorn.
+
+Die Bibliothek liest der Provider immer selbst aus dem gespeicherten Bestand, eine Quelle statt
+hereingereichter Listen. Das Nachholen stoesst die App einmal beim Start an, unabhaengig davon,
+welcher Tab sich oeffnet: die App startet im zuletzt gewaehlten, und wer vor allem den Timer
+nutzt, oeffnet die Bibliothek womoeglich nie. Nach jeder gespeicherten Aenderung (Import,
+Bearbeiten) stoesst die Bibliothek es erneut an. Grenze: wartet eine alte Bibliothek noch auf
+ihre Umstellung auf lokale Dateien, liest der Provider sie nicht, denn die Umstellung zeigt der
+Bibliothek-Tab an; nachgeholt wird dann erst, nachdem die Bibliothek einmal geoeffnet wurde.
 
 Urspruenglich ruhte die Erkennung waehrend jeder Meditation. Am Geraet zeigte sich, dass die App
 selten offen ist, ohne dass etwas spielt; lange Aufnahmen kamen so nie durch. Der Standardfall
