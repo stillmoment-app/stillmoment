@@ -125,6 +125,64 @@ final class ThemeColorsTests: XCTestCase {
         XCTAssertEqual(theme.textOnInteractive, theme.cardBackground)
     }
 
+    // MARK: - Player vor der Kulisse (ios-068)
+
+    func testNowPointStandsOutFromTheWallInBothAppearances() {
+        // Dunkle Wand: heller Punkt. Helle Wand: dunkler Punkt, ein heller verschwaende.
+        let light = ThemeColors.light
+        let dark = ThemeColors.dark
+        XCTAssertGreaterThan(Self.contrast(dark.nowPoint, dark.backgroundPrimary), 3)
+        XCTAssertGreaterThan(Self.contrast(light.nowPoint, light.backgroundPrimary), 3)
+        XCTAssertGreaterThan(Self.luminance(of: dark.nowPoint), Self.luminance(of: light.nowPoint))
+    }
+
+    func testGlassButtonLooksTheSameInBothAppearances() {
+        // Der Boden ist in beiden Bildern dunkles Holz.
+        XCTAssertEqual(ThemeColors.light.glassFill, ThemeColors.dark.glassFill)
+        XCTAssertEqual(ThemeColors.light.glassBorder, ThemeColors.dark.glassBorder)
+        XCTAssertEqual(ThemeColors.light.glassSymbol, ThemeColors.dark.glassSymbol)
+    }
+
+    func testGlassButtonSymbolIsReadableOnEveryFloor() {
+        // Given - was unter dem durchscheinenden Knopf liegen kann
+        let floors: [(String, Color)] = [
+            ("hellste Stelle im Holz unter dem Knopf", Color(red: 158 / 255, green: 128 / 255, blue: 100 / 255)),
+            ("Verlauf ohne Bild, hell", ThemeColors.light.accentBackground),
+            ("Verlauf ohne Bild, dunkel", ThemeColors.dark.accentBackground)
+        ]
+        let theme = ThemeColors.light
+
+        for (name, floor) in floors {
+            // When - die Flaeche mischt sich mit dem Untergrund
+            let glass = Self.blend(theme.glassFill, over: floor)
+
+            // Then
+            XCTAssertGreaterThanOrEqual(Self.contrast(theme.glassSymbol, glass), 3, name)
+        }
+    }
+
+    /// Farbe, die entsteht, wenn `top` mit ihrer Deckkraft ueber `bottom` liegt
+    private static func blend(_ top: Color, over bottom: Color) -> Color {
+        var upper = (red: CGFloat(0), green: CGFloat(0), blue: CGFloat(0), alpha: CGFloat(0))
+        var lower = upper
+        UIColor(top).getRed(&upper.red, green: &upper.green, blue: &upper.blue, alpha: &upper.alpha)
+        UIColor(bottom).getRed(&lower.red, green: &lower.green, blue: &lower.blue, alpha: &lower.alpha)
+        func mix(_ above: CGFloat, _ below: CGFloat) -> CGFloat {
+            above * upper.alpha + below * (1 - upper.alpha)
+        }
+        return Color(
+            red: mix(upper.red, lower.red),
+            green: mix(upper.green, lower.green),
+            blue: mix(upper.blue, lower.blue)
+        )
+    }
+
+    /// Kontrast deckender Farben nach WCAG
+    private static func contrast(_ first: Color, _ second: Color) -> CGFloat {
+        let luminances = [self.luminance(of: first), self.luminance(of: second)].sorted()
+        return (luminances[1] + 0.05) / (luminances[0] + 0.05)
+    }
+
     private static func luminance(of color: Color) -> CGFloat {
         let uiColor = UIColor(color)
         var red: CGFloat = 0

@@ -22,11 +22,17 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 
 ### iOS
 
-_Keine Tickets._
+| Nr | Ticket | Phase | Status | Abhaengigkeit |
+|----|--------|-------|--------|---------------|
+| [ios-068](ios/ios-068-player-mit-raumbild.md) | Player mit Raumbild und beruhigter Oberflaeche | 4-Polish | [~] | - |
+| [ios-069](ios/ios-069-raumbild-als-sperrbildschirm-cover.md) | Raumbild als Cover auf dem Sperrbildschirm | 4-Polish | [ ] | [ios-068](ios/ios-068-player-mit-raumbild.md) |
+| [ios-070](ios/ios-070-meditation-startet-im-hintergrund-neu.md) | Geführte Meditation bricht bei Darstellung System ab, wenn man die App verlässt | 1-Quick Fix | [ ] | - |
 
 ### Android
 
-_Keine Tickets._
+| Nr | Ticket | Phase | Status | Abhaengigkeit |
+|----|--------|-------|--------|---------------|
+| [android-101](android/android-101-player-mit-raumbild.md) | Player mit Raumbild und beruhigter Oberflaeche | 4-Polish | [ ] | [ios-068](ios/ios-068-player-mit-raumbild.md) |
 
 ## Archiv
 

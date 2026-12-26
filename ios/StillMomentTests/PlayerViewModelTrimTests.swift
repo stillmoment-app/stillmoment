@@ -19,7 +19,7 @@ final class PlayerViewModelTrimTests: XCTestCase {
         sut.currentTime = 240
 
         // Then: 5:00 left until trim end (not 6:00 until file end)
-        XCTAssertEqual(sut.formattedRemainingTime, "5:00")
+        XCTAssertEqual(sut.remainingLineState, .remaining(.minutes(5)))
     }
 
     func testProgressReflectsTrimmedRange() {

@@ -25,13 +25,13 @@ enum PreparationCountdownState: Equatable {
     case finished
 }
 
-/// State of the central resting line below the wave (shared-109).
+/// State of the remaining-time line of the player (shared-109).
 ///
-/// `remaining` carries the already-formatted `mm:ss` remaining time; `paused` and
-/// `finished` are special states the view renders as plain words.
+/// `remaining` carries the time left until the end of the playable range, also while paused: the
+/// button shows the pause. `finished` stands when nothing is left to hear. The view turns both
+/// into words.
 enum RemainingLineState: Equatable {
-    case remaining(String)
-    case paused
+    case remaining(RemainingTimeInWords)
     case finished
 }
 
@@ -95,8 +95,8 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
 
     // MARK: - Scrub (shared-109)
 
-    /// True while the user is dragging the wave to scrub. Pauses the pulse and replaces
-    /// the remaining-time line with the large live position.
+    /// True while the user is dragging the wave to scrub. Replaces the
+    /// remaining-time line with the live position.
     @Published private(set) var isDragging = false
 
     /// Live position during a drag (absolute file time, clamped to the trim range).
@@ -205,7 +205,7 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
     ///
     /// - Parameter time: Time in seconds to seek to
     func seek(to time: TimeInterval) {
-        guard !self.isBeforeAudio else {
+        guard self.canMovePosition else {
             return
         }
         do {
@@ -313,6 +313,12 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
     /// Set when an interruption aborted the pre-roll; it starts over when the system gives
     /// the sound back (shared-146). A tap on Play or closing the player clears it.
     private var restartsPreRollAfterInterruption = false
+
+    /// Not before the meditation audio begins, and not while an aborted pre-roll waits to start over:
+    /// it leads to the beginning of the meditation, not to a position chosen in between.
+    private var canMovePosition: Bool {
+        !self.isBeforeAudio && !self.restartsPreRollAfterInterruption
+    }
 
     // MARK: - Private Methods
 
@@ -514,7 +520,7 @@ extension GuidedMeditationPlayerViewModel {
     ///
     /// Runs independently of `loadAudio()` so a cold cache (first open, on-demand
     /// generation) never blocks playback. On failure the window falls back to a plain
-    /// baseline — scrub, times and the mini overview stay fully functional.
+    /// baseline — scrub, times and the progress line stay fully functional.
     func loadWaveform() async {
         do {
             let loaded = try await self.waveformProvider.waveform(for: self.meditation)
@@ -533,7 +539,7 @@ extension GuidedMeditationPlayerViewModel {
     /// current position (clamped into the trim range). Ignored before the meditation audio
     /// begins — there is nothing to scrub yet (shared-143).
     func beginScrub() {
-        guard !self.isBeforeAudio else {
+        guard self.canMovePosition else {
             return
         }
         let anchored = self.clampToScrubBounds(self.currentTime)
@@ -553,12 +559,19 @@ extension GuidedMeditationPlayerViewModel {
     }
 
     /// Ends a scrub: seeks to the live position and resumes playback if it was running
-    /// before the grab (and the position is not at the very end).
+    /// before the grab. Released at the very end, playing completes the meditation.
     func endScrub() {
+        guard self.isDragging else {
+            return
+        }
         let target = self.dragPosition
         self.isDragging = false
         self.seek(to: target)
-        if self.dragWasPlaying, target < self.meditation.effectiveEnd {
+        self.resumeAfterScrub()
+    }
+
+    private func resumeAfterScrub() {
+        if self.dragWasPlaying {
             do {
                 try self.playerService.play()
                 Logger.audioPlayer.debug("Scrub ended — resumed playback")
@@ -570,14 +583,39 @@ extension GuidedMeditationPlayerViewModel {
         self.dragWasPlaying = false
     }
 
-    /// Seeks to a fraction (0…1) of the trimmed track — the mini overview's absolute seek.
+    /// Drags the position to a fraction (0…1) of the playable range — the pearl of the progress
+    /// line. Starts the scrub if none is running; the seek follows with `endScrub()`.
+    func scrub(toFraction fraction: Double) {
+        if !self.isDragging {
+            self.beginScrub()
+        }
+        self.scrub(to: self.time(atFraction: fraction))
+    }
+
+    /// The drag was interrupted: back to the position before the grab, without a seek.
+    func cancelScrub() {
+        guard self.isDragging else {
+            return
+        }
+        self.isDragging = false
+        self.resumeAfterScrub()
+    }
+
+    /// Seeks to a fraction (0…1) of the trimmed track — a tap on the progress line.
     ///
     /// Position `p` maps to `effectiveStart + p · effectiveDuration`, so a tap always lands
     /// inside the playable range regardless of trim (AK-5).
     func seek(toFraction fraction: Double) {
-        let clamped = min(max(fraction, 0), 1)
-        let target = self.meditation.effectiveStart + clamped * self.meditation.effectiveDuration
-        self.seek(to: target)
+        self.seek(to: self.time(atFraction: fraction))
+    }
+
+    private func time(atFraction fraction: Double) -> TimeInterval {
+        guard fraction < 1 else {
+            // Exactly the end; start + length can miss it by a rounding error
+            return self.meditation.effectiveEnd
+        }
+        let clamped = max(fraction, 0)
+        return self.meditation.effectiveStart + clamped * self.meditation.effectiveDuration
     }
 
     /// Clamps an absolute file time into the playable (trimmed) range.

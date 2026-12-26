@@ -34,6 +34,8 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
     var endGongSoundId: String?
     var endGongVolume: Float?
     private var resumesAfterInterruption = false
+    /// Like the real service: from the end of the playable range, playback finishes (ios-068)
+    private var standsAtRangeEnd = false
 
     func load(url: URL, meditation: GuidedMeditation) async throws {
         if self.loadShouldThrow {
@@ -41,6 +43,7 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
         }
         self.loadedURL = url
         self.loadedMeditation = meditation
+        self.standsAtRangeEnd = false
         self.state.send(.paused)
         self.duration.send(600) // 10 minutes
     }
@@ -49,7 +52,7 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
         self.playCalled = true
         self.playCallCount += 1
         self.resumesAfterInterruption = false
-        self.state.send(.playing)
+        self.state.send(self.standsAtRangeEnd ? .finished : .playing)
     }
 
     func pause() {
@@ -60,6 +63,7 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
 
     func stop() {
         self.stopCalled = true
+        self.standsAtRangeEnd = false
         self.state.send(.idle)
         self.currentTime.send(0)
     }
@@ -67,6 +71,10 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
     func seek(to time: TimeInterval) throws {
         self.seekTime = time
         self.currentTime.send(time)
+        self.standsAtRangeEnd = self.loadedMeditation.map { time >= $0.effectiveEnd } ?? false
+        if self.standsAtRangeEnd, self.state.value == .playing {
+            self.state.send(.finished)
+        }
     }
 
     func configureAudioSession() throws {
@@ -93,7 +101,7 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
         self.transitionFromSilentToPlaybackCallCount += 1
         // Real implementation starts playback then stops silent audio
         self.playCalled = true
-        self.state.send(.playing)
+        self.state.send(self.standsAtRangeEnd ? .finished : .playing)
         self.silentBackgroundAudioStopped = true
     }
 
@@ -127,6 +135,7 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
 
     func cleanup() {
         self.cleanupCalled = true
+        self.standsAtRangeEnd = false
         self.state.send(.idle)
         self.currentTime.send(0)
         self.duration.send(0)

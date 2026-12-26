@@ -241,13 +241,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(remainingTime.waitForExistence(timeout: 12.0), "Player content did not appear")
 
         // Seek forward so the player shows a meditation in progress rather than at the start.
-        // The full-track mini overview ("Gesamtfortschritt") is an absolute seek: tapping at a
+        // The progress line ("Gesamtfortschritt") is an absolute seek: tapping at a
         // fraction of its width jumps there. A single tap at ~1/3 is far more reliable than
         // dragging the fine-grained waveform window (synthesized drags barely register there).
-        let miniOverview = self.app.otherElements["player.miniOverview"]
-        if miniOverview.waitForExistence(timeout: 3.0) {
-            miniOverview.coordinate(withNormalizedOffset: CGVector(dx: 0.33, dy: 0.5)).tap()
-        }
+        let progressLine = self.app.otherElements["player.progressLine"]
+        XCTAssertTrue(progressLine.waitForExistence(timeout: 3.0), "Progress line not found")
+        progressLine.coordinate(withNormalizedOffset: CGVector(dx: 0.33, dy: 0.5)).tap()
 
         Thread.sleep(forTimeInterval: 0.8)
 

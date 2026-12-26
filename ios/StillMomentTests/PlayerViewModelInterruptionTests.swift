@@ -47,9 +47,9 @@ final class PlayerViewModelInterruptionTests: XCTestCase {
         // When: a phone call comes in
         await self.interrupt()
 
-        // Then: play button and remaining-time line show the pause
+        // Then: the play button shows the pause
         XCTAssertFalse(self.sut.isPlaying)
-        XCTAssertEqual(self.sut.remainingLineState, .paused)
+        XCTAssertTrue(self.sut.isPaused)
     }
 
     func testTapOnPlay_afterInterruption_continuesAtSamePositionWithoutPreRoll() async {
@@ -238,7 +238,7 @@ final class PlayerViewModelInterruptionTests: XCTestCase {
 
         // Then
         XCTAssertFalse(self.sut.isPlaying)
-        XCTAssertEqual(self.sut.remainingLineState, .paused)
+        XCTAssertTrue(self.sut.isPaused)
     }
 
     func testInterruptionEnded_whenPausedByUser_staysPaused() async {
@@ -325,6 +325,37 @@ final class PlayerViewModelInterruptionTests: XCTestCase {
         // Then: nothing starts; the player waits paused at the beginning
         self.assertMeditationNotStarted()
         XCTAssertTrue(self.sut.isPaused)
+    }
+
+    func testMovingThePosition_afterInterruptedPreRoll_doesNothing() async {
+        // Given: the call aborted the preparation; the player waits paused at the beginning
+        self.sut = self.createViewModel(preparationTimeSeconds: 3)
+        await self.sut.loadAudio()
+        self.sut.startPlayback()
+        await self.interrupt()
+        await self.endInterruption(withResume: false)
+
+        // When: the user taps the end of the line, drags the pearl and the wave there
+        self.sut.seek(toFraction: 1)
+        self.sut.scrub(toFraction: 1)
+        XCTAssertFalse(self.sut.isDragging)
+        self.sut.endScrub()
+        self.sut.beginScrub()
+        self.sut.scrub(to: 600)
+        self.sut.endScrub()
+        self.sut.skipForward()
+
+        // Then: nothing moves, and Play begins the meditation at its beginning
+        XCTAssertNil(self.mockPlayerService.seekTime)
+        self.sut.togglePlayPause()
+        self.mockClock.advance(ticks: 3)
+        await self.drainMainQueue()
+        XCTAssertEqual(self.sut.playbackState, .playing)
+        XCTAssertNil(self.sut.completionEvent)
+
+        // And from then on the position can be moved again
+        self.sut.seek(toFraction: 0.5)
+        XCTAssertEqual(self.mockPlayerService.seekTime, 300)
     }
 
     func testInterruptionEnded_afterTapRestartedPreRoll_doesNotStartItTwice() async {

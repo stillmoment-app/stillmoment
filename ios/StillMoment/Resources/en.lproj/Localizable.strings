@@ -273,13 +273,11 @@
 "guided_meditations.player.play" = "Play";
 "guided_meditations.player.pause" = "Pause";
 
-// Waveform player "tape head" (shared-109)
-"guided_meditations.player.remaining.format" = "%@ LEFT";
-"guided_meditations.player.remaining.paused" = "PAUSED";
-"guided_meditations.player.remaining.finished" = "FINISHED";
+// Player: remaining time, waveform and progress line
+"guided_meditations.player.remaining.finished" = "finished";
 "guided_meditations.player.livePosition.value" = "%1$@ of %2$@";
 "guided_meditations.player.scrub.a11y.label" = "Playback position";
-"guided_meditations.player.miniOverview.a11y.label" = "Overall progress";
+"guided_meditations.player.progressLine.a11y.label" = "Overall progress";
 
 // Settings
 "guided_meditations.settings.preparationTime.title" = "Preparation Time";

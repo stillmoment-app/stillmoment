@@ -120,6 +120,12 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         // This activates the audio session before we configure lock screen controls
         _ = try self.coordinator.requestAudioSession(for: .guidedMeditation)
 
+        guard !self.standsAtRangeEnd else {
+            self.resumesAfterInterruption = false
+            self.finishAtRangeEnd()
+            return
+        }
+
         // iOS REQUIREMENT: Setup remote commands AFTER audio session is active
         // One-time configuration: Use flag to prevent duplicate setup on subsequent play calls
         // Rationale: Remote Command Center must be configured while session is active,
@@ -158,6 +164,7 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         self.player?.pause()
         let start = self.currentMeditation?.effectiveStart ?? 0
         self.player?.seek(to: CMTime(seconds: start, preferredTimescale: 600))
+        self.standsAtRangeEnd = false
         self.currentTime.send(start)
         self.state.send(.idle)
         self.clearNowPlayingInfo()
@@ -174,6 +181,7 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         let lowerBound = self.currentMeditation?.effectiveStart ?? 0
         let upperBound = self.currentMeditation?.effectiveEnd ?? self.duration.value
         let clamped = min(max(time, lowerBound), upperBound)
+        self.standsAtRangeEnd = clamped >= upperBound - Self.positionTick
 
         let cmTime = CMTime(seconds: clamped, preferredTimescale: 600)
         player.seek(to: cmTime) { [weak self] finished in
@@ -181,6 +189,10 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
                 self?.currentTime.send(clamped)
                 self?.updateNowPlayingPlaybackInfo()
             }
+        }
+
+        if self.standsAtRangeEnd, self.state.value == .playing {
+            self.finishAtRangeEnd()
         }
     }
 
@@ -258,6 +270,12 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         // 1. Request exclusive audio session (already held by silent audio, but confirm)
         _ = try self.coordinator.requestAudioSession(for: .guidedMeditation)
 
+        guard !self.standsAtRangeEnd else {
+            self.stopSilentBackgroundAudio()
+            self.finishAtRangeEnd()
+            return
+        }
+
         // 2. Setup remote commands and Now Playing info (same as play())
         if !self.remoteCommandsConfigured {
             self.setupRemoteCommandCenter()
@@ -286,6 +304,7 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         self.gongPlayer.stop()
         self.endGongConfiguration = nil
         self.resumesAfterInterruption = false
+        self.standsAtRangeEnd = false
 
         // Stop silent background audio
         self.stopSilentBackgroundAudio()
@@ -351,6 +370,14 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
     /// sound back. Any play, pause, stop or new meditation clears it (shared-146).
     private var resumesAfterInterruption = false
 
+    /// The player counts positions in steps of this length (time scale 600). A jump that lands less
+    /// than one step before the end can be the end itself; anything earlier still ends by itself.
+    private static let positionTick: TimeInterval = 1.0 / 600
+
+    /// Set when a jump landed on the end of the playable range. From there the player would not
+    /// report an end anymore and play the cut-off rest, so playback finishes instead (ios-068).
+    private var standsAtRangeEnd = false
+
     /// Lives as long as the service — kept apart from `cancellables`, which `cleanup()`
     /// clears on every `load()` (ios-065)
     private var interruptionObserver: AnyCancellable?
@@ -384,7 +411,16 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         }
     }
 
+    private func finishAtRangeEnd() {
+        self.player?.pause()
+        self.handlePlaybackFinished()
+    }
+
     private func handlePlaybackFinished() {
+        // Jumping to the end of the file can report the end a second time
+        guard self.state.value != .finished else {
+            return
+        }
         self.state.send(.finished)
         self.currentTime.send(self.currentMeditation?.effectiveEnd ?? self.duration.value)
 
@@ -415,8 +451,7 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
                 return
             }
             Logger.audio.info("Trim end reached, finishing playback", metadata: ["trimEnd": trimEnd])
-            self.player?.pause()
-            self.handlePlaybackFinished()
+            self.finishAtRangeEnd()
         }
     }
 

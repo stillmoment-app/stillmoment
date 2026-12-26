@@ -8,9 +8,10 @@
 import SwiftUI
 
 /// The core of the waveform player: a ±30 s window of the meditation's waveform that scrolls
-/// past a fixed, glowing "now"-line in the screen center. Past audio (left of center) is
-/// drawn in copper (`interactive`), upcoming audio (right) is a pale `textPrimary`. Grabbing
-/// the band scrubs — the gesture is handled here, the scrub state lives in the view model.
+/// past a resting point of light in the screen center, the present. Past audio (left of center)
+/// is drawn in the accent color, upcoming audio (right) in `waveUpcoming`; silence stays visible
+/// as a row of small dots. Grabbing the band scrubs — the gesture is handled here, the scrub
+/// state lives in the view model.
 ///
 /// Scrolling is driven by a `TimelineView(.animation)` that interpolates between the audio
 /// player's 0.5 s position ticks, so the band glides smoothly without a separate frame
@@ -24,18 +25,19 @@ struct WaveformWindowView: View {
     var body: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
-            TimelineView(.animation(paused: self.isAnimationPaused)) { context in
-                let now = self.visualNow(at: context.date)
-                ZStack {
-                    self.waveCanvas(now: now, width: width)
-                    self.nowLine
-                    self.marker(width: width)
+            ZStack {
+                TimelineView(.animation(paused: self.isAnimationPaused)) { context in
+                    self.waveCanvas(now: self.visualNow(at: context.date))
                 }
+                self.nowPoint
             }
             .contentShape(Rectangle())
-            .gesture(self.scrubGesture(width: width))
+            .interruptibleDrag(
+                onChanged: { self.scrub(translation: $0.translation.width, width: width) },
+                onEnded: { _ in self.viewModel.endScrub() },
+                onInterrupted: { self.viewModel.cancelScrub() }
+            )
         }
-        .frame(height: Self.windowHeight)
         .onChange(of: self.viewModel.isPlaying) { playing in
             // Anchor the interpolation when playback (re)starts.
             if playing {
@@ -75,16 +77,16 @@ struct WaveformWindowView: View {
     /// Anchor for interpolating the smooth scroll between discrete position ticks.
     @State private var anchorTime: TimeInterval = 0
     @State private var anchorDate: Date = .init()
-    @State private var pulsing = false
 
-    // Window mechanics (handoff defaults).
+    /// Window mechanics (handoff defaults).
     private static let windowSec: TimeInterval = 60 // ±30 s visible
-    private static let windowHeight: CGFloat = 188
-    private static let barStep: CGFloat = 3.2
+    private static let barStep: CGFloat = 4
     private static let barWidth: CGFloat = 2.0
     private static let maxHalfFactor: CGFloat = 0.40
-    private static let minHalfHeight: CGFloat = 0.8
-    private static let edgeFadeWidth: CGFloat = 56
+    private static let minHalfHeight: CGFloat = 1
+    private static let edgeFadeWidth: CGFloat = 60
+    private static let nowPointDiameter: CGFloat = 8
+    private static let nowPointGlowDiameter: CGFloat = 36
     /// Position jump (seconds) above which the smooth scroll re-anchors to the true audio
     /// position. Comfortably larger than one tick interval so jitter never triggers it.
     private static let reanchorThreshold: TimeInterval = 0.75
@@ -116,7 +118,7 @@ struct WaveformWindowView: View {
     // MARK: Canvas
 
     @ViewBuilder
-    private func waveCanvas(now: TimeInterval, width: CGFloat) -> some View {
+    private func waveCanvas(now: TimeInterval) -> some View {
         if self.viewModel.waveformLoadFailed || self.viewModel.waveform == nil {
             // Fallback: a plain baseline keeps the player usable when decoding failed (AK-8).
             self.fallbackBaseline
@@ -129,7 +131,7 @@ struct WaveformWindowView: View {
 
     private var fallbackBaseline: some View {
         Rectangle()
-            .fill(self.theme.textPrimary.opacity(0.16))
+            .fill(self.theme.waveUpcoming)
             .frame(height: 2)
     }
 
@@ -175,7 +177,7 @@ struct WaveformWindowView: View {
     }
 
     /// Draws one bar for the fixed bucket starting at `bucketStart`. Past bars (left of the
-    /// now-line) are copper, upcoming bars a pale `textPrimary`; both fade out at the edges.
+    /// now-point) carry the accent, upcoming bars are quieter; both fade out at the edges.
     private func drawBar(
         in context: GraphicsContext,
         bucketStart: Int,
@@ -192,19 +194,18 @@ struct WaveformWindowView: View {
         let amp = self.peakAmplitude(in: samples, from: bucketStart, step: step)
         let half = max(Self.minHalfHeight, amp * metrics.maxHalf)
         let isPast = sampleTime <= metrics.now
-        let baseAlpha: CGFloat = isPast ? (0.55 + 0.45 * amp) : 0.16
-        let alpha = baseAlpha * self.edgeFade(at: positionX, width: metrics.width)
-        guard alpha > 0 else {
+        let fade = self.edgeFade(at: positionX, width: metrics.width)
+        guard fade > 0 else {
             return
         }
-        let color = isPast ? self.theme.interactive : self.theme.textPrimary
+        let color = isPast ? self.theme.backdropAccent : self.theme.waveUpcoming
         let rect = CGRect(
             x: positionX - Self.barWidth / 2,
             y: metrics.cy - half,
             width: Self.barWidth,
             height: half * 2
         )
-        context.fill(Path(roundedRect: rect, cornerRadius: Self.barWidth / 2), with: .color(color.opacity(alpha)))
+        context.fill(Path(roundedRect: rect, cornerRadius: Self.barWidth / 2), with: .color(color.opacity(fade)))
     }
 
     /// Loudest sample in the fixed bucket `[start, start+step)` — keeps short peaks visible
@@ -226,74 +227,38 @@ struct WaveformWindowView: View {
         return max(0, min(leftFade, rightFade))
     }
 
-    // MARK: Now-line + marker
+    // MARK: Now point
 
-    /// Now-line in deep copper (`playGradientBot`) with a lighter copper glow
-    /// (`playGradientTop`) so the dark core lifts off the copper past-wave.
-    private var nowLine: some View {
-        Rectangle()
-            .fill(self.theme.playGradientBot)
-            .frame(width: 2)
-            .shadow(color: self.theme.playGradientTop.opacity(0.9), radius: 12)
-    }
-
-    private func marker(width: CGFloat) -> some View {
-        ZStack {
-            // Triangle at the top of the line.
-            Triangle()
-                .fill(self.theme.playGradientBot)
-                .frame(width: 10, height: 6)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .offset(y: -2)
-
-            // Pulsing dot at the bottom — only while actively playing.
-            Circle()
-                .fill(self.theme.playGradientTop)
-                .frame(width: 7, height: 7)
-                .scaleEffect(self.pulsing ? 1.6 : 1.0)
-                .opacity(self.pulsing ? 0.0 : 1.0)
-                .frame(maxHeight: .infinity, alignment: .bottom)
-                .offset(y: 3)
-                .onChange(of: self.shouldPulse) { _ in self.updatePulse() }
-                .onAppear { self.updatePulse() }
-        }
-    }
-
-    private var shouldPulse: Bool {
-        self.viewModel.isPlaying && !self.viewModel.isDragging && !self.reduceMotion
-    }
-
-    private func updatePulse() {
-        guard self.shouldPulse else {
-            self.pulsing = false
-            return
-        }
-        self.pulsing = false
-        withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) {
-            self.pulsing = true
-        }
-    }
-
-    // MARK: Scrub gesture
-
-    private func scrubGesture(width: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 0)
-            .onChanged { value in
-                if !self.viewModel.isDragging {
-                    self.viewModel.beginScrub()
-                }
-                let newNow = PlayheadWindowGeometry.draggedNow(
-                    startNow: self.viewModel.dragStartTime,
-                    translation: value.translation.width,
-                    windowSec: Self.windowSec,
-                    width: width,
-                    bounds: self.viewModel.scrubBounds
+    /// Marks the present in the middle of the window. It rests — only the wave moves.
+    private var nowPoint: some View {
+        Circle()
+            .fill(self.theme.nowPoint)
+            .frame(width: Self.nowPointDiameter, height: Self.nowPointDiameter)
+            .background(
+                RadialGradient(
+                    colors: [self.theme.nowPointGlow, self.theme.nowPointGlow.opacity(0)],
+                    center: .center,
+                    startRadius: 0,
+                    endRadius: Self.nowPointGlowDiameter / 2
                 )
-                self.viewModel.scrub(to: newNow)
-            }
-            .onEnded { _ in
-                self.viewModel.endScrub()
-            }
+                .frame(width: Self.nowPointGlowDiameter, height: Self.nowPointGlowDiameter)
+            )
+    }
+
+    // MARK: Scrub
+
+    private func scrub(translation: CGFloat, width: CGFloat) {
+        if !self.viewModel.isDragging {
+            self.viewModel.beginScrub()
+        }
+        let newNow = PlayheadWindowGeometry.draggedNow(
+            startNow: self.viewModel.dragStartTime,
+            translation: translation,
+            windowSec: Self.windowSec,
+            width: width,
+            bounds: self.viewModel.scrubBounds
+        )
+        self.viewModel.scrub(to: newNow)
     }
 }
 
@@ -309,18 +274,4 @@ private struct BarMetrics {
     let bounds: ClosedRange<TimeInterval>
     let width: CGFloat
     let secPerSample: TimeInterval
-}
-
-// MARK: - Triangle
-
-/// Small downward-pointing triangle marking the tip of the now-line.
-private struct Triangle: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-        path.closeSubpath()
-        return path
-    }
 }

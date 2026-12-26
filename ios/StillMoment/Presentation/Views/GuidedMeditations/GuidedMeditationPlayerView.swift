@@ -9,10 +9,10 @@ import SwiftUI
 
 /// Waveform-Player fuer Guided Meditations.
 ///
-/// Lehrer + Titel oben, darunter ein scrollendes Waveform-Fenster (±30 s) mit
-/// Scrub-Geste, die verbleibende Zeit und eine Mini-Uebersicht ueber den ganzen
-/// Track, unten ein Pause/Play-Button, oben links Schliessen. Auto-Start beim
-/// Oeffnen — Pre-Roll oder Audio startet sofort, kein initialer Play-Tap.
+/// Hinter allem liegt die Kulisse (`PlayerBackdrop`). Vor ihrer Wand stehen Lehrer und Titel,
+/// darunter ein scrollendes Waveform-Fenster (±30 s) mit Scrub-Geste, die Fortschrittslinie und
+/// die Restzeit; auf dem Boden liegt der Pause/Play-Button, oben links Schliessen.
+/// Auto-Start beim Oeffnen — Pre-Roll oder Audio startet sofort, kein initialer Play-Tap.
 struct GuidedMeditationPlayerView: View {
     // MARK: Lifecycle
 
@@ -35,20 +35,21 @@ struct GuidedMeditationPlayerView: View {
 
     var body: some View {
         ZStack {
-            self.theme.backgroundGradient
-                .ignoresSafeArea()
+            // Die Abschlussansicht steht auf dem Farbverlauf — das Bild blendet dabei aus.
+            PlayerBackdropView(backdrop: self.viewModel.isCompleted ? .plain : self.backdrop)
 
             if self.viewModel.isCompleted {
-                MeditationCompletionView {
-                    self.marker.dismissCompletionScreen { self.dismiss() }
-                }
-                .transition(.asymmetric(
-                    insertion: .move(edge: .bottom).combined(with: .opacity),
-                    removal: .opacity
-                ))
+                MeditationCompletionView { self.leave() }
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .bottom).combined(with: .opacity),
+                        removal: .opacity
+                    ))
+                    .zIndex(2)
             } else if self.didKickOff {
-                self.playerContent
+                // Eigene Ebene: Beim Ausblenden laege der Inhalt sonst sofort hinter der Kulisse.
+                ZStack { self.playerContent }
                     .transition(.opacity)
+                    .zIndex(1)
             }
         }
         .animation(.easeInOut(duration: 0.7), value: self.viewModel.isCompleted)
@@ -56,22 +57,11 @@ struct GuidedMeditationPlayerView: View {
         .animation(.easeInOut(duration: 0.4), value: self.viewModel.phase)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                if !self.viewModel.isCompleted {
-                    Button {
-                        self.viewModel.stop()
-                        self.dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .foregroundColor(self.theme.textSecondary)
-                            .frame(minWidth: 44, minHeight: 44)
-                    }
-                    .accessibilityIdentifier("player.button.close")
-                    .accessibilityLabel("accessibility.backToLibrary")
-                }
-            }
+            self.closeToolbarItem
         }
+        .accessibilityAction(.escape) { self.leave() }
         .alert(
             NSLocalizedString("common.error", comment: ""),
             isPresented: .constant(self.viewModel.errorMessage != nil)
@@ -134,6 +124,10 @@ struct GuidedMeditationPlayerView: View {
     private var dismiss
     @Environment(\.themeColors)
     private var theme
+    @Environment(\.dynamicTypeSize)
+    private var dynamicTypeSize
+    @Environment(\.playerBackdrop)
+    private var backdrop
     @EnvironmentObject private var fileOpenHandler: FileOpenHandler
     @StateObject private var viewModel: GuidedMeditationPlayerViewModel
 
@@ -147,7 +141,9 @@ struct GuidedMeditationPlayerView: View {
     /// aufblitzt, bevor die Pre-Roll-Phase greift.
     @State private var didKickOff = false
 
-    private static let ringDiameter: CGFloat = 280
+    /// Visible distance from the progress line to the remaining time. The touch area of the line
+    /// reaches into it.
+    private static let gapBelowProgressLine: CGFloat = 18
 
     /// Every transition of the persisted completion marker runs through here —
     /// including the dismissal of the in-place completion screen, which would
@@ -159,17 +155,57 @@ struct GuidedMeditationPlayerView: View {
         )
     }
 
+    /// Leaves the player: ends a running meditation, or acknowledges the completion screen.
+    /// Same way for the X, "Fertig" and the VoiceOver escape gesture.
+    private func leave() {
+        if self.viewModel.isCompleted {
+            self.marker.dismissCompletionScreen { self.dismiss() }
+        } else {
+            self.viewModel.stop()
+            self.dismiss()
+        }
+    }
+
+    /// On iOS 26 the toolbar puts a glass disc behind the X. In front of the light wall it would be
+    /// the brightest spot on the screen, so it is switched off.
+    @ToolbarContentBuilder private var closeToolbarItem: some ToolbarContent {
+        let item = ToolbarItem(placement: .navigationBarLeading) {
+            if !self.viewModel.isCompleted {
+                Button { self.leave() } label: {
+                    Image(systemName: "xmark")
+                        .foregroundColor(self.theme.textSecondary)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("player.button.close")
+                .accessibilityLabel("accessibility.backToLibrary")
+            }
+        }
+        if #available(iOS 26, *) {
+            item.sharedBackgroundVisibility(.hidden)
+        } else {
+            item
+        }
+    }
+
     private var isZenMode: Bool {
         self.viewModel.isZenMode
+    }
+
+    /// Large text may shrink further before it is cut off. At the lowest scale even the largest
+    /// setting is still about as big as the standard one, so whatever fits there fits here.
+    private var minimumTextScale: CGFloat {
+        self.dynamicTypeSize.isAccessibilitySize ? 0.4 : 0.8
     }
 
     /// Lehrer + Titel — in beiden Phasen oben.
     private var titleBlock: some View {
         VStack(spacing: 8) {
             Text(self.viewModel.meditation.teacher)
-                .textStyle(.bodyItalic, color: \.interactive)
+                .textStyle(.bodyItalic, color: \.backdropAccent)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(self.minimumTextScale)
                 .accessibilityLabel("guided_meditations.player.teacher")
                 .accessibilityValue(self.viewModel.meditation.teacher)
 
@@ -177,11 +213,13 @@ struct GuidedMeditationPlayerView: View {
                 .textStyle(.title, color: \.textPrimary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(self.minimumTextScale)
                 .accessibilityLabel("guided_meditations.player.title")
                 .accessibilityValue(self.viewModel.meditation.name)
+                .accessibilityAddTraits(.isHeader)
         }
         .padding(.horizontal, 24)
+        .padding(.top, 16)
     }
 
     @ViewBuilder private var playerContent: some View {
@@ -208,45 +246,48 @@ struct GuidedMeditationPlayerView: View {
     /// Calm view until the meditation audio begins: preparation countdown, then start gong
     /// and breath pause (empty ring) — no play button, no waveform, nothing to scrub.
     private var preRollContent: some View {
-        VStack(spacing: 0) {
-            self.titleBlock
-                .padding(.top, 16)
-
-            Spacer(minLength: 12)
-
-            PlayerRingView(
-                phase: .preRoll,
-                progress: self.viewModel.progress,
-                outerSize: Self.ringDiameter
-            ) {
-                if self.viewModel.isPreparing {
-                    self.countdownRingContent
-                        .transition(.opacity)
-                } else {
-                    self.startGongRingContent
-                        .transition(.opacity)
+        PlayerStage {
+            PreRollWallLayout {
+                self.titleBlock
+                GeometryReader { proxy in
+                    self.preRollRing(diameter: min(proxy.size.height, proxy.size.width))
+                        .frame(maxWidth: .infinity)
                 }
             }
-            .animation(.easeInOut(duration: 0.4), value: self.viewModel.isPreparing)
-
-            Spacer(minLength: 12)
+        } floor: {
+            EmptyView()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func preRollRing(diameter: CGFloat) -> some View {
+        PlayerRingView(phase: .preRoll, progress: self.viewModel.progress, outerSize: diameter) {
+            if self.viewModel.isPreparing {
+                self.countdownRingContent(ringDiameter: diameter)
+                    .transition(.opacity)
+            } else {
+                self.startGongRingContent
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.4), value: self.viewModel.isPreparing)
     }
 
     /// Preparation: the remaining seconds inside the ring.
-    private var countdownRingContent: some View {
+    private func countdownRingContent(ringDiameter: CGFloat) -> some View {
         VStack(spacing: 6) {
             DisplayNumeral(
                 text: "\(self.viewModel.remainingCountdownSeconds)",
-                containerDiameter: Self.ringDiameter
+                containerDiameter: ringDiameter
             )
             .foregroundColor(self.theme.textPrimary)
             .accessibilityIdentifier("player.countdown")
             .accessibilityLabel(SecondWording.countdown(for: self.viewModel.remainingCountdownSeconds))
 
             Text("guided_meditations.player.preroll.label")
-                .textStyle(.micro, color: \.textSecondary)
+                .textStyle(.micro, color: \.backdropTextQuiet)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+                .frame(maxWidth: ringDiameter * 0.6)
         }
     }
 
@@ -261,90 +302,103 @@ struct GuidedMeditationPlayerView: View {
             .accessibilityIdentifier("player.startGong")
     }
 
-    // MARK: Playing — Waveform "Tonkopf" (shared-109)
+    // MARK: Playing — text and waveform in front of the wall, button on the floor
 
     private var waveformContent: some View {
-        VStack(spacing: 0) {
-            self.titleBlock
-                .padding(.top, 8)
-
-            Spacer(minLength: 16)
-
-            WaveformWindowView(viewModel: self.viewModel)
-                .accessibilityElement()
-                .accessibilityLabel("guided_meditations.player.scrub.a11y.label")
-                .accessibilityValue(String(
-                    format: NSLocalizedString("guided_meditations.player.livePosition.value", comment: ""),
-                    self.viewModel.formattedPosition,
-                    self.viewModel.formattedEffectiveDuration
-                ))
-                .accessibilityAddTraits(.allowsDirectInteraction)
-                .accessibilityAdjustableAction { direction in
-                    switch direction {
-                    case .increment: self.viewModel.skipForward()
-                    case .decrement: self.viewModel.skipBackward()
-                    @unknown default: break
-                    }
+        PlayerStage {
+            PlayerWallLayout(lineOffset: PlayerProgressLine.touchHeight / 2) {
+                self.titleBlock
+                self.waveform
+                VStack(spacing: Self.gapBelowProgressLine - PlayerProgressLine.touchHeight / 2) {
+                    self.progressLine
+                    self.timeLine
+                        .padding(.horizontal, 24)
                 }
-
-            Spacer(minLength: 16)
-
-            self.centralLine
-                .frame(minHeight: 40)
-
-            WaveformMiniOverview(viewModel: self.viewModel)
-                .padding(.horizontal, 36)
-                .padding(.top, 14)
-                .accessibilityElement()
-                .accessibilityLabel("guided_meditations.player.miniOverview.a11y.label")
-                .accessibilityIdentifier("player.miniOverview")
-
-            Spacer(minLength: 16)
-
+            }
+        } floor: {
             WaveformTransportButton(isPlaying: self.viewModel.isPlaying) {
                 self.viewModel.togglePlayPause()
             }
             .accessibilityLabel(self.viewModel.isPlaying
                 ? "guided_meditations.player.pause"
                 : "guided_meditations.player.play")
-            .padding(.bottom, 32)
+            .padding(.bottom, 10)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    /// Central resting line — the live position while dragging, otherwise the remaining-time
-    /// line with its paused/finished special states (AK-4).
-    @ViewBuilder private var centralLine: some View {
-        if self.viewModel.isDragging {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(self.viewModel.formattedPosition)
-                    .textStyle(.title, monospacedDigits: true, color: \.textPrimary)
-                Text(verbatim: "/")
-                    .textStyle(.body, color: \.textSecondary)
-                Text(self.viewModel.formattedEffectiveDuration)
-                    .textStyle(.body, monospacedDigits: true, color: \.textSecondary)
+    private var waveform: some View {
+        WaveformWindowView(viewModel: self.viewModel)
+            .accessibilityElement()
+            .accessibilityLabel("guided_meditations.player.scrub.a11y.label")
+            .accessibilityValue(self.spokenPosition)
+            .accessibilityAddTraits(.allowsDirectInteraction)
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: self.viewModel.skipForward()
+                case .decrement: self.viewModel.skipBackward()
+                @unknown default: break
+                }
             }
-            .accessibilityElement(children: .combine)
-        } else {
-            self.remainingLine
-                .textStyle(.eyebrow, monospacedDigits: true, color: \.textSecondary)
-                .accessibilityIdentifier("player.text.remainingTime")
-                .accessibilityLabel("guided_meditations.player.remainingTime")
-                .accessibilityValue(self.viewModel.formattedRemainingTime)
+    }
+
+    private var progressLine: some View {
+        PlayerProgressLine(progress: self.viewModel.displayProgress) { action in
+            switch action {
+            case let .jump(share): self.viewModel.seek(toFraction: share)
+            case let .drag(share): self.viewModel.scrub(toFraction: share)
+            case .drop: self.viewModel.endScrub()
+            case .cancel: self.viewModel.cancelScrub()
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel("guided_meditations.player.progressLine.a11y.label")
+        .accessibilityValue(self.spokenPosition)
+        .accessibilityIdentifier("player.progressLine")
+        // Read-only for assistive technologies; the waveform above is the adjustable control.
+        // The empty action keeps a VoiceOver double tap from becoming a tap on the middle; without
+        // the removed trait it would make VoiceOver announce a button.
+        .accessibilityAction {}
+        .accessibilityRemoveTraits(.isButton)
+        .accessibilityRespondsToUserInteraction(false)
+    }
+
+    /// Position and length of the playable range as VoiceOver reads them
+    private var spokenPosition: String {
+        String(
+            format: NSLocalizedString("guided_meditations.player.livePosition.value", comment: ""),
+            self.viewModel.formattedPosition,
+            self.viewModel.formattedEffectiveDuration
+        )
+    }
+
+    /// The remaining time in words, while dragging the exact position. The line keeps its full
+    /// height when its text has to shrink, so nothing moves under the finger.
+    private var timeLine: some View {
+        ZStack {
+            Text(verbatim: " ")
+                .textStyle(.bodyItalic, color: \.backdropTextQuiet)
+                .accessibilityHidden(true)
+            self.timeText
         }
     }
 
-    @ViewBuilder private var remainingLine: some View {
-        switch self.viewModel.remainingLineState {
-        case let .remaining(time):
-            Text(String(
-                format: NSLocalizedString("guided_meditations.player.remaining.format", comment: ""),
-                time
-            ))
-        case .paused:
-            Text("guided_meditations.player.remaining.paused")
-        case .finished:
-            Text("guided_meditations.player.remaining.finished")
+    @ViewBuilder private var timeText: some View {
+        if self.viewModel.isDragging {
+            Text(verbatim: [
+                self.viewModel.formattedPosition,
+                self.viewModel.formattedEffectiveDuration
+            ].joined(separator: " / "))
+                .textStyle(.bodyItalic, monospacedDigits: true, color: \.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(self.minimumTextScale)
+                .accessibilityLabel(self.spokenPosition)
+        } else {
+            // VoiceOver reads the sentence as it stands: "noch 15 Minuten", "beendet".
+            Text(RemainingTimeWording.text(for: self.viewModel.remainingLineState))
+                .textStyle(.bodyItalic, color: \.backdropTextQuiet)
+                .lineLimit(1)
+                .minimumScaleFactor(self.minimumTextScale)
+                .accessibilityIdentifier("player.text.remainingTime")
         }
     }
 }
