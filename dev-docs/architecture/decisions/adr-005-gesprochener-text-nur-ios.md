@@ -153,9 +153,8 @@ Gleichstand gewinnt, haengt nicht von dieser Reihenfolge ab.
 
 - **Android bekommt eine vergleichbare Erkennung auf dem Geraet.** Dann wandern die zwei
   zusaetzlichen Raenge und der Ausschnitt in den gemeinsamen Kern.
-- **Ein Lasttest am Geraet zeigt, dass Erkennen waehrend der Wiedergabe den Ton nicht stoert.**
-  Dann kann die Sperre "nie waehrend einer Meditation" fallen, und das Nachholen wird deutlich
-  schneller.
+- **Erkennen waehrend einer Meditation stoert am Geraet hoerbar Ton oder Gongs.** Dann wird
+  waehrend einer Meditation nicht mehr erkannt, und das Nachholen dauert deutlich laenger.
 
 ## Alternativen (verworfen)
 

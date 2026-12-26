@@ -268,8 +268,8 @@ Wie weit die Erkennung des gesprochenen Texts einer Meditation ist.
 | `failed` | Aufgegeben nach drei Fehlversuchen |
 | `skipped` | Übersprungen, weil die Audiodatei nicht auffindbar ist |
 
-**Fehlversuch:** Nur ein echtes Scheitern der Erkennung zählt. Ein Abbruch (eine Meditation
-beginnt, die App geht in den Hintergrund) und ein fehlendes Sprachmodell heißen „nicht jetzt"
+**Fehlversuch:** Nur ein echtes Scheitern der Erkennung zählt. Ein Abbruch (die App geht
+ohne laufende Meditation in den Hintergrund, Stromsparmodus, warmes Gerät) und ein fehlendes Sprachmodell heißen „nicht jetzt"
 und zählen nicht. Nach einem Fehlversuch wird die Meditation erst nach dem nächsten Start der
 App wieder versucht; bis dahin kommen die übrigen offenen an die Reihe.
 
