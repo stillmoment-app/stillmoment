@@ -30,7 +30,8 @@ final class ContentGuideViewModelTests: XCTestCase {
             audioService: MockAudioService(),
             meditationSourceRepository: self.mockMeditationSourceRepository,
             searchHistoryStore: MockSearchHistoryStore(),
-            waveformProvider: MockWaveformProvider()
+            waveformProvider: MockWaveformProvider(),
+            transcriptProvider: MockMeditationTranscriptProvider()
         )
     }
 

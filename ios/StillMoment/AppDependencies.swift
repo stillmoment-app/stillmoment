@@ -38,6 +38,8 @@ struct AppDependencies {
     let searchHistoryStore: SearchHistoryStore
     let guidedSettingsRepository: GuidedSettingsRepository
     let waveformProvider: WaveformProviderProtocol
+    /// The spoken text of the library for the search (ios-067)
+    let transcriptProvider: MeditationTranscriptProviderProtocol
     let downloadService: AudioDownloadServiceProtocol
     /// Resolves a shared Apple Podcasts episode to its audio file (shared-128)
     let episodeResolver: PodcastEpisodeResolverProtocol
@@ -88,6 +90,7 @@ struct AppDependencies {
             searchHistoryStore: UserDefaultsSearchHistoryStore(userDefaults: userDefaults),
             guidedSettingsRepository: GuidedMeditationSettingsRepository(userDefaults: userDefaults),
             waveformProvider: Self.makeWaveformProvider(meditationService, baseDirectory: baseDirectory),
+            transcriptProvider: Self.makeTranscriptProvider(meditationService, coordinator, baseDirectory),
             downloadService: AudioDownloadService(),
             episodeResolver: ApplePodcastsEpisodeResolver(),
             makeGongPlayer: makeGongPlayer,
@@ -113,6 +116,31 @@ struct AppDependencies {
         )
     }
 
+    /// The one provider of spoken text (ios-067). Builds nothing but the object graph: it starts
+    /// working on first use, at the latest with `startLaunchWork()`.
+    @MainActor
+    private static func makeTranscriptProvider(
+        _ meditationService: GuidedMeditationServiceProtocol,
+        _ coordinator: AudioSessionCoordinatorProtocol,
+        _ baseDirectory: URL
+    ) -> MeditationTranscriptProvider {
+        // The only availability check of the feature: everything else asks the service at
+        // runtime what the device can recognize (ADR-005)
+        let transcriptionService: TranscriptionServiceProtocol =
+            if #available(iOS 26.0, *) {
+                SpeechAnalyzerTranscriptionService()
+            } else {
+                UnavailableTranscriptionService()
+            }
+        return MeditationTranscriptProvider(
+            transcriptionService: transcriptionService,
+            conditionsProvider: SystemDeviceConditionsProvider(coordinator: coordinator),
+            meditationService: meditationService,
+            baseDirectory: baseDirectory,
+            appLanguage: TranscriptLanguage(appLocalization: Bundle.main.preferredLocalizations.first)
+        )
+    }
+
     private static func audioPlayerServiceFactory(
         coordinator: AudioSessionCoordinatorProtocol,
         soundRepository: BackgroundSoundRepositoryProtocol,
@@ -135,6 +163,16 @@ struct AppDependencies {
 /// call these instead of picking fields themselves, so the wiring is one place and testable.
 @MainActor
 extension AppDependencies {
+    /// What the app sets going once at launch, after migrations and before any screen shows.
+    /// `live()` itself does no work; this is the one place where background work begins.
+    ///
+    /// Catching up on spoken text (ios-067) starts here, not when the library screen appears:
+    /// the app opens in the last used tab, and recognition is meant to run during a timer
+    /// meditation too, by people who may never open the library.
+    func startLaunchWork() {
+        self.transcriptProvider.catchUp()
+    }
+
     func makeTimerViewModel() -> TimerViewModel {
         TimerViewModel(
             timerService: self.timerService,
@@ -153,7 +191,8 @@ extension AppDependencies {
             audioService: self.audioService,
             meditationSourceRepository: self.meditationSourceRepository,
             searchHistoryStore: self.searchHistoryStore,
-            waveformProvider: self.waveformProvider
+            waveformProvider: self.waveformProvider,
+            transcriptProvider: self.transcriptProvider
         )
     }
 

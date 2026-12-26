@@ -17,8 +17,10 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `BackgroundSound` | Value Object | Timer | Eingebauter Soundscape aus dem Katalog |
 | `CustomAudioFile` | Value Object | Timer | Selbst importierter Soundscape |
 | `CustomAudioType` | Enum | Timer | Art einer importierten Audiodatei (aktuell nur Soundscape) |
+| `DeviceConditions` | Value Object | Bibliothek | Ob das Gerät gerade gesprochenen Text erkennen darf (nur iOS, siehe Gesprochener Text) |
 | `DurationFilter` | Enum | Bibliothek | Die fünf Dauer-Stufen des Bibliotheksfilters |
 | `EditSheetState` | Value Object | Bibliothek | Zustand und Validierung beim Bearbeiten |
+| Gesprochener Text (`MeditationTranscript`) | Value Object | Bibliothek | Der einmal erkannte Text einer Meditation, für die Suche (nur iOS) |
 | `GongSound` | Value Object | Timer | Wählbarer Gong-Klang |
 | `GuidedMeditation` | Entity | Bibliothek | Eine Meditation in der Bibliothek |
 | `GuidedMeditationGroup` | Value Object | Bibliothek | Die Meditationen eines Lehrers als Gruppe |
@@ -27,6 +29,7 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `IntervalMode` | Enum | Timer | Wie Intervallklänge ausgelöst werden |
 | `IntervalSettings` | Value Object | Timer | Intervall-Konfiguration für `tick()` |
 | `LibrarySearchEngine` | Domain Service | Bibliothek | Die Regeln der Volltextsuche und ihrer Rangfolge |
+| `LibrarySearchHit` | Value Object | Bibliothek | Ein Suchtreffer mit Ausschnitt aus dem gesprochenen Text (nur iOS, siehe `LibrarySearchEngine`) |
 | `LibrarySearchState` | Enum | Bibliothek | Welche Ansicht die Bibliothek gerade zeigt |
 | Link-Import (`AudioDownloadService`) | Protokoll | Bibliothek | Meditation aus einer geteilten Adresse holen |
 | `LocalizedString` | Value Object | Timer | Deutscher und englischer Text eines Soundscapes |
@@ -46,10 +49,17 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `Soundscape` | Konzept | Timer | Hintergrundklang während der stillen Meditation |
 | `SoundscapeResolver` | Protokoll | Timer | Löst Soundscape-Kennungen auf (eingebaut oder eigen) |
 | Start-/End-Gong | Konzept | Bibliothek | Ein Gong rahmt die Wiedergabe einer Meditation |
+| `SpokenText` | Value Object | Bibliothek | Gesprochener Text im Original und in der Suchfassung (nur iOS, siehe Gesprochener Text) |
+| Sprachwahl (`TranscriptLanguageChoice`) | Domain Service | Bibliothek | Welche Sprache für den gesprochenen Text gewinnt (nur iOS) |
 | `TimerAction` | Enum | Timer | Benutzeraktionen und Systemereignisse |
 | `TimerEffect` | Enum | Timer | Seiteneffekte des Reducers |
 | `TimerEvent` | Enum | Timer | Domänenereignisse aus `tick()` |
 | `TimerState` | Enum | Timer | Der Zustandsautomat des Timers |
+| `TranscriptionPlan` | Domain Service | Bibliothek | Welche Meditation als Nächstes erkannt wird und wann die App aufgibt (nur iOS, siehe `TranscriptionState`) |
+| `TranscriptionState` | Enum | Bibliothek | Wie weit die Erkennung des gesprochenen Texts ist (nur iOS) |
+| `TranscriptionTimeLimit` | Value Object | Bibliothek | Zeitgrenze beim Antesten, gezählt ab dem ersten Wort (nur iOS, siehe Sprachwahl) |
+| `TranscriptRecord` | Value Object | Bibliothek | Was je Meditation gespeichert ist: erkannter Text oder Zahl der Fehlversuche (nur iOS, siehe Gesprochener Text) |
+| `TranscriptSnapshot` | Value Object | Bibliothek | Momentaufnahme aller erkannten Texte für die Suche (nur iOS, siehe Gesprochener Text) |
 | `TrimEditorState` | Value Object | Bibliothek | Zustand des Zuschnitt-Editors |
 | Vibration statt Gong | Konzept | Timer | Spürbares Signal anstelle eines hörbaren |
 | Wellenform (`MeditationWaveform`) | Value Object | Bibliothek | Vorberechnete Amplituden für den Zuschnitt-Editor |
@@ -175,11 +185,130 @@ Bei mehreren Suchbegriffen zählt der beste erreichte Rang. Bei Gleichstand steh
 hinzugefügte Meditation vorn. Die Engine liefert außerdem die Fundstellen, damit die Ansicht
 sie hervorheben kann.
 
-**Dateireferenzen:**
-- iOS: `ios/StillMoment/Domain/Services/LibrarySearchEngine.swift`
-- Android: `android/app/src/main/kotlin/com/stillmoment/domain/services/LibrarySearchEngine.kt`
+**Nur iOS — gesprochener Text** (bewusste Abweichung, siehe
+`../architecture/decisions/adr-005-gesprochener-text-nur-ios.md`). Wo ein gesprochener Text
+vorliegt, darf jeder Suchbegriff auch dort stehen. Dafür gibt es zwei weitere Ränge unter den
+vier gemeinsamen:
 
-**Siehe auch:** `LibrarySearchState`, `SearchHistory`
+5. Wortanfang im gesprochenen Text
+6. Teilzeichenkette im gesprochenen Text
+
+Braucht eine Meditation den gesprochenen Text, um alle Suchbegriffe zu erfüllen, zählt allein
+dessen Rang — sie steht also immer unter allen Treffern in Titel und Lehrer. Zu einem solchen
+Treffer liefert die Engine einen **Ausschnitt** (`LibrarySearchHit.snippet`): wenige Wörter um
+die erste Fundstelle, mit „…", wo Text weggelassen wurde. Trifft die Suche schon über Titel
+oder Lehrer zu, gibt es keinen Ausschnitt. Ohne gesprochenen Text gilt unverändert die Regel
+der vier Ränge.
+
+Im gesprochenen Text trennen Satzzeichen Wörter, im Text wie im Suchbegriff (die
+**Suchfassung**, `SpokenText`): „felsen," findet „Felsen", „atem-übung" findet „Atem Übung",
+„don't" findet „don’t". Ausschnitt und Hervorhebung folgen derselben Regel, deshalb hat jeder
+Treffer im gesprochenen Text einen Ausschnitt mit hervorgehobener Fundstelle.
+
+**Dateireferenzen:**
+- iOS: `ios/StillMoment/Domain/Services/LibrarySearchEngine.swift`,
+  Ausschnitt in `Domain/Services/LibrarySearchEngine+Snippet.swift`,
+  Treffer in `Domain/Models/LibrarySearchHit.swift`
+- Android: `android/app/src/main/kotlin/com/stillmoment/domain/services/LibrarySearchEngine.kt`
+  (nur die vier gemeinsamen Ränge)
+
+**Siehe auch:** `LibrarySearchState`, `SearchHistory`, Gesprochener Text
+
+---
+
+#### Gesprochener Text (`MeditationTranscript`)
+
+**Typ:** Value Object (`MeditationTranscript`, `TranscriptSegment`, `TranscriptProbe`,
+`TranscriptRecord`, `SpokenText`, `TranscriptSnapshot`)
+**Muster:** Abgeleiteter Bestand, einmal erkannt
+**Plattform:** nur iOS — auf Android noch nicht vorhanden
+
+**Beschreibung:**
+Das, was in einer Meditation gesprochen wird, einmal auf dem Gerät erkannt und gemerkt, damit
+die Suche es findet. Der Text entsteht ohne Zutun: nach dem Import für die neue Meditation,
+für den Bestand nach und nach, immer nur eine Meditation zur Zeit — auch wenn die Bibliothek
+in dieser Sitzung nie geöffnet wird (die App startet im zuletzt gewählten Tab). Wo das Gerät keine
+Erkennung kann, gibt es keinen gesprochenen Text, und nichts weist darauf hin.
+
+**Fachlich Erklärungsbedürftiges:**
+
+| Regel | Bedeutung |
+|-------|-----------|
+| Abschnitte | Der Text liegt in Abschnitten mit ihrer Startzeit in der Audiodatei vor. |
+| Immer vollständig | Ein `MeditationTranscript` hat immer Sprache, Sicherheit je angetesteter Sprache und Abschnitte. Eine Aufnahme ohne Sprache ist ein erkannter Text ohne Abschnitte — sie wird nicht erneut erkannt. |
+| Was gespeichert ist | Je Meditation ein `TranscriptRecord`: entweder der erkannte Text oder, solange die Erkennung nur gescheitert ist, die Zahl der Fehlversuche. Er trägt die Formatversion; eine nicht lesbare Datei zählt als nicht vorhanden, ein älteres Format bleibt durchsuchbar und wird neu erkannt. |
+| Wann erkannt wird | Im Vordergrund, egal ob etwas spielt (Kontrollzentrum oder ein Hinweis des Systems zählen nicht als Verlassen), und während eines Timers oder einer geführten Meditation auch bei gesperrtem Bildschirm; nie im Stromsparmodus, nie bei warmem Gerät (`DeviceConditions`). Geht die App ohne laufende Meditation in den Hintergrund, bricht die Erkennung ab und fängt später von vorn an. Ist eine geführte Meditation im Hintergrund pausiert, kann das System die App anhalten; die Erkennung steht dann still und geht später weiter oder beginnt von vorn. |
+| Bleibt erhalten | Ein erkannter Text übersteht Neustart und Backup und bleibt durchsuchbar, auch wenn das Gerät später nicht mehr erkennen kann. |
+| Löschen | Nur zusammen mit der Meditation. Eine leere oder nicht ladbare Bibliothek löscht nichts. |
+| Momentaufnahme | Die Suche sieht den Bestand als `TranscriptSnapshot`: je Meditation der Text (`SpokenText`: Original für den Ausschnitt, vorgefaltete Suchfassung für die Suche) und der Stand der Erkennung. |
+
+**Dateireferenzen:**
+- iOS: `ios/StillMoment/Domain/Models/MeditationTranscript.swift`,
+  `Domain/Models/TranscriptRecord.swift`, `Domain/Models/SpokenText.swift`,
+  `Domain/Models/TranscriptSnapshot.swift`, `Domain/Models/DeviceConditions.swift`,
+  `Domain/Services/MeditationTranscriptProviderProtocol.swift`
+
+**Siehe auch:** `TranscriptionState`, Sprachwahl, `LibrarySearchEngine`
+
+---
+
+#### TranscriptionState
+
+**Typ:** Enum
+**Muster:** Zustandsautomat
+**Plattform:** nur iOS
+
+**Beschreibung:**
+Wie weit die Erkennung des gesprochenen Texts einer Meditation ist.
+
+| Wert | Bedeutung |
+|------|-----------|
+| `open` | Noch zu erkennen; trägt die Zahl der bisherigen Fehlversuche |
+| `done` | Erkannt, mit gewählter Sprache und der Sicherheit je angetesteter Sprache |
+| `failed` | Aufgegeben nach drei Fehlversuchen |
+| `skipped` | Übersprungen, weil die Audiodatei nicht auffindbar ist |
+
+**Fehlversuch:** Nur ein echtes Scheitern der Erkennung zählt. Ein Abbruch (die App geht
+ohne laufende Meditation in den Hintergrund, Stromsparmodus, warmes Gerät) und ein fehlendes Sprachmodell heißen „nicht jetzt"
+und zählen nicht. Nach einem Fehlversuch wird die Meditation erst nach dem nächsten Start der
+App wieder versucht; bis dahin kommen die übrigen offenen an die Reihe.
+
+**Reihenfolge und Aufgeben (`TranscriptionPlan`):** Die zuletzt hinzugefügte offene Meditation
+kommt zuerst. Eine **unterbrochene** Meditation stellt sich hinten an: sie kommt erst wieder
+dran, wenn sonst nichts offen ist, und unter mehreren unterbrochenen die, deren Unterbrechung
+am längsten zurückliegt. So hält eine lange Aufnahme, die nie am Stück durchläuft, den Bestand
+nicht auf. Auch was nach einem Fehlversuch festgehalten wird und wann aufgegeben wird, steht
+dort.
+
+**Dateireferenzen:**
+- iOS: `ios/StillMoment/Domain/Models/TranscriptionState.swift`,
+  `Domain/Services/TranscriptionPlan.swift`
+
+---
+
+#### Sprachwahl (`TranscriptLanguageChoice`)
+
+**Typ:** Domain Service (reine Funktionen)
+**Muster:** Wahlregel
+**Plattform:** nur iOS
+
+**Beschreibung:**
+In welcher Sprache der gesprochene Text einer Meditation erkannt wird. Deutsch und Englisch
+(`TranscriptLanguage`) werden **angetestet**. Die sicherer erkannte Sprache gewinnt, bei
+Gleichstand die Sprache der App; danach wird die ganze Aufnahme nur in der Gewinner-Sprache
+erkannt. Kann das Gerät nur eine der beiden Sprachen, wird diese ohne Antesten genommen.
+
+| Regel | Bedeutung |
+|-------|-----------|
+| Antesten zählt ab dem ersten Wort | Angetestet werden die ersten Minuten ab dem Beginn des Sprechens (`TranscriptionTimeLimit`), nicht ab dem Dateianfang — ein langer Vorspann aus Musik oder Stille verbraucht das Antesten nicht. |
+| Reihenfolge | Eine Sprache, deren Sprachmodell noch fehlt, wird zuerst angetestet, sonst die Sprache der App. Lässt sich das Modell nicht laden, heißt das „nicht jetzt", bevor eine andere Sprache umsonst angetestet wurde — nie wird deshalb in der falschen Sprache erkannt. |
+| Aufnahme ohne Sprache | Findet das erste Antesten kein einziges Wort, hat es die ganze Datei gesehen: die Meditation ist fertig, mit leerem Text. |
+
+**Dateireferenzen:**
+- iOS: `ios/StillMoment/Domain/Services/TranscriptLanguageChoice.swift`,
+  `Domain/Models/TranscriptionTimeLimit.swift`
+
+**Siehe auch:** Gesprochener Text
 
 ---
 

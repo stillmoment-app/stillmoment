@@ -113,6 +113,11 @@ struct StillMomentApp: App {
             inboxDirectoryURL: storage.shareInboxDirectory,
             isEditorOpen: isEditorOpen
         ))
+
+        // Background work starts once, after the migrations and seeding above (ios-067: catching
+        // up on spoken text, whichever tab the app opens in). The library's own legacy migration
+        // runs later, in the library screen; until then the provider waits for it.
+        dependencies.startLaunchWork()
     }
 
     // MARK: Internal
@@ -149,7 +154,17 @@ struct StillMomentApp: App {
 
                         // App Settings Tab
                         NavigationStack {
+                            #if DEBUG
+                            AppSettingsView(
+                                settingsRepository: self.dependencies.guidedSettingsRepository,
+                                debugTranscripts: DebugTranscriptsView.Services(
+                                    transcriptProvider: self.dependencies.transcriptProvider,
+                                    meditationService: self.dependencies.meditationService
+                                )
+                            )
+                            #else
                             AppSettingsView(settingsRepository: self.dependencies.guidedSettingsRepository)
+                            #endif
                         }
                         .tabItem {
                             Label("tab.settings", systemImage: "slider.horizontal.3")

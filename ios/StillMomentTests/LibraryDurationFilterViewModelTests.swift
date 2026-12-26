@@ -21,7 +21,8 @@ final class LibraryDurationFilterViewModelTests: XCTestCase {
             audioService: MockAudioService(),
             meditationSourceRepository: MockMeditationSourceRepository(),
             searchHistoryStore: MockSearchHistoryStore(),
-            waveformProvider: MockWaveformProvider()
+            waveformProvider: MockWaveformProvider(),
+            transcriptProvider: MockMeditationTranscriptProvider()
         )
         self.sut.meditations = self.makeLibrary()
     }

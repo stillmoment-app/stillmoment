@@ -57,6 +57,7 @@ final class AppDependenciesTests: XCTestCase {
         XCTAssertTrue(dependencies.audioService is AudioService)
         XCTAssertTrue(dependencies.waveformProvider is WaveformProvider)
         XCTAssertTrue(dependencies.meditationService is GuidedMeditationService)
+        XCTAssertTrue(dependencies.transcriptProvider is MeditationTranscriptProvider)
     }
 
     func testTimerAndPlayerShareOneAudioSessionCoordinator() throws {
@@ -105,6 +106,43 @@ final class AppDependenciesTests: XCTestCase {
         // Then — both used the same provider, so in-flight generation is de-duplicated app-wide
         XCTAssertEqual(mocked.waveformProvider.removedCachedIds, [Self.meditation.id])
         XCTAssertEqual(mocked.waveformProvider.waveformCallCount, 1)
+    }
+
+    func testLibraryTalksToTheSharedTranscriptProvider() {
+        // Given
+        let mocked = MockedAppDependencies()
+        let library = mocked.dependencies.makeGuidedListViewModel()
+
+        // When — the library deletes a meditation
+        library.deleteMeditation(Self.meditation)
+
+        // Then — its spoken text is dropped in the one provider of the app (ios-067)
+        XCTAssertEqual(mocked.transcriptProvider.removedIds, [Self.meditation.id])
+    }
+
+    func testLaunchStartsCatchingUpWithoutTheLibraryScreen() async {
+        // Given — a stored meditation without spoken text, and the app's wiring around a real
+        // transcript provider
+        let engine = MockTranscriptionService()
+        let baseDirectory = self.storage.baseDirectory
+        let mocked = MockedAppDependencies { meditationService in
+            MeditationTranscriptProvider(
+                transcriptionService: engine,
+                conditionsProvider: MockDeviceConditionsProvider(),
+                meditationService: meditationService,
+                baseDirectory: baseDirectory,
+                appLanguage: .german
+            )
+        }
+        mocked.meditationService.meditations = [Self.meditation]
+
+        // When — the app launches; no screen is ever built (it opens in the timer tab)
+        mocked.dependencies.startLaunchWork()
+
+        // Then — recognition of the stored meditation starts (ios-067)
+        await self.waitUntil("recognition started", on: engine.activity) { engine.calls.count == 1 }
+        XCTAssertEqual(engine.calls.map(\.fileName), [Self.meditation.fileName])
+        engine.cancelAllRuns()
     }
 
     func testLibraryAndPlayerReadTheSameLibrary() async {

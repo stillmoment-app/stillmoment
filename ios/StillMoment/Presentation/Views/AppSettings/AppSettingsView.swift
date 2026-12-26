@@ -18,6 +18,11 @@ struct AppSettingsView: View {
     /// Persists the guided-meditation settings (preparation time).
     let settingsRepository: GuidedSettingsRepository
 
+    #if DEBUG
+    /// Nur fuer den Bildschirm "Transkripte" im Debug-Abschnitt (ios-067).
+    var debugTranscripts: DebugTranscriptsView.Services?
+    #endif
+
     @Environment(\.themeColors)
     private var theme
 
@@ -200,6 +205,15 @@ struct AppSettingsView: View {
                     .textStyle(.body, color: \.textPrimary)
             }
             .cardRowBackground()
+            if let services = self.debugTranscripts {
+                NavigationLink {
+                    DebugTranscriptsView(services: services)
+                } label: {
+                    Text("Transkripte")
+                        .textStyle(.body, color: \.textPrimary)
+                }
+                .cardRowBackground()
+            }
         } header: {
             Text("Debug")
                 .textStyle(.section, color: \.textSecondary)

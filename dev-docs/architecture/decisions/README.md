@@ -43,3 +43,4 @@ Positiv, Negativ, Mitigationen
 | [ADR-002](adr-002-immutable-domain-models.md) | Immutable Domain Models mit Reducer Pattern | Akzeptiert |
 | [ADR-003](adr-003-combine-over-async-await.md) | Combine statt async/await fuer Reactive Streams | Akzeptiert |
 | [ADR-004](adr-004-timer-keep-alive-audio.md) | Timer Keep-Alive Audio als Infrastructure-Concern | Akzeptiert |
+| [ADR-005](adr-005-gesprochener-text-nur-ios.md) | Gesprochener Text in der Suche nur auf iOS, mit weichem Rueckfall | Akzeptiert |

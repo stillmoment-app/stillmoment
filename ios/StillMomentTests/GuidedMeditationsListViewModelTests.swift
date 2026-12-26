@@ -25,6 +25,8 @@ final class GuidedMeditationsListViewModelTests: XCTestCase {
     var mockMeditationSourceRepository: MockMeditationSourceRepository!
     // swiftlint:disable:next implicitly_unwrapped_optional
     var mockWaveformProvider: MockWaveformProvider!
+    // swiftlint:disable:next implicitly_unwrapped_optional
+    var mockTranscriptProvider: MockMeditationTranscriptProvider!
 
     override func setUp() {
         super.setUp()
@@ -33,18 +35,21 @@ final class GuidedMeditationsListViewModelTests: XCTestCase {
         self.mockAudioService = MockAudioService()
         self.mockMeditationSourceRepository = MockMeditationSourceRepository()
         self.mockWaveformProvider = MockWaveformProvider()
+        self.mockTranscriptProvider = MockMeditationTranscriptProvider()
         self.sut = GuidedMeditationsListViewModel(
             meditationService: self.mockMeditationService,
             metadataService: self.mockMetadataService,
             audioService: self.mockAudioService,
             meditationSourceRepository: self.mockMeditationSourceRepository,
             searchHistoryStore: MockSearchHistoryStore(),
-            waveformProvider: self.mockWaveformProvider
+            waveformProvider: self.mockWaveformProvider,
+            transcriptProvider: self.mockTranscriptProvider
         )
     }
 
     override func tearDown() {
         self.sut = nil
+        self.mockTranscriptProvider = nil
         self.mockWaveformProvider = nil
         self.mockMeditationSourceRepository = nil
         self.mockAudioService = nil

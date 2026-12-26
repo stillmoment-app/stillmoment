@@ -28,7 +28,8 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         audioService: AudioServiceProtocol,
         meditationSourceRepository: MeditationSourceRepositoryProtocol,
         searchHistoryStore: SearchHistoryStore,
-        waveformProvider: WaveformProviderProtocol
+        waveformProvider: WaveformProviderProtocol,
+        transcriptProvider: MeditationTranscriptProviderProtocol
     ) {
         self.meditationService = meditationService
         self.metadataService = metadataService
@@ -36,6 +37,7 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         self.meditationSourceRepository = meditationSourceRepository
         self.searchHistoryStore = searchHistoryStore
         self.waveformProvider = waveformProvider
+        self.transcriptProvider = transcriptProvider
         self.searchHistory = searchHistoryStore.load()
 
         // Mirror the running preview's playback state for the UI scrub-slider (shared-098).
@@ -54,13 +56,24 @@ final class GuidedMeditationsListViewModel: ObservableObject {
                 self?.previewingMeditationId = nil
             }
             .store(in: &self.cancellables)
+
+        // Spoken text arrives little by little while meditations get transcribed (ios-067).
+        transcriptProvider.snapshotPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] snapshot in
+                self?.transcripts = snapshot
+            }
+            .store(in: &self.cancellables)
     }
 
     // MARK: Internal
 
     // MARK: - Published Properties
 
-    @Published var meditations: [GuidedMeditation] = []
+    @Published var meditations: [GuidedMeditation] = [] {
+        didSet { self.updateSearchHits() }
+    }
+
     @Published var isLoading = false
     @Published var isMigrating = false
     @Published var errorMessage: String?
@@ -85,9 +98,17 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     /// Save im Edit-Sheet. Cancel verwirft den Pending-State ohne Persistenz.
     @Published var pendingImport: PendingImport?
 
+    // Internal rather than private: the preview playback lives in
+    // `GuidedMeditationsListViewModel+Preview.swift`.
+    let meditationService: GuidedMeditationServiceProtocol
+    let audioService: AudioServiceProtocol
+
     // MARK: - Suche (ios-041)
 
-    @Published var searchQuery: String = ""
+    @Published var searchQuery: String = "" {
+        didSet { self.updateSearchHits() }
+    }
+
     @Published var searchHistory: [String] = []
     @Published var isSearching: Bool = false
 
@@ -99,9 +120,16 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         self.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Ausschnitt aus dem gesprochenen Text je Meditation — nur fuer Treffer, die ihn brauchen (ios-067).
+    var searchSnippets: [UUID: String] {
+        self.searchHits.reduce(into: [:]) { snippets, hit in
+            snippets[hit.meditation.id] = hit.snippet
+        }
+    }
+
     /// Aktuell sichtbare Trefferliste fuer die Eingabe.
     var searchResults: [GuidedMeditation] {
-        LibrarySearchEngine.search(meditations: self.meditations, query: self.searchQuery)
+        self.searchHits.map(\.meditation)
     }
 
     /// Abgeleiteter Ansichtszustand der Suche.
@@ -193,6 +221,9 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             Logger.guidedMeditation.info("Migration needed, starting async migration")
             try? await Task.sleep(nanoseconds: 100_000_000) // 0.1s — overlay sichtbar machen
             await self.performLoad()
+            // The transcript provider leaves a library waiting for its migration alone; once the
+            // migration is stored, it catches up (ios-067)
+            if !self.meditationService.needsMigration() { self.transcriptProvider.catchUp() }
             self.isMigrating = false
         } else {
             await self.performLoad()
@@ -202,6 +233,7 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     /// Performs the actual load operation
     private func performLoad() async {
         self.isLoading = true
+        defer { self.isLoading = false }
         self.errorMessage = nil
 
         do {
@@ -211,8 +243,6 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             Logger.guidedMeditation.error("Failed to load meditations", error: error)
             self.errorMessage = NSLocalizedString("error.meditationsLoadFailed", comment: "Failed to load meditations")
         }
-
-        self.isLoading = false
     }
 
     /// Startet einen Import via DocumentPicker.
@@ -326,6 +356,9 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             // Precompute the waveform in the background so the trim editor opens instantly
             // later (shared-107). Fire-and-forget — the import does not wait for it.
             self.waveformProvider.precompute(for: imported)
+            // Recognize the spoken text of the new meditation in the background (ios-067) —
+            // after it is stored, since the provider reads the stored library.
+            self.transcriptProvider.catchUp()
             Logger.guidedMeditation.info(
                 "Successfully imported meditation",
                 metadata: ["fileName": pending.url.lastPathComponent]
@@ -345,6 +378,8 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             self.meditations.removeAll { $0.id == meditation.id }
             // Drop the cached waveform alongside the audio file (shared-107).
             self.waveformProvider.removeCached(id: meditation.id)
+            // ... and its stored spoken text (ios-067).
+            self.transcriptProvider.remove(id: meditation.id)
             Logger.guidedMeditation.info("Deleted meditation", metadata: ["id": meditation.id.uuidString])
         } catch {
             Logger.guidedMeditation.error("Failed to delete meditation", error: error)
@@ -373,51 +408,13 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             try self.meditationService.updateMeditation(meditation)
             // Reload to get sorted list
             self.meditations = try self.meditationService.loadMeditations()
+            // The provider reads the stored library — let it see the change (ios-067)
+            self.transcriptProvider.catchUp()
             Logger.guidedMeditation.info("Updated meditation", metadata: ["id": meditation.id.uuidString])
         } catch {
             Logger.guidedMeditation.error("Failed to update meditation", error: error)
             self.errorMessage = NSLocalizedString("error.updateFailed", comment: "Failed to update meditation")
         }
-    }
-
-    /// Starts audio preview for a meditation (press-and-hold)
-    ///
-    /// - Parameter meditation: Meditation to preview
-    func startPreview(for meditation: GuidedMeditation) {
-        guard let fileURL = meditationService.fileURL(for: meditation) else {
-            Logger.guidedMeditation.warning(
-                "Cannot preview meditation — file not found",
-                metadata: ["id": meditation.id.uuidString]
-            )
-            return
-        }
-
-        do {
-            try self.audioService.playMeditationPreview(fileURL: fileURL)
-            self.previewingMeditationId = meditation.id
-            Logger.guidedMeditation.info(
-                "Started meditation preview",
-                metadata: ["id": meditation.id.uuidString]
-            )
-        } catch {
-            Logger.guidedMeditation.error("Failed to start meditation preview", error: error)
-        }
-    }
-
-    /// Stops the currently playing meditation preview
-    func stopPreview() {
-        guard self.previewingMeditationId != nil else {
-            return
-        }
-        self.audioService.stopMeditationPreview()
-        self.previewingMeditationId = nil
-    }
-
-    /// Springt die laufende Vorhoer-Wiedergabe an eine neue Position.
-    ///
-    /// - Parameter time: Zielposition in Sekunden. Wird im Service auf die Audio-Laenge geklemmt.
-    func seekPreview(to time: TimeInterval) {
-        self.audioService.seekMeditationPreview(to: time)
     }
 
     /// Loads the curated meditation sources of all languages and shows the guide sheet.
@@ -531,13 +528,33 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         return self.searchResults
     }
 
-    private let meditationService: GuidedMeditationServiceProtocol
+    /// Die Treffer der Suche — einmal berechnet, wenn sich Eingabe, Bibliothek oder
+    /// gesprochener Text aendern, nicht bei jedem Zeichnen der Liste (ios-067).
+    @Published private var searchHits: [LibrarySearchHit] = []
+
+    /// Der gesprochene Text der Bibliothek, wie ihn der Provider zuletzt gemeldet hat.
+    private var transcripts: TranscriptSnapshot = .empty {
+        didSet { self.updateSearchHits() }
+    }
+
     private let metadataService: AudioMetadataServiceProtocol
-    private let audioService: AudioServiceProtocol
     private let meditationSourceRepository: MeditationSourceRepositoryProtocol
     private let searchHistoryStore: SearchHistoryStore
     private let waveformProvider: WaveformProviderProtocol
+    private let transcriptProvider: MeditationTranscriptProviderProtocol
     private var cancellables = Set<AnyCancellable>()
+
+    private func updateSearchHits() {
+        let hits = LibrarySearchEngine.search(
+            meditations: self.meditations,
+            query: self.searchQuery,
+            transcripts: self.transcripts
+        )
+        // Spoken text keeps arriving in the background — only redraw when the hits really change.
+        if hits != self.searchHits {
+            self.searchHits = hits
+        }
+    }
 
     /// System name of a language in another language, first letter upper-cased
     /// (`"en"` in `"de"` → "Englisch"). Falls back to the code if the system has no name.

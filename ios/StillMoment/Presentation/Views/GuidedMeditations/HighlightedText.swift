@@ -17,6 +17,9 @@ import SwiftUI
 struct HighlightedText: View {
     let text: String
     let query: String
+    /// Ob `text` ein Ausschnitt aus dem gesprochenen Text ist — dort gilt die Regel der
+    /// Suchfassung (Satzzeichen trennen Woerter), nicht die von Titel und Lehrer.
+    var isSpokenText = false
 
     @Environment(\.themeColors)
     private var theme
@@ -27,7 +30,9 @@ struct HighlightedText: View {
 
     private var attributed: AttributedString {
         var result = AttributedString(self.text)
-        let ranges = LibrarySearchEngine.highlightRanges(in: self.text, query: self.query)
+        let ranges = self.isSpokenText
+            ? LibrarySearchEngine.snippetHighlightRanges(in: self.text, query: self.query)
+            : LibrarySearchEngine.highlightRanges(in: self.text, query: self.query)
         for range in ranges {
             if let attrRange = Range(range, in: result) {
                 result[attrRange].foregroundColor = self.theme.interactive

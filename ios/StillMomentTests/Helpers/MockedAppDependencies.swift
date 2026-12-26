@@ -17,14 +17,21 @@ import Foundation
 struct MockedAppDependencies {
     // MARK: Lifecycle
 
-    init() {
+    /// - Parameter makeTranscriptProvider: Builds the graph's transcript provider on the graph's
+    ///   meditation service — for tests that need a real provider. Without it the graph uses
+    ///   `transcriptProvider`, the mock; with it, that mock is not part of the graph.
+    init(
+        makeTranscriptProvider: ((GuidedMeditationServiceProtocol) -> MeditationTranscriptProviderProtocol)? = nil
+    ) {
         let audioService = MockAudioService()
         let waveformProvider = MockWaveformProvider()
+        let transcriptProvider = MockMeditationTranscriptProvider()
         let meditationService = MockGuidedMeditationService()
         let playerService = MockAudioPlayerService()
 
         self.audioService = audioService
         self.waveformProvider = waveformProvider
+        self.transcriptProvider = transcriptProvider
         self.meditationService = meditationService
         self.playerService = playerService
         self.dependencies = AppDependencies(
@@ -41,6 +48,7 @@ struct MockedAppDependencies {
             searchHistoryStore: MockSearchHistoryStore(),
             guidedSettingsRepository: MockGuidedMeditationSettingsRepository(),
             waveformProvider: waveformProvider,
+            transcriptProvider: makeTranscriptProvider?(meditationService) ?? transcriptProvider,
             downloadService: MockAudioDownloadService(),
             episodeResolver: MockPodcastEpisodeResolver(),
             makeGongPlayer: { MockMeditationGongPlayer() },
@@ -54,6 +62,7 @@ struct MockedAppDependencies {
 
     let audioService: MockAudioService
     let waveformProvider: MockWaveformProvider
+    let transcriptProvider: MockMeditationTranscriptProvider
     let meditationService: MockGuidedMeditationService
     let playerService: MockAudioPlayerService
     let dependencies: AppDependencies
