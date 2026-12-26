@@ -1,7 +1,7 @@
 ---
 id: ios-067
 title: "Gesprochener Text in der Bibliothekssuche"
-status: in-progress
+status: done
 phase: 3-Feature
 priority: mittel
 depends_on: []

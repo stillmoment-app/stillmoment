@@ -22,9 +22,7 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 
 ### iOS
 
-| Nr | Ticket | Phase | Status | Abhaengigkeit |
-|----|--------|-------|--------|---------------|
-| [ios-067](ios/ios-067-gesprochener-text-in-der-suche.md) | Gesprochener Text in der Bibliothekssuche | 3-Feature | [~] | - |
+_Keine Tickets._
 
 ### Android
 
@@ -241,6 +239,7 @@ _Keine Tickets._
 | [ios-064](archive/ios/ios-064-leerzeichen-lehrer-name-entfernen.md) | Leerzeichen am Rand von Lehrer:in und Name führen zu doppelten Gruppen | 1-Quick Fix | [x] | - |
 | [ios-065](archive/ios/ios-065-anruf-waehrend-wiedergabe.md) | Anruf während einer geführten Meditation: Anzeige bleibt auf „spielt“ | 1-Quick Fix | [x] | - |
 | [ios-066](archive/ios/ios-066-voiceover-spulregler-nan.md) | VoiceOver liest am Spul-Regler des Players „nan“ vor | 4-Polish | [-] | - |
+| [ios-067](archive/ios/ios-067-gesprochener-text-in-der-suche.md) | Gesprochener Text in der Bibliothekssuche | 3-Feature | [x] | - |
 
 ### Android
 
