@@ -121,7 +121,10 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
     // MARK: - Public Methods
 
     /// Loads and prepares the audio for playback
-    func loadAudio() async {
+    ///
+    /// - Parameter lockScreenCover: What iOS shows with this meditation until the player closes;
+    ///   nil for the app's own cover (ios-069).
+    func loadAudio(lockScreenCover: LockScreenCover? = nil) async {
         self.errorMessage = nil
         self.completionEvent = nil
 
@@ -146,6 +149,9 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
                     soundId: self.meditation.gongSoundId,
                     volume: self.praxisRepository.load().gongVolume
                 )
+            }
+            if let lockScreenCover {
+                self.playerService.configureLockScreenCover(lockScreenCover)
             }
             Logger.audioPlayer.info("Audio loaded successfully")
         } catch {

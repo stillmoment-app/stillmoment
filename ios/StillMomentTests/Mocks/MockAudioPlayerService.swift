@@ -33,6 +33,10 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
     var configureEndGongCalled = false
     var endGongSoundId: String?
     var endGongVolume: Float?
+    private(set) var lockScreenCover: LockScreenCover?
+    private(set) var lockScreenCoverCallCount = 0
+    /// `.paused` means: after loading and before playback, as the real service demands (ios-069)
+    private(set) var stateWhenCoverWasSet: PlaybackState?
     private var resumesAfterInterruption = false
     /// Like the real service: from the end of the playable range, playback finishes (ios-068)
     private var standsAtRangeEnd = false
@@ -109,6 +113,12 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
         self.configureEndGongCalled = true
         self.endGongSoundId = soundId
         self.endGongVolume = volume
+    }
+
+    func configureLockScreenCover(_ cover: LockScreenCover) {
+        self.lockScreenCover = cover
+        self.lockScreenCoverCallCount += 1
+        self.stateWhenCoverWasSet = self.state.value
     }
 
     /// Simulates a phone call like the real service: running playback pauses, then the

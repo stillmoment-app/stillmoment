@@ -77,8 +77,11 @@ struct GuidedMeditationPlayerView: View {
         .onAppear {
             // Clear any stale completion marker so a new session starts fresh
             self.marker.clear()
+            // iOS kennt fuer das Cover nur ein Bild: Es zaehlt die Darstellung beim Oeffnen. Spaetere
+            // Wechsel, auch die beim Verlassen der App, erreichen den Sperrbildschirm nicht (ios-069).
+            let lockScreenCover = self.backdrop.lockScreenCover(for: self.colorScheme)
             Task {
-                await self.viewModel.loadAudio()
+                await self.viewModel.loadAudio(lockScreenCover: lockScreenCover)
                 // Auto-Start: kein initialer Play-Tap — Pre-Roll bzw. Audio
                 // startet sofort beim Oeffnen des Players. ViewModel guarded
                 // selbst, falls loadAudio einen Fehler gesetzt hat.
@@ -126,6 +129,8 @@ struct GuidedMeditationPlayerView: View {
     private var theme
     @Environment(\.dynamicTypeSize)
     private var dynamicTypeSize
+    @Environment(\.colorScheme)
+    private var colorScheme
     @Environment(\.playerBackdrop)
     private var backdrop
     @EnvironmentObject private var fileOpenHandler: FileOpenHandler

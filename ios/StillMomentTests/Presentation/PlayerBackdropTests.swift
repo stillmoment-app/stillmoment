@@ -221,6 +221,80 @@ final class PlayerBackdropTests: XCTestCase {
         }
     }
 
+    // MARK: - Cover auf dem Sperrbildschirm (ios-069)
+
+    func testLockScreenCoverOfTheRoomShowsCushionAndCandlesInFull() throws {
+        for appearance in [ColorScheme.light, .dark] {
+            // When
+            let crop = try XCTUnwrap(PlayerBackdrop.room.lockScreenCover(for: appearance)).crop
+
+            // Then - die gemessene Gruppe liegt mit Luft zu jeder Seite im Cover
+            let air = crop.width * 0.05
+            XCTAssertLessThan(crop.x + air, RoomEdges.group.lowerBound)
+            XCTAssertGreaterThan(crop.x + crop.width - air, RoomEdges.group.upperBound)
+            XCTAssertLessThan(crop.y + air, RoomEdges.groupHeight.lowerBound)
+            XCTAssertGreaterThan(crop.y + crop.height - air, RoomEdges.groupHeight.upperBound)
+        }
+    }
+
+    func testLockScreenCoverOfTheRoomLeavesTheSingleCandleOut() throws {
+        let crop = try XCTUnwrap(PlayerBackdrop.room.lockScreenCover(for: .light)).crop
+
+        XCTAssertLessThan(crop.x + crop.width, RoomEdges.candle.lowerBound)
+    }
+
+    func testLockScreenCoverFollowsTheAppearance() throws {
+        // Given
+        let picture = try self.roomPicture()
+
+        // When
+        let light = try XCTUnwrap(PlayerBackdrop.room.lockScreenCover(for: .light))
+        let dark = try XCTUnwrap(PlayerBackdrop.room.lockScreenCover(for: .dark))
+
+        // Then - dieselbe Fassung wie im Player, derselbe Ausschnitt
+        XCTAssertEqual(light.imageName, picture.light.imageName)
+        XCTAssertEqual(dark.imageName, picture.dark.imageName)
+        XCTAssertEqual(light.crop, dark.crop)
+    }
+
+    func testLockScreenCoverIsLargeEnoughForFullScreen() throws {
+        for appearance in [ColorScheme.light, .dark] {
+            // Given
+            let cover = try XCTUnwrap(PlayerBackdrop.room.lockScreenCover(for: appearance))
+            let image = try XCTUnwrap(UIImage(named: cover.imageName))
+
+            // Then - das breiteste iPhone hat 1320 Pixel; darunter waere das Vollbild sichtbar unscharf
+            XCTAssertGreaterThanOrEqual(image.size.width * image.scale * cover.crop.width, 1200)
+        }
+    }
+
+    func testReplacedPictureMovesTheCoverToItsEssentialPart() throws {
+        // Given - eine andere Kulisse, deren wesentlicher Bereich rechts oben liegt
+        let version = BackdropPicture.Version(imageName: "garden", scrim: [])
+        let garden = PlayerBackdrop(id: "garden", picture: BackdropPicture(
+            light: version,
+            dark: version,
+            aspectRatio: 1.5,
+            essentialWidth: 0.6...0.8,
+            essentialHeight: 0.2...0.4,
+            accessories: [],
+            floorEdge: 0.5
+        ))
+
+        // When
+        let cover = try XCTUnwrap(garden.lockScreenCover(for: .light))
+
+        // Then - das Cover zeigt dieses Bild, mittig um diesen Bereich
+        XCTAssertEqual(cover.imageName, "garden")
+        XCTAssertEqual(cover.crop.x + cover.crop.width / 2, 0.7, accuracy: 0.0001)
+        XCTAssertEqual(cover.crop.y + cover.crop.height / 2, 0.3, accuracy: 0.0001)
+    }
+
+    func testBackdropWithoutPictureHasNoLockScreenCover() {
+        XCTAssertNil(PlayerBackdrop.plain.lockScreenCover(for: .light))
+        XCTAssertNil(PlayerBackdrop.plain.lockScreenCover(for: .dark))
+    }
+
     // MARK: - Helpers
 
     private func roomPicture() throws -> BackdropPicture {

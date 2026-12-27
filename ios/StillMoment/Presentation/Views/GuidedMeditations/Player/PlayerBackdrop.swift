@@ -74,6 +74,32 @@ struct PlayerBackdrop: Equatable {
     private static let floorEdgeWithoutPicture: CGFloat = 0.645
 }
 
+// MARK: - Lock Screen Cover
+
+extension PlayerBackdrop {
+    /// The part of the picture iOS shows as cover with the playing meditation (ios-069).
+    ///
+    /// Derived from the same picture and the same essential part as the crop in the player, so a
+    /// new picture reaches the lock screen by itself. Without a picture there is no cover.
+    func lockScreenCover(for colorScheme: ColorScheme) -> LockScreenCover? {
+        self.picture.map { picture in
+            LockScreenCover(
+                imageName: picture.version(for: colorScheme).imageName,
+                crop: CoverCrop.square(
+                    essentialWidth: Self.fractions(picture.essentialWidth),
+                    essentialHeight: Self.fractions(picture.essentialHeight),
+                    accessories: picture.accessories.map(Self.fractions),
+                    aspectRatio: Double(picture.aspectRatio)
+                )
+            )
+        }
+    }
+
+    private static func fractions(_ range: ClosedRange<CGFloat>) -> ClosedRange<Double> {
+        Double(range.lowerBound)...Double(range.upperBound)
+    }
+}
+
 // MARK: - Shipped Backdrops
 
 extension PlayerBackdrop {

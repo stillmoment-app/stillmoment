@@ -164,6 +164,12 @@ protocol AudioPlayerServiceProtocol {
     ///   - volume: Gong volume from the timer settings (0.0–1.0)
     func configureEndGong(soundId: String, volume: Float)
 
+    /// Sets the cover iOS shows with the meditation, e.g. on the lock screen (ios-069)
+    ///
+    /// Without a cover, or if its picture cannot be loaded, iOS shows the app's own one.
+    /// Call after `load(url:meditation:)`; the cover stays until `cleanup()`.
+    func configureLockScreenCover(_ cover: LockScreenCover)
+
     /// Cleans up resources (call when done with player)
     func cleanup()
 }

@@ -301,6 +301,7 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         // Stop a ringing end gong and reset its configuration (shared-106)
         self.gongPlayer.stop()
         self.endGongConfiguration = nil
+        self.lockScreenArtwork = nil
         self.resumesAfterInterruption = false
         self.standsAtRangeEnd = false
         self.jumpUnderway = nil
@@ -357,6 +358,9 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
 
     /// End gong configuration (shared-106); nil = playback ends without gong
     var endGongConfiguration: (soundId: String, volume: Float)?
+
+    /// The cover of the loaded meditation, built once (ios-069); used by AudioPlayerService+LockScreen.swift
+    var lockScreenArtwork: MPMediaItemArtwork?
 
     private let soundRepository: BackgroundSoundRepositoryProtocol
     private let notificationCenter: NotificationCenter
@@ -482,6 +486,31 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
             }
     }
 
+    /// Handles audio session conflict by pausing playback and clearing lock screen info
+    private func stopForAudioSessionConflict() {
+        self.pause()
+        self.clearNowPlayingInfo()
+        self.disableRemoteCommandCenter()
+        // Release audio session to prevent energy waste and ensure clean ownership transfer
+        self.coordinator.releaseAudioSession(for: .guidedMeditation)
+    }
+
+    /// Registers conflict handler to stop playback when another source becomes active
+    private func registerConflictHandler() {
+        self.coordinator.registerConflictHandler(for: .guidedMeditation) { [weak self] in
+            guard let self else {
+                return
+            }
+
+            Logger.audio.info("Guided meditation stopping - another source became active")
+            self.stopForAudioSessionConflict()
+        }
+    }
+}
+
+// MARK: - Interruptions
+
+extension AudioPlayerService {
     private func handleAudioInterruption(_ notification: Notification) {
         guard let userInfo = notification.userInfo,
               let typeValue = userInfo[AVAudioSessionInterruptionTypeKey] as? UInt,
@@ -532,27 +561,6 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
             }
         }
         self.interruptionEnded.send()
-    }
-
-    /// Handles audio session conflict by pausing playback and clearing lock screen info
-    private func stopForAudioSessionConflict() {
-        self.pause()
-        self.clearNowPlayingInfo()
-        self.disableRemoteCommandCenter()
-        // Release audio session to prevent energy waste and ensure clean ownership transfer
-        self.coordinator.releaseAudioSession(for: .guidedMeditation)
-    }
-
-    /// Registers conflict handler to stop playback when another source becomes active
-    private func registerConflictHandler() {
-        self.coordinator.registerConflictHandler(for: .guidedMeditation) { [weak self] in
-            guard let self else {
-                return
-            }
-
-            Logger.audio.info("Guided meditation stopping - another source became active")
-            self.stopForAudioSessionConflict()
-        }
     }
 }
 

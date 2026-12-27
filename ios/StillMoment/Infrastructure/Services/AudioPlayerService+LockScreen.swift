@@ -6,6 +6,7 @@
 //
 
 import MediaPlayer
+import OSLog
 import UIKit
 
 // MARK: - Remote Command Center
@@ -114,6 +115,29 @@ extension AudioPlayerService {
 // MARK: - Now Playing Info
 
 extension AudioPlayerService {
+    func configureLockScreenCover(_ cover: LockScreenCover) {
+        guard let image = LockScreenCoverRenderer.image(for: cover) else {
+            Logger.audio.error("Lock screen cover not available", metadata: ["image": cover.imageName])
+            self.lockScreenArtwork = nil
+            return
+        }
+        self.lockScreenArtwork = Self.artwork(showing: image)
+    }
+
+    /// The cover for a meditation without one of its own
+    private static func appArtwork() -> MPMediaItemArtwork? {
+        guard let image = UIImage(named: "LockScreenArtwork") else {
+            Logger.audio.error("App cover for the lock screen not available")
+            return nil
+        }
+        return self.artwork(showing: image)
+    }
+
+    /// iOS may ask for the picture on any thread, so the handler holds nothing but the finished image.
+    private static func artwork(showing image: UIImage) -> MPMediaItemArtwork {
+        MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+    }
+
     func setupNowPlayingInfo(for meditation: GuidedMeditation, duration: TimeInterval) {
         var nowPlayingInfo = [String: Any]()
         nowPlayingInfo[MPMediaItemPropertyTitle] = meditation.name
@@ -121,10 +145,10 @@ extension AudioPlayerService {
         nowPlayingInfo[MPMediaItemPropertyPlaybackDuration] = duration
         nowPlayingInfo[MPNowPlayingInfoPropertyElapsedPlaybackTime] = 0
 
-        if let artworkImage = UIImage(named: "LockScreenArtwork") {
-            let artwork = MPMediaItemArtwork(boundsSize: artworkImage.size) { _ in artworkImage }
-            nowPlayingInfo[MPMediaItemPropertyArtwork] = artwork
-        }
+        // Built once and kept, so the cover is the same after every pause
+        let artwork = self.lockScreenArtwork ?? Self.appArtwork()
+        self.lockScreenArtwork = artwork
+        nowPlayingInfo[MPMediaItemPropertyArtwork] = artwork
 
         self.nowPlayingProvider.nowPlayingInfo = nowPlayingInfo
     }
