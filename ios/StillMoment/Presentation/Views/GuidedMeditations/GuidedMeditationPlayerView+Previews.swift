@@ -24,28 +24,44 @@ private let previewMeditationLongName = GuidedMeditation(
     name: "Loving Kindness Meditation for Self-Compassion and Inner Peace"
 )
 
-@available(iOS 17.0, *)
-#Preview("Default") {
-    GuidedMeditationPlayerView(meditation: previewMeditation, dependencies: .live(storage: .production()))
+@MainActor
+private func previewPlayer(
+    _ meditation: GuidedMeditation = previewMeditation,
+    colorScheme: ColorScheme,
+    backdrop: PlayerBackdrop = .standard
+) -> some View {
+    let dependencies = AppDependencies.live(storage: .production())
+    return NavigationStack {
+        GuidedMeditationPlayerView(meditation: meditation, dependencies: dependencies)
+    }
+    .environment(\.playerBackdrop, backdrop)
+    .environment(\.themeColors, .resolve(colorScheme: colorScheme))
+    .environmentObject(dependencies.makeFileOpenHandler())
+    .preferredColorScheme(colorScheme)
 }
 
 @available(iOS 17.0, *)
-#Preview("Long Name") {
-    GuidedMeditationPlayerView(meditation: previewMeditationLongName, dependencies: .live(storage: .production()))
+#Preview("Dark") {
+    previewPlayer(colorScheme: .dark)
 }
 
 @available(iOS 17.0, *)
-#Preview("iPhone SE (small)", traits: .fixedLayout(width: 375, height: 667)) {
-    GuidedMeditationPlayerView(meditation: previewMeditationLongName, dependencies: .live(storage: .production()))
+#Preview("Light") {
+    previewPlayer(colorScheme: .light)
 }
 
 @available(iOS 17.0, *)
-#Preview("iPhone 15 (standard)", traits: .fixedLayout(width: 393, height: 852)) {
-    GuidedMeditationPlayerView(meditation: previewMeditationLongName, dependencies: .live(storage: .production()))
+#Preview("iPhone SE, long name", traits: .fixedLayout(width: 375, height: 667)) {
+    previewPlayer(previewMeditationLongName, colorScheme: .dark)
 }
 
 @available(iOS 17.0, *)
-#Preview("iPhone 15 Pro Max (large)", traits: .fixedLayout(width: 430, height: 932)) {
-    GuidedMeditationPlayerView(meditation: previewMeditationLongName, dependencies: .live(storage: .production()))
+#Preview("iPhone Pro Max", traits: .fixedLayout(width: 440, height: 956)) {
+    previewPlayer(previewMeditationLongName, colorScheme: .light)
+}
+
+@available(iOS 17.0, *)
+#Preview("Without picture") {
+    previewPlayer(colorScheme: .light, backdrop: .plain)
 }
 #endif

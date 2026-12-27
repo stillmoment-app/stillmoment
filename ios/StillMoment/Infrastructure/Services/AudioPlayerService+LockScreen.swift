@@ -68,11 +68,14 @@ extension AudioPlayerService {
             guard let self, let event = event as? MPChangePlaybackPositionCommandEvent else {
                 return .commandFailed
             }
-            // Lock screen position is relative to the effective (trimmed) range
-            let start = self.currentMeditation?.effectiveStart ?? 0
-            try? self.seek(to: event.positionTime + start)
+            try? self.seek(toLockScreenPosition: event.positionTime)
             return .success
         }
+    }
+
+    /// The lock screen counts from the start of the effective (trimmed) range.
+    func seek(toLockScreenPosition position: TimeInterval) throws {
+        try self.seek(to: position + (self.currentMeditation?.effectiveStart ?? 0))
     }
 
     private func setupSkipCommands(_ commandCenter: MPRemoteCommandCenter) {

@@ -273,13 +273,11 @@
 "guided_meditations.player.play" = "Abspielen";
 "guided_meditations.player.pause" = "Pausieren";
 
-// Waveform-Player „Tonkopf" (shared-109)
-"guided_meditations.player.remaining.format" = "NOCH %@";
-"guided_meditations.player.remaining.paused" = "PAUSIERT";
-"guided_meditations.player.remaining.finished" = "BEENDET";
+// Player: Restzeit, Wellenform, Fortschrittslinie
+"guided_meditations.player.remaining.finished" = "beendet";
 "guided_meditations.player.livePosition.value" = "%1$@ von %2$@";
 "guided_meditations.player.scrub.a11y.label" = "Abspielposition";
-"guided_meditations.player.miniOverview.a11y.label" = "Gesamtfortschritt";
+"guided_meditations.player.progressLine.a11y.label" = "Gesamtfortschritt";
 
 // Einstellungen
 "guided_meditations.settings.preparationTime.title" = "Vorbereitungszeit";

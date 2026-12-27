@@ -2,14 +2,14 @@
 //  WaveformTransportButton.swift
 //  Still Moment
 //
-//  Presentation Layer — large plastic play/pause button of the waveform player (shared-109).
+//  Presentation Layer — glass play/pause button of the player (shared-109, ios-068).
 //
 
 import SwiftUI
 
-/// The 74×74 plastic play/pause button at the bottom of the waveform player. Mirrors the
-/// play-gradient style of `PlayButtonCircle` (track rows) but is larger and toggles
-/// play/pause (not stop), matching the handoff.
+/// The 74×74 play/pause button on the floor of the backdrop: dark, translucent glass with a fine
+/// bright border. Looks the same in both appearances because the floor is dark wood in both
+/// versions of the picture.
 struct WaveformTransportButton: View {
     // MARK: Internal
 
@@ -23,29 +23,16 @@ struct WaveformTransportButton: View {
         } label: {
             ZStack {
                 Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [self.theme.playGradientTop, self.theme.playGradientBot],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                    .overlay(
-                        Circle()
-                            .stroke(
-                                LinearGradient(
-                                    colors: [Color.white.opacity(0.25), Color.white.opacity(0)],
-                                    startPoint: .top,
-                                    endPoint: .center
-                                ),
-                                lineWidth: 1
-                            )
-                    )
-                    .shadow(color: self.theme.playGradientBot.opacity(0.45), radius: 16, x: 0, y: 8)
+                    .fill(.ultraThinMaterial)
+                    .environment(\.colorScheme, .dark)
+                Circle()
+                    .fill(self.theme.glassFill)
+                Circle()
+                    .strokeBorder(self.theme.glassBorder, lineWidth: 1)
 
                 Image(systemName: self.isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: 28, weight: .medium))
-                    .foregroundColor(self.theme.textOnInteractive)
+                    .foregroundColor(self.theme.glassSymbol)
                     // Optical centering: the play triangle is right-heavy.
                     .offset(x: self.isPlaying ? 0 : 2)
             }

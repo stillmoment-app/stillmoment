@@ -79,6 +79,59 @@ struct ThemeColors: Equatable, Hashable {
         self.playheadAccent.opacity(0.18)
     }
 
+    // MARK: - Player Backdrop Tokens (ios-068)
+
+    /// Akzent vor der Kulisse: Lehrer, gespielter Teil von Fortschrittslinie und Wellenform.
+    /// Hell dunkler, dunkel heller als `interactive`: Die Wand im Bild liegt naeher am Akzent
+    /// als der Farbverlauf der App.
+    let backdropAccent: Color
+
+    /// Lichtpunkt, der in der Wellenform die Gegenwart markiert. Hell bewusst dunkel —
+    /// ein heller Punkt verschwindet vor der hellen Wand.
+    let nowPoint: Color
+
+    /// Weicher Schein um den Lichtpunkt; enthaelt schon seine staerkste Deckkraft.
+    let nowPointGlow: Color
+
+    /// Farbe des Schleiers. Stellen und Deckkraefte traegt die Kulisse (`BackdropPicture`).
+    var backdropScrim: Color {
+        self.backgroundPrimary
+    }
+
+    /// Leiserer Text vor der Kulisse: Restzeit und das Wort unter dem Countdown.
+    var backdropTextQuiet: Color {
+        self.textPrimary.opacity(0.90)
+    }
+
+    /// Kommende Balken der Wellenform und die Ersatzlinie ohne Wellenform.
+    var waveUpcoming: Color {
+        self.textPrimary.opacity(0.65)
+    }
+
+    /// Bahn der Fortschrittslinie.
+    var progressLineTrack: Color {
+        self.textPrimary.opacity(0.65)
+    }
+
+    /// Ring der Vorbereitung vor der Kulisse.
+    var preRollRing: Color {
+        self.backdropAccent.opacity(0.9)
+    }
+
+    /// Flaeche des Glas-Knopfs. In beiden Paletten dunkel, weil der Knopf in beiden
+    /// Fassungen des Raumbildes auf dunklem Holz liegt.
+    var glassFill: Color {
+        Self.dark.backgroundPrimary.opacity(0.45)
+    }
+
+    var glassBorder: Color {
+        Self.dark.textPrimary.opacity(0.50)
+    }
+
+    var glassSymbol: Color {
+        Self.dark.textPrimary
+    }
+
     // MARK: - Gradient
 
     var backgroundGradient: LinearGradient {

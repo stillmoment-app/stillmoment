@@ -84,8 +84,11 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
 
             // shared-105: start playback at the trim start and finish at the trim end
             if meditation.effectiveStart > 0 {
-                let startTime = CMTime(seconds: meditation.effectiveStart, preferredTimescale: 600)
-                await self.player?.seek(to: startTime)
+                await self.player?.seek(
+                    to: Self.playerTime(meditation.effectiveStart),
+                    toleranceBefore: .zero,
+                    toleranceAfter: .zero
+                )
                 self.currentTime.send(meditation.effectiveStart)
             }
             self.setupTrimEndObserver(for: meditation, fileDuration: durationSeconds)
@@ -119,6 +122,12 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         // Request exclusive audio session from coordinator
         // This activates the audio session before we configure lock screen controls
         _ = try self.coordinator.requestAudioSession(for: .guidedMeditation)
+
+        guard !self.standsAtRangeEnd else {
+            self.resumesAfterInterruption = false
+            self.finishAtRangeEnd()
+            return
+        }
 
         // iOS REQUIREMENT: Setup remote commands AFTER audio session is active
         // One-time configuration: Use flag to prevent duplicate setup on subsequent play calls
@@ -157,8 +166,8 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         self.resumesAfterInterruption = false
         self.player?.pause()
         let start = self.currentMeditation?.effectiveStart ?? 0
-        self.player?.seek(to: CMTime(seconds: start, preferredTimescale: 600))
-        self.currentTime.send(start)
+        self.standsAtRangeEnd = false
+        self.jump(to: start)
         self.state.send(.idle)
         self.clearNowPlayingInfo()
         self.disableRemoteCommandCenter()
@@ -166,7 +175,7 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
     }
 
     func seek(to time: TimeInterval) throws {
-        guard let player else {
+        guard self.player != nil else {
             throw AudioPlayerError.playbackFailed(reason: "No audio loaded")
         }
 
@@ -174,13 +183,14 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         let lowerBound = self.currentMeditation?.effectiveStart ?? 0
         let upperBound = self.currentMeditation?.effectiveEnd ?? self.duration.value
         let clamped = min(max(time, lowerBound), upperBound)
+        self.standsAtRangeEnd = clamped >= upperBound - Self.positionTick
+        self.jump(to: clamped)
 
-        let cmTime = CMTime(seconds: clamped, preferredTimescale: 600)
-        player.seek(to: cmTime) { [weak self] finished in
-            if finished {
-                self?.currentTime.send(clamped)
-                self?.updateNowPlayingPlaybackInfo()
-            }
+        if self.standsAtRangeEnd, self.state.value == .playing {
+            self.finishAtRangeEnd()
+        } else {
+            // The lock screen counts on by itself; without this it would do so from the old position
+            self.updateNowPlayingPlaybackInfo()
         }
     }
 
@@ -258,6 +268,12 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         // 1. Request exclusive audio session (already held by silent audio, but confirm)
         _ = try self.coordinator.requestAudioSession(for: .guidedMeditation)
 
+        guard !self.standsAtRangeEnd else {
+            self.stopSilentBackgroundAudio()
+            self.finishAtRangeEnd()
+            return
+        }
+
         // 2. Setup remote commands and Now Playing info (same as play())
         if !self.remoteCommandsConfigured {
             self.setupRemoteCommandCenter()
@@ -286,6 +302,8 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         self.gongPlayer.stop()
         self.endGongConfiguration = nil
         self.resumesAfterInterruption = false
+        self.standsAtRangeEnd = false
+        self.jumpUnderway = nil
 
         // Stop silent background audio
         self.stopSilentBackgroundAudio()
@@ -351,6 +369,24 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
     /// sound back. Any play, pause, stop or new meditation clears it (shared-146).
     private var resumesAfterInterruption = false
 
+    /// Positions are handed to the player in steps of 1/600 s.
+    private static let positionsPerSecond: CMTimeScale = 600
+
+    /// A jump that lands less than one step before the end can be the end itself; anything earlier
+    /// still ends by itself.
+    private static let positionTick = 1 / TimeInterval(positionsPerSecond)
+
+    private static func playerTime(_ seconds: TimeInterval) -> CMTime {
+        CMTime(seconds: seconds, preferredTimescale: self.positionsPerSecond)
+    }
+
+    /// Set when a jump landed on the end of the playable range. From there the player would not
+    /// report an end anymore and play the cut-off rest, so playback finishes instead (ios-068).
+    private var standsAtRangeEnd = false
+
+    /// The jump the player is still carrying out; nil when it stands where `currentTime` says.
+    private var jumpUnderway: UUID?
+
     /// Lives as long as the service — kept apart from `cancellables`, which `cleanup()`
     /// clears on every `load()` (ios-065)
     private var interruptionObserver: AnyCancellable?
@@ -376,15 +412,32 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
             forInterval: interval,
             queue: .main
         ) { [weak self] time in
-            let seconds = time.seconds
-            if seconds.isFinite {
-                self?.currentTime.send(seconds)
-                self?.updateNowPlayingPlaybackInfo()
+            // While a jump is under way the player still reports the old position
+            guard let self, self.jumpUnderway == nil else {
+                return
             }
+            self.reportPosition(time)
         }
     }
 
+    private func reportPosition(_ time: CMTime) {
+        let seconds = time.seconds
+        if seconds.isFinite {
+            self.currentTime.send(seconds)
+            self.updateNowPlayingPlaybackInfo()
+        }
+    }
+
+    private func finishAtRangeEnd() {
+        self.player?.pause()
+        self.handlePlaybackFinished()
+    }
+
     private func handlePlaybackFinished() {
+        // Jumping to the end of the file can report the end a second time
+        guard self.state.value != .finished else {
+            return
+        }
         self.state.send(.finished)
         self.currentTime.send(self.currentMeditation?.effectiveEnd ?? self.duration.value)
 
@@ -406,7 +459,7 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
             return
         }
 
-        let boundary = NSValue(time: CMTime(seconds: trimEnd, preferredTimescale: 600))
+        let boundary = NSValue(time: Self.playerTime(trimEnd))
         self.trimEndObserverToken = self.player?.addBoundaryTimeObserver(
             forTimes: [boundary],
             queue: .main
@@ -415,8 +468,7 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
                 return
             }
             Logger.audio.info("Trim end reached, finishing playback", metadata: ["trimEnd": trimEnd])
-            self.player?.pause()
-            self.handlePlaybackFinished()
+            self.finishAtRangeEnd()
         }
     }
 
@@ -500,6 +552,37 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
 
             Logger.audio.info("Guided meditation stopping - another source became active")
             self.stopForAudioSessionConflict()
+        }
+    }
+}
+
+// MARK: - Jumping
+
+extension AudioPlayerService {
+    /// The target counts as the current position at once, so the display does not fall back and
+    /// quick skips add up. Afterwards the player's own position counts again, also if the jump failed.
+    private func jump(to target: TimeInterval) {
+        guard let player else {
+            return
+        }
+        let jump = UUID()
+        self.jumpUnderway = jump
+        self.currentTime.send(target)
+
+        // With the default tolerance the player may land elsewhere, also past the end of the range
+        player.seek(
+            to: Self.playerTime(target),
+            toleranceBefore: .zero,
+            toleranceAfter: .zero
+        ) { [weak self] _ in
+            DispatchQueue.main.async {
+                // A newer jump replaced this one: its target counts
+                guard let self, self.jumpUnderway == jump else {
+                    return
+                }
+                self.jumpUnderway = nil
+                self.reportPosition(player.currentTime())
+            }
         }
     }
 }

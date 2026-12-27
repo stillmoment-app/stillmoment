@@ -16,9 +16,6 @@ extension GuidedMeditationPlayerViewModel {
     }
 
     /// Whether playback is paused (distinct from idle/loading/finished/failed).
-    ///
-    /// Used by the view to switch the remaining-time label format — only `.paused`
-    /// should show the "PAUSIERT"-Prefix, not transient states like `.loading`.
     var isPaused: Bool {
         self.playbackState == .paused
     }
@@ -61,7 +58,7 @@ extension GuidedMeditationPlayerViewModel {
     /// shown. Pause keeps the player as the active surface — switching tabs is not the
     /// intended action.
     var isZenMode: Bool {
-        self.isBeforeAudio || self.isPlaying || self.playbackState == .paused || self.isCompleted
+        self.isBeforeAudio || self.isPlaying || self.isPaused || self.isCompleted
     }
 
     /// Remaining countdown seconds (for UI)
