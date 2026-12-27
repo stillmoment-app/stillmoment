@@ -130,14 +130,7 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         }
 
         // iOS REQUIREMENT: Setup remote commands AFTER audio session is active
-        // One-time configuration: Use flag to prevent duplicate setup on subsequent play calls
-        // Rationale: Remote Command Center must be configured while session is active,
-        // but reconfiguring on every pause/resume is unnecessary and could cause issues
-        if !self.remoteCommandsConfigured {
-            self.setupRemoteCommandCenter()
-            self.remoteCommandsConfigured = true
-            Logger.audio.info("Remote command center configured (session active)")
-        }
+        self.setupRemoteCommandCenter()
 
         // iOS REQUIREMENT: Setup Now Playing info AFTER audio session is active
         // Setting Now Playing before session activation causes:
@@ -275,11 +268,7 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         }
 
         // 2. Setup remote commands and Now Playing info (same as play())
-        if !self.remoteCommandsConfigured {
-            self.setupRemoteCommandCenter()
-            self.remoteCommandsConfigured = true
-            Logger.audio.info("Remote command center configured (session active)")
-        }
+        self.setupRemoteCommandCenter()
 
         if let meditation = currentMeditation {
             self.setupNowPlayingInfo(for: meditation, duration: meditation.effectiveDuration)
@@ -337,11 +326,6 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         // Disable remote command center to prevent ghost lock screen UI
         self.disableRemoteCommandCenter()
 
-        // Reset flag to allow remote commands to be configured on next playback session
-        // This is necessary because cleanup fully disables commands, and the next
-        // load() → play() cycle needs to reconfigure them from scratch
-        self.remoteCommandsConfigured = false
-
         // Release audio session
         self.coordinator.releaseAudioSession(for: .guidedMeditation)
     }
@@ -361,6 +345,10 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
 
     /// The cover of the loaded meditation, built once (ios-069); used by AudioPlayerService+LockScreen.swift
     var lockScreenArtwork: MPMediaItemArtwork?
+
+    /// Whether the lock screen buttons are on. Changed only by `setupRemoteCommandCenter()` and
+    /// `disableRemoteCommandCenter()` in AudioPlayerService+LockScreen.swift.
+    var remoteCommandsConfigured = false
 
     private let soundRepository: BackgroundSoundRepositoryProtocol
     private let notificationCenter: NotificationCenter
@@ -397,11 +385,6 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
 
     /// Silent background audio player for keeping audio session active during countdown
     private var silentBackgroundPlayer: AVAudioPlayer?
-
-    /// Tracks whether Remote Command Center has been configured for current playback session.
-    /// Reset to false in cleanup() to allow reconfiguration after full cleanup.
-    /// Prevents duplicate configuration on pause/resume cycles within same session.
-    private var remoteCommandsConfigured = false
 
     // MARK: - Private Helpers
 

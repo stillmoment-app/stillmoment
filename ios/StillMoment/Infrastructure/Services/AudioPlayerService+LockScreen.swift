@@ -12,14 +12,22 @@ import UIKit
 // MARK: - Remote Command Center
 
 extension AudioPlayerService {
+    /// Switches the lock screen buttons on. Does nothing while they are on: a second handler per
+    /// button would make one tap count twice.
     func setupRemoteCommandCenter() {
+        guard !self.remoteCommandsConfigured else {
+            return
+        }
         let commandCenter = MPRemoteCommandCenter.shared()
         self.setupPlayPauseCommands(commandCenter)
         self.setupSeekCommands(commandCenter)
         self.setupSkipCommands(commandCenter)
+        self.remoteCommandsConfigured = true
+        Logger.audio.info("Remote command center configured")
     }
 
-    /// Disables all remote command center controls
+    /// Switches the lock screen buttons off and removes their handlers; the next playback
+    /// switches them on again.
     func disableRemoteCommandCenter() {
         let commandCenter = MPRemoteCommandCenter.shared()
 
@@ -37,6 +45,7 @@ extension AudioPlayerService {
         commandCenter.changePlaybackPositionCommand.removeTarget(nil)
         commandCenter.skipForwardCommand.removeTarget(nil)
         commandCenter.skipBackwardCommand.removeTarget(nil)
+        self.remoteCommandsConfigured = false
     }
 
     private func setupPlayPauseCommands(_ commandCenter: MPRemoteCommandCenter) {

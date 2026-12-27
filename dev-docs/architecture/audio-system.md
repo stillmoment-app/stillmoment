@@ -202,7 +202,9 @@ Hoerproben melden nichts.
 **Kritische Anforderungen:**
 - Now Playing Info MUSS NACH Audio Session Aktivierung gesetzt werden
 - Remote Command Center MUSS NACH Audio Session Aktivierung konfiguriert werden
-- Einmalige Konfiguration: `remoteCommandsConfigured` Flag verhindert Duplikate
+- Einschalten (`setupRemoteCommandCenter()`) und Abschalten (`disableRemoteCommandCenter()`) fuehren gemeinsam das Flag
+  `remoteCommandsConfigured`. Sind die Tasten schon an, passiert nichts, sonst wuerde ein Tipp doppelt zaehlen. Stopp, Ende
+  und Audio-Konflikt schalten sie ab; das naechste Abspielen schaltet sie wieder ein
 
 **Erforderliche Reihenfolge:**
 ```
