@@ -31,7 +31,7 @@ struct PlayerRingView<Content: View>: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(self.theme.interactive.opacity(0.32), lineWidth: PlayerRingMetrics.trackLineWidth)
+                .stroke(self.theme.preRollRing, lineWidth: PlayerRingMetrics.trackLineWidth)
 
             self.progressArc
 

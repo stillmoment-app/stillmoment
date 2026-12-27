@@ -385,32 +385,6 @@ final class GuidedMeditationPlayerViewModelTests: XCTestCase {
         XCTAssertEqual(formatted, "1:01:05")
     }
 
-    func testFormattedRemainingTime() async {
-        // Given
-        await self.sut.loadAudio()
-
-        let expectation = self.expectation(description: "Current time updates")
-        self.sut.$currentTime
-            .dropFirst()
-            .sink { time in
-                if time == 100.0 {
-                    expectation.fulfill()
-                }
-            }
-            .store(in: &self.cancellables)
-
-        self.mockPlayerService.currentTime.send(100.0)
-
-        await fulfillment(of: [expectation], timeout: 1.0)
-
-        // When
-        let formatted = self.sut.formattedRemainingTime
-
-        // Then
-        // 600 - 100 = 500 seconds = 8:20
-        XCTAssertEqual(formatted, "8:20")
-    }
-
     func testProgress() async {
         // Given
         await self.sut.loadAudio()

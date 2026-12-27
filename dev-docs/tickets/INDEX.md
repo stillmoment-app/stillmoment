@@ -24,12 +24,14 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 
 | Nr | Ticket | Phase | Status | Abhaengigkeit |
 |----|--------|-------|--------|---------------|
+| [ios-069](ios/ios-069-raumbild-als-sperrbildschirm-cover.md) | Raumbild als Cover auf dem Sperrbildschirm | 4-Polish | [ ] | [ios-068](archive/ios/ios-068-player-mit-raumbild.md) |
 | [ios-070](ios/ios-070-meditation-startet-im-hintergrund-neu.md) | Geführte Meditation bricht bei Darstellung System ab, wenn man die App verlässt | 1-Quick Fix | [~] | - |
 
 ### Android
 
 | Nr | Ticket | Phase | Status | Abhaengigkeit |
 |----|--------|-------|--------|---------------|
+| [android-101](android/android-101-player-mit-raumbild.md) | Player mit Raumbild und beruhigter Oberflaeche | 4-Polish | [ ] | [ios-068](archive/ios/ios-068-player-mit-raumbild.md) |
 | [android-102](android/android-102-meditation-stoppt-bei-hell-dunkel-wechsel.md) | Verdacht: Geführte Meditation stoppt, wenn das Gerät zwischen hell und dunkel wechselt | 1-Quick Fix | [ ] | - |
 
 ## Archiv
@@ -244,6 +246,7 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 | [ios-065](archive/ios/ios-065-anruf-waehrend-wiedergabe.md) | Anruf während einer geführten Meditation: Anzeige bleibt auf „spielt“ | 1-Quick Fix | [x] | - |
 | [ios-066](archive/ios/ios-066-voiceover-spulregler-nan.md) | VoiceOver liest am Spul-Regler des Players „nan“ vor | 4-Polish | [-] | - |
 | [ios-067](archive/ios/ios-067-gesprochener-text-in-der-suche.md) | Gesprochener Text in der Bibliothekssuche | 3-Feature | [x] | - |
+| [ios-068](archive/ios/ios-068-player-mit-raumbild.md) | Player mit Raumbild und beruhigter Oberflaeche | 4-Polish | [x] | - |
 
 ### Android
 

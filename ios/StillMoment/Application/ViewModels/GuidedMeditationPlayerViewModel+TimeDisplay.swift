@@ -15,28 +15,15 @@ extension GuidedMeditationPlayerViewModel {
         self.formatTime(self.currentTime)
     }
 
-    /// Formatted remaining time string (MM:SS or HH:MM:SS) — counts down to the trim end
-    var formattedRemainingTime: String {
-        let remaining = max(self.meditation.effectiveEnd - self.currentTime, 0)
-        return self.formatTime(remaining)
-    }
-
-    /// Restzeit fuer das "NOCH … MIN"-Label im neuen Player-Layout.
-    ///
-    /// Identisch mit `formattedRemainingTime` — eigene Property, weil der
-    /// View-Aufruf so semantisch klar bleibt ("Minuten-Label im Atemkreis-Player").
-    var formattedRemainingMinutes: String {
-        self.formattedRemainingTime
-    }
-
     /// Progress within the effective (trimmed) range as a value between 0 and 1
     var progress: Double {
-        let effectiveDuration = self.meditation.effectiveDuration
-        guard effectiveDuration > 0 else {
-            return 0
-        }
-        let elapsed = self.currentTime - self.meditation.effectiveStart
-        return min(max(elapsed / effectiveDuration, 0), 1)
+        self.playedShare(at: self.currentTime)
+    }
+
+    /// Played share shown by the progress line (0…1). Follows the live drag while scrubbing
+    /// the waveform, like `displayTime`.
+    var displayProgress: Double {
+        self.playedShare(at: self.displayTime)
     }
 
     // MARK: Window geometry inputs
@@ -68,16 +55,28 @@ extension GuidedMeditationPlayerViewModel {
         self.formatTime(self.meditation.effectiveDuration)
     }
 
-    /// State of the central resting line below the wave (AK-4). While dragging the view
-    /// shows the live position instead.
+    /// State of the remaining-time line, playing or paused. While dragging the view shows the live
+    /// position instead.
     var remainingLineState: RemainingLineState {
-        if self.isCompleted {
+        guard !self.isCompleted, let remaining = RemainingTimeInWords(remaining: self.remainingTime) else {
             return .finished
         }
-        if self.isPaused {
-            return .paused
+        return .remaining(remaining)
+    }
+
+    /// Share of the playable range that lies before `time`, clamped to 0…1
+    private func playedShare(at time: TimeInterval) -> Double {
+        let effectiveDuration = self.meditation.effectiveDuration
+        guard effectiveDuration > 0 else {
+            return 0
         }
-        return .remaining(self.formattedRemainingTime)
+        let elapsed = time - self.meditation.effectiveStart
+        return min(max(elapsed / effectiveDuration, 0), 1)
+    }
+
+    /// Seconds left until the end of the playable range
+    private var remainingTime: TimeInterval {
+        max(self.meditation.effectiveEnd - self.currentTime, 0)
     }
 
     /// Formats a time as `M:SS` or `H:MM:SS`

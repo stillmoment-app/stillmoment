@@ -211,6 +211,30 @@ requestAudioSession() → setupRemoteCommandCenter() → setupNowPlayingInfo() �
 
 **Grund:** iOS zeigt Lock Screen Controls nicht an wenn sie vor Session-Aktivierung konfiguriert werden.
 
+### Ende des Wiedergabe-Bereichs (gefuehrte Meditation, ios-068)
+
+Laeuft die Meditation bis zum Ende des Wiedergabe-Bereichs, schliesst sie ab: Abschlussansicht, End-Gong,
+Freigabe der Session. **Wer das Ende per Sprung erreicht, erlebt dasselbe**, egal ob ueber Wellenform,
+Fortschrittslinie, VoiceOver oder Sperrbildschirm. Pausiert bleibt die Meditation am Ende pausiert; das
+naechste Play schliesst sie ab.
+
+**Warum ein eigener Fall:** `AVPlayer` meldet das Ende nur, wenn die Wiedergabe darueber hinweglaeuft. Steht
+der Player schon dort, kaeme keine Meldung, und bei gekuerztem Ende waere der abgeschnittene Rest zu hoeren.
+Deshalb merkt sich `AudioPlayerService`, dass ein Sprung am Ende gelandet ist, und schliesst selbst ab. Die Regel
+liegt im Dienst und nicht im ViewModel, weil der Sperrbildschirm am ViewModel vorbei springt. Als Ende gilt
+auch, was weniger als einen Zeitschritt des Players davor liegt (Rundung); alles davor spielt aus und endet
+von selbst.
+
+### Spruenge (gefuehrte Meditation, ios-068)
+
+Das Ziel eines Sprungs gilt **sofort** als aktuelle Position, in der App und auf dem Sperrbildschirm: Sonst
+blitzt nach dem Loslassen die alte Stelle auf, und schnell wiederholte Spruenge verlieren Schritte. Bis der
+Player angekommen ist, schweigt der Zeit-Beobachter, denn er kennt noch die alte Position. Ueberholt ein Sprung
+den anderen, zaehlt nur der letzte. Danach gilt wieder, was der Player selbst meldet.
+
+Gesprungen wird ohne Toleranz. Mit der Voreinstellung darf `AVPlayer` laut Dokumentation woanders landen, also
+auch hinter dem Ende des Wiedergabe-Bereichs. Siehe `AudioPlayerService.jump(to:)`.
+
 ### Interruption Handling
 
 Audio-Unterbrechungen (Anrufe, Siri, Wecker) via `AVAudioSession.interruptionNotification`. Bei `.began`
@@ -242,7 +266,8 @@ verhaelt sich die Meditation wie ohne Freigabe.
 `GuidedMeditationPlayerViewModel` auf `interruptionBegan` hin den Vorlauf ab: Countdown und Atempause enden,
 der Gong verstummt, das Silent-Audio stoppt. Eine Gong-Completion, die erst nach dem Abbruch ankommt, wird
 ignoriert. Auf `interruptionEnded` beginnt der ganze Vorlauf von selbst neu; ohne Freigabe steht der Player
-pausiert am Anfang, und der naechste Tipp auf Play startet den Vorlauf neu. In beiden Faellen beginnt die
+pausiert am Anfang, und der naechste Tipp auf Play startet den Vorlauf neu. Bis dahin laesst sich die Position
+nicht verstellen: Der Vorlauf fuehrt immer an den Anfang der Meditation (ios-068). In beiden Faellen beginnt die
 Meditation genau einmal. Hat der Nutzer den Vorlauf schon waehrend der Unterbrechung neu gestartet, startet
 `interruptionEnded` ihn nicht ein zweites Mal. Haelt der Anruf den Ton bei diesem Tipp noch (das Silent-Audio
 bekommt keine Audio-Session), startet der Vorlauf nicht: kein Countdown, kein Gong, keine Fehlermeldung, nur

@@ -28,6 +28,7 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `ImportPrefill` | Value Object | Bibliothek | Vorschlagswerte für Lehrer und Titel beim Import |
 | `IntervalMode` | Enum | Timer | Wie Intervallklänge ausgelöst werden |
 | `IntervalSettings` | Value Object | Timer | Intervall-Konfiguration für `tick()` |
+| Kulisse (`PlayerBackdrop`) | Value Object | Bibliothek | Das Raumbild hinter dem Player samt Ausschnitt, Schleier und Bodenkante (nur iOS) |
 | `LibrarySearchEngine` | Domain Service | Bibliothek | Die Regeln der Volltextsuche und ihrer Rangfolge |
 | `LibrarySearchHit` | Value Object | Bibliothek | Ein Suchtreffer mit Ausschnitt aus dem gesprochenen Text (nur iOS, siehe `LibrarySearchEngine`) |
 | `LibrarySearchState` | Enum | Bibliothek | Welche Ansicht die Bibliothek gerade zeigt |
@@ -43,6 +44,7 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `PraxisRepository` | Protokoll | Timer | Laden und Speichern der Praxis |
 | `PreparationCountdown` | Value Object | Bibliothek | Vorbereitungszeit vor dem Start der Wiedergabe |
 | Quellenliste (`MeditationSourceCatalog`) | Value Object | Bibliothek | Empfohlene Quellen je Sprache in „Wo finde ich Meditationen?" |
+| `RemainingTimeInWords` | Value Object | Bibliothek | Restzeit einer geführten Meditation in ganzen Minuten oder Sekunden, abgerundet; ohne Wert, wenn nichts übrig ist (nur iOS) |
 | `ResolvedSoundscape` | Value Object | Timer | Aufgelöster Soundscape, Herkunft egal |
 | `SearchHistory` | Domain Service | Bibliothek | Die Regeln des Suchverlaufs („Zuletzt gesucht") |
 | `ShareOutcome` | Enum | Bibliothek | Was nach dem Teilen an Still Moment erscheint (nur iOS) |
@@ -671,6 +673,53 @@ Lese-Schlüssel für Altdaten, nicht mehr als Eigenschaft.
 - Android: `android/app/src/main/kotlin/com/stillmoment/domain/services/MeditationGongPlayerProtocol.kt`
 
 **Siehe auch:** `GongSound`, `GuidedMeditation`
+
+---
+
+#### Kulisse (`PlayerBackdrop`)
+
+**Typ:** Value Object
+**Muster:** Mitgelieferte Darstellung — nur iOS
+
+**Beschreibung:**
+Was im Player einer geführten Meditation hinter der Oberfläche liegt. Die mitgelieferte Kulisse
+ist ein **Raumbild**: ein stiller Raum mit Sitzkissen, Matte und Kerzen vor einer schlichten
+Wand, in einer hellen und einer dunklen Fassung derselben Szene. Die Darstellung (`AppearanceMode`)
+wählt die Fassung.
+
+Eine Kulisse ist mehr als ihr Bild. Zu ihr gehört alles, was nur für dieses eine Bild stimmt:
+
+| Angabe | Bedeutung |
+|--------|-----------|
+| **Wesentlicher Bereich** | Der Teil des Bildes, der nie angeschnitten sein darf — beim Raumbild die Gruppe aus Kerzen, Kissen und Matte |
+| **Beiwerk** | Einzelne Dinge am Rand, die ganz zu sehen oder ganz außerhalb sein sollen, nie halb — beim Raumbild die einzelne Kerze rechts |
+| **Bodenkante** | Die Höhe, auf der die Wand den Boden trifft. Darüber schwebt die Wellenform, darunter liegt der Pause/Play-Knopf |
+| **Schleier** | Der Verlauf in der Hintergrundfarbe, der Text vor dem Bild lesbar hält; je Fassung eigen |
+
+Aus Bildschirmformat und wesentlichem Bereich ergibt sich der **Ausschnitt**: Das Bild füllt den
+Bildschirm, und wo es dafür beschnitten wird, rückt es so, dass der wesentliche Bereich sichtbar
+bleibt und kein Beiwerk halb zu sehen ist — so nah an der Bildmitte wie möglich.
+
+Eine Kulisse **ohne Bild** zeigt den Farbverlauf der App. Die Abschlussansicht steht immer auf
+dem Farbverlauf.
+
+Wer das Bild tauscht, tauscht die Kulisse — Bild und Angaben zusammen, an einer Stelle. Die
+Angaben müssen am neuen Bild nachgemessen werden: Die Tests bemerken ein fehlendes Bild oder ein
+anderes Seitenverhältnis, aber keine andere Szene. Nutzer können die Kulisse nicht wählen.
+
+Tauschbar ohne weitere Änderung sind nur Bilder, die zur Oberfläche passen: eine ruhige Wand, hell
+in der hellen und dunkel in der dunklen Fassung (Text, Lichtpunkt und Wellenform rechnen damit), und
+in beiden Fassungen ein dunkler Boden (darauf liegt der dunkle Glas-Knopf).
+
+**Dateireferenzen:**
+- iOS: `ios/StillMoment/Presentation/Views/GuidedMeditations/Player/PlayerBackdrop.swift`
+- iOS Ausschnitt: `ios/StillMoment/Presentation/Views/GuidedMeditations/Player/BackdropFraming.swift`
+- Android: noch nicht vorhanden
+
+Der Typ liegt in der Präsentationsschicht: Er beschreibt, wie ein Bild gezeigt wird, und kennt
+keine Regel der Wiedergabe.
+
+**Siehe auch:** `AppearanceMode`, Wellenform, `MeditationPhase`
 
 ---
 

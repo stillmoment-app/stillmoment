@@ -238,6 +238,32 @@ UIImpactFeedbackGenerator(style: .medium).impactOccurred()
 
 ---
 
+## Older iOS Versions
+
+The deployment target is iOS 16 and the app has users there, but iOS 16 cannot be tested: no device, and its
+simulator does not run on the development Mac. **The oldest version we can check is iOS 17.5**
+(simulator). So code must not depend on behaviour that is merely observed on newer versions:
+
+- Only rely on what the documentation promises, above all for the order of callbacks.
+- Keep `else` branches of `#available` simple; nobody sees them fail.
+- Check changes to gestures, custom `Layout`s and navigation **by hand** on the 17.5 simulator — the unit
+  tests do not cover them. For audio and logic, run the unit tests there too:
+  `TEST_DEVICE="<simulator name>" make test-unit-agent`.
+
+```swift
+// WRONG — assumes that onEnded comes before the @GestureState reset; that order is not documented
+.onChange(of: isTouching) { if !$0, awaitsEnd { cancel() } }
+
+// RIGHT — the reset only means "over"; decide later, whichever came first (see DragEnd, InterruptibleDrag)
+.onChange(of: isTouching) { if !$0, end.reset() { DispatchQueue.main.async { if end.settle() { cancel() } } } }
+```
+
+Even the right version makes an assumption: that `onEnded` arrives within one pass of the main loop after the
+reset. There is no documented way to tell an interrupted gesture from a finished one. So the fallback must be
+harmless: a later `onEnded` is ignored, and the position from before the drag stays.
+
+---
+
 ## Xcode Project Structure
 
 ### File System Synchronized Groups

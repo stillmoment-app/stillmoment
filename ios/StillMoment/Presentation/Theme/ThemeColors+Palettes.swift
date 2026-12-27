@@ -49,7 +49,13 @@ extension ThemeColors {
         // playheadAccent #5E7A6B — tiefes Sage, lesbar auf Cream
         playheadAccent: Color(red: 0.369, green: 0.478, blue: 0.420),
         // playheadAccentHi #7FA08E
-        playheadAccentHi: Color(red: 0.498, green: 0.627, blue: 0.557)
+        playheadAccentHi: Color(red: 0.498, green: 0.627, blue: 0.557),
+        // backdropAccent #7E3A2D (= playGradientBot) — traegt kleine Schrift vor der hellen Wand
+        backdropAccent: Color(red: 0.494, green: 0.227, blue: 0.176),
+        // nowPoint #5A2519 — dunkles Kupferrot, dunkler als die gespielten Balken
+        nowPoint: Color(red: 0.353, green: 0.145, blue: 0.098),
+        // nowPointGlow rgba(184, 95, 70, 0.40)
+        nowPointGlow: Color(red: 184 / 255, green: 95 / 255, blue: 70 / 255, opacity: 0.40)
     )
 
     /// Lifted Warm — Karten heben sich gegen alle drei Gradient-Stops,
@@ -88,6 +94,12 @@ extension ThemeColors {
         // playheadAccent #8AA896 — Sage aus dem Handoff
         playheadAccent: Color(red: 0.541, green: 0.659, blue: 0.588),
         // playheadAccentHi #A7C2B1
-        playheadAccentHi: Color(red: 0.655, green: 0.761, blue: 0.694)
+        playheadAccentHi: Color(red: 0.655, green: 0.761, blue: 0.694),
+        // backdropAccent #D68A6E (= playGradientTop)
+        backdropAccent: Color(red: 0.839, green: 0.541, blue: 0.431),
+        // nowPoint #FFE3C2 — warmes Kerzenlicht
+        nowPoint: Color(red: 1.000, green: 0.890, blue: 0.761),
+        // nowPointGlow rgba(255, 214, 170, 0.60)
+        nowPointGlow: Color(red: 255 / 255, green: 214 / 255, blue: 170 / 255, opacity: 0.60)
     )
 }
