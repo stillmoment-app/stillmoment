@@ -225,6 +225,16 @@ liegt im Dienst und nicht im ViewModel, weil der Sperrbildschirm am ViewModel vo
 auch, was weniger als einen Zeitschritt des Players davor liegt (Rundung); alles davor spielt aus und endet
 von selbst.
 
+### Spruenge (gefuehrte Meditation, ios-068)
+
+Das Ziel eines Sprungs gilt **sofort** als aktuelle Position, in der App und auf dem Sperrbildschirm: Sonst
+blitzt nach dem Loslassen die alte Stelle auf, und schnell wiederholte Spruenge verlieren Schritte. Bis der
+Player angekommen ist, schweigt der Zeit-Beobachter, denn er kennt noch die alte Position. Ueberholt ein Sprung
+den anderen, zaehlt nur der letzte. Danach gilt wieder, was der Player selbst meldet.
+
+Gesprungen wird ohne Toleranz. Mit der Voreinstellung darf `AVPlayer` laut Dokumentation woanders landen, also
+auch hinter dem Ende des Wiedergabe-Bereichs. Siehe `AudioPlayerService.jump(to:)`.
+
 ### Interruption Handling
 
 Audio-Unterbrechungen (Anrufe, Siri, Wecker) via `AVAudioSession.interruptionNotification`. Bei `.began`

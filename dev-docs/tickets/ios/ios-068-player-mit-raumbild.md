@@ -159,6 +159,9 @@ belegen — die Rechenregel des Ausschnitts schon, der Eindruck nicht.
    dem Kissen, Knopf auf dem Boden.
 3. Meditation zu Ende laufen lassen. Erwartung: weiches Ueberblenden zur Abschlussansicht.
 4. Mit VoiceOver durch den Player wischen. Erwartung: Ansagen wie im Kriterium oben.
+5. Auf der aeltesten pruefbaren Version (Simulator iOS 17.5, iPhone SE und ein grosses iPhone): Player
+   oeffnen und schliessen, Wellenform und Perle ziehen, mitten im Ziehen sperren, gekuerzte Meditation
+   bis ans Ende. Erwartung: wie auf der neuesten Version.
 
 ---
 
@@ -222,6 +225,21 @@ alle Masse und Farben daraus stehen im Plan.
 
 **Folgen ausserhalb der App.** Der Store-Screenshot des Players und das Player-Bild der Website
 aendern sich mit dem naechsten Release.
+
+**Aeltere iOS-Versionen.** Die App hat Nutzer auf iOS 16, das wir nicht pruefen koennen. Die aelteste
+pruefbare Version ist iOS 17.5 im Simulator.
+
+- Von Hand geprueft auf iPhone SE (3. Gen.) und iPhone 15 Pro Max: Player oeffnen und schliessen (auch per
+  Tipp in die Ecke des X), Tab-Leiste verschwindet und kommt wieder, Wellenform ziehen und wischen, Perle
+  ziehen und weit daneben loslassen, Tipp auf die Linie, mitten im Ziehen sperren, pausieren und pausiert
+  ziehen, Vorbereitung und Wiedergabe mit groesster Schrift.
+- Nur auf dem iPhone SE: gekuerzte Meditation per Sprung und per Ziehen bis ans Ende, mit End-Gong laut Log.
+- Alle Unit-Tests laufen auch dort.
+- Nicht geprueft auf 17.5: langer Titel, Meditation ueber eine Stunde, Pause in der dunklen Darstellung,
+  UI-Tests; dazu Ton, Sperrbildschirm-Bedienung und VoiceOver auf einem echten Geraet.
+
+Losgelassen oder abgebrochen erkennt der Player deshalb unabhaengig von der
+Reihenfolge, in der das System beides meldet.
 
 **Stand des Codes.** Die Arbeit setzt auf `main` mit ios-067 auf; fachlich haengt sie nicht davon ab.
 

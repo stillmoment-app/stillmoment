@@ -5,6 +5,7 @@
 //  Waveform loading, scrub intents, window mapping and the resting-line state (shared-109).
 //
 
+import Combine
 import XCTest
 @testable import StillMoment
 
@@ -395,6 +396,38 @@ extension GuidedMeditationPlayerViewModelTests {
         vm.beginScrub()
         vm.scrub(to: 240) // 240 - 120 = 120s = 2:00 into the trimmed range
         XCTAssertEqual(vm.formattedPosition, "2:00")
+    }
+
+    // MARK: - A jump counts at once (ios-068)
+
+    func testReleasingTheWaveNeverShowsTheOldPosition() async {
+        // Given: dragged from the start to 5:00
+        await self.sut.loadAudio()
+        self.sut.beginScrub()
+        self.sut.scrub(to: 300)
+        var shown: [TimeInterval] = []
+        let watcher = self.sut.objectWillChange.sink { [weak self] in
+            // The value is set right after the announcement
+            DispatchQueue.main.async { shown.append(self?.sut.displayTime ?? 0) }
+        }
+        defer { watcher.cancel() }
+
+        // When
+        self.sut.endScrub()
+
+        // Then: right after the release, and while the rest of the updates arrive
+        XCTAssertEqual(self.sut.displayTime, 300)
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(Set(shown), [300])
+    }
+
+    func testTwoQuickSkipsForwardAreTwoSteps() async {
+        await self.sut.loadAudio()
+
+        self.sut.skipForward(by: 10)
+        self.sut.skipForward(by: 10)
+
+        XCTAssertEqual(self.mockPlayerService.seekTime, 20)
     }
 
     // MARK: - Resting line state (AK-4)

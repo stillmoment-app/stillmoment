@@ -377,7 +377,7 @@ struct GuidedMeditationPlayerView: View {
         ZStack {
             Text(verbatim: " ")
                 .textStyle(.bodyItalic, color: \.backdropTextQuiet)
-                .accessibilityHidden(true)
+                .hidden()
             self.timeText
         }
     }

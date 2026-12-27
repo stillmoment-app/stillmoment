@@ -31,6 +31,8 @@ struct WaveformWindowView: View {
                 }
                 self.nowPoint
             }
+            // The baseline that stands in for the wave is lower than the window
+            .frame(width: width, height: proxy.size.height)
             .contentShape(Rectangle())
             .interruptibleDrag(
                 onChanged: { self.scrub(translation: $0.translation.width, width: width) },

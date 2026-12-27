@@ -8,8 +8,11 @@
 import SwiftUI
 
 extension View {
-    /// Follows one finger from touching down. Every touch ends with exactly one of `onEnded` (lifted)
-    /// or `onInterrupted` (taken away, e.g. by a system gesture); SwiftUI alone stays silent then.
+    /// Follows one finger from touching down. A touch ends with `onEnded` (lifted) or `onInterrupted`
+    /// (taken away, e.g. by locking the device), never with both; SwiftUI alone stays silent then.
+    ///
+    /// Works in whatever order SwiftUI reports a lifted finger. The one assumption left: `onEnded` comes
+    /// no later than one pass of the main loop after the gesture state was reset.
     func interruptibleDrag(
         onChanged: @escaping (DragGesture.Value) -> Void,
         onEnded: @escaping (DragGesture.Value) -> Void,
@@ -34,26 +37,29 @@ private struct InterruptibleDrag: ViewModifier {
                         isTouching = true
                     }
                     .onChanged { value in
-                        self.awaitsEnd = true
+                        self.end.moved()
                         self.onChanged(value)
                     }
                     .onEnded { value in
-                        self.awaitsEnd = false
-                        self.onEnded(value)
+                        if self.end.lifted() {
+                            self.onEnded(value)
+                        }
                     }
             )
             .onChange(of: self.isTouching) { isTouching in
-                // SwiftUI resets the gesture state in both cases; a lifted finger has ended before
-                guard !isTouching, self.awaitsEnd else {
+                guard !isTouching, self.end.reset() else {
                     return
                 }
-                self.awaitsEnd = false
-                self.onInterrupted()
+                DispatchQueue.main.async {
+                    if self.end.settle() {
+                        self.onInterrupted()
+                    }
+                }
             }
     }
 
     // MARK: Private
 
     @GestureState private var isTouching = false
-    @State private var awaitsEnd = false
+    @State private var end = DragEnd()
 }

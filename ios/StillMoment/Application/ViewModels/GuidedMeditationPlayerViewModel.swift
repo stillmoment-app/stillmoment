@@ -210,6 +210,8 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
         }
         do {
             try self.playerService.seek(to: time)
+            // The binding arrives a moment later; until then the old position would show
+            self.currentTime = self.playerService.currentTime.value
             Logger.audioPlayer.debug("Seeked to \(time)s")
         } catch {
             Logger.audioPlayer.error("Failed to seek", error: error)
@@ -564,9 +566,9 @@ extension GuidedMeditationPlayerViewModel {
         guard self.isDragging else {
             return
         }
-        let target = self.dragPosition
+        // Jump first: once the drag is over, the current position is shown
+        self.seek(to: self.dragPosition)
         self.isDragging = false
-        self.seek(to: target)
         self.resumeAfterScrub()
     }
 
