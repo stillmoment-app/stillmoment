@@ -20,6 +20,7 @@
 ## Test Infrastructure
 - iOS mock for `CustomAudioRepository`: `ios/StillMomentTests/Mocks/MockCustomAudioRepository.swift`
 - `make check` runs SwiftFormat + SwiftLint + localization validation
+- Read-only reviews: run `CI=1 make check` in `ios/` — plain `make check` reformats files; `CI=1` uses `format-check`
 - `make test-unit-agent` returns RESULT: PASS/FAIL with counts (agent-optimized)
 - Bash timeout for test commands: always 300000ms
 

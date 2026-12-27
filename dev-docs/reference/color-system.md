@@ -45,6 +45,8 @@ ThemeColors (Presentation)   - Struct mit allen aufgeloesten Farbwerten
 **Warum Environment statt statische Properties?**
 Statische `Color`-Properties (`Color.textPrimary`) nehmen nicht an SwiftUIs Observation-System teil. Theme-Aenderungen loesen kein Re-Rendering aus. `@Environment` ist reaktiv.
 
+**Ein Farbwechsel darf nie den View-Baum neu aufbauen** (ios-070). Hell und dunkel koennen jederzeit wechseln, auch im Hintergrund: iOS nimmt beim Verlassen der App Vorschaubilder in beiden Fassungen auf. Ein `.id(farben)` am Baum ersetzt dann alle Screens und beendet eine laufende gefuehrte Meditation. Teile, die UIKit zeichnet und die das Environment nicht lesen, bekommen Farben, die beide Fassungen in sich tragen (`UIColor(dynamicProvider:)`, siehe `TabBarTheme`).
+
 ### Dateien
 
 | Datei | Inhalt |
@@ -53,7 +55,8 @@ Statische `Color`-Properties (`Color.textPrimary`) nehmen nicht an SwiftUIs Obse
 | `Presentation/Theme/ThemeColors.swift` | ThemeColors struct + EnvironmentKey + resolve() |
 | `Presentation/Theme/ThemeColors+Palettes.swift` | Die eine Palette mit konkreten RGB-Werten (`light` + `dark`) |
 | `Presentation/Theme/ThemeManager.swift` | ObservableObject mit @AppStorage |
-| `Presentation/Theme/ThemeRootView.swift` | Root-View: resolve + inject + TabBar + Tint |
+| `Presentation/Theme/ThemeRootView.swift` | Root-View: resolve + inject + Tint + `preferredColorScheme` |
+| `Presentation/Theme/TabBarTheme.swift` | Farben der Tab-Leiste (UIKit), einmal beim Start gesetzt |
 | `Presentation/Views/Shared/TextStyle.swift` | Typografie: die zehn Tokens (`TextStyle`-Enum) |
 | `Presentation/Views/Shared/View+TextStyle.swift` | Modifier `.textStyle(_:monospacedDigits:color:)` |
 | `Presentation/Views/Shared/Font+Icon.swift` | SF-Symbol-Groesse `Font.settingsIcon` (nicht Teil der Typografie) |
@@ -272,7 +275,7 @@ var body: some View {
 ## Bekannte Einschraenkungen
 
 - **iOS 16.0-16.3**: Sheets erben Custom-Environment moeglicherweise nicht. Ggf. explizit `.environment(\.themeColors)` auf Sheets setzen.
-- **TabBar**: `.toolbarBackground()` statt `UITabBar.appearance()` — letzteres ist nicht reaktiv.
+- **TabBar**: `UITabBar.appearance()` wirkt nur auf Leisten, die danach ins Fenster kommen. Feste Farben bleiben dort nach einem Wechsel stehen — deshalb dynamische Farben (`TabBarTheme`). Den Hintergrund setzt zusaetzlich `.toolbarBackground()` in `ThemeRootView`.
 - **`@AppStorage` in ThemeManager**: `@AppStorage` triggert `objectWillChange` bei `ObservableObject` — funktioniert, ist aber kein offiziell dokumentiertes Verhalten.
 - **`.navigationTitle()` ist eine UIKit-Bridge**: Nutzt NICHT `@Environment(\.themeColors)`, folgt `UITraitCollection`. Fix: `.screenTitleBar(_:)` (`View+ScreenTitleBar.swift`, setzt `.toolbar(.principal)` mit `.textStyle(.screenTitle, color: \.textPrimary)`) statt `.navigationTitle()`.
 - **Picker `.menu`-Style**: Options im Menu-Dropdown werden von UIKit gerendert und koennen nicht mit `.textStyle()` gestylt werden.

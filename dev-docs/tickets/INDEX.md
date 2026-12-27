@@ -22,11 +22,15 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 
 ### iOS
 
-_Keine Tickets._
+| Nr | Ticket | Phase | Status | Abhaengigkeit |
+|----|--------|-------|--------|---------------|
+| [ios-070](ios/ios-070-meditation-startet-im-hintergrund-neu.md) | Geführte Meditation bricht bei Darstellung System ab, wenn man die App verlässt | 1-Quick Fix | [~] | - |
 
 ### Android
 
-_Keine Tickets._
+| Nr | Ticket | Phase | Status | Abhaengigkeit |
+|----|--------|-------|--------|---------------|
+| [android-102](android/android-102-meditation-stoppt-bei-hell-dunkel-wechsel.md) | Verdacht: Geführte Meditation stoppt, wenn das Gerät zwischen hell und dunkel wechselt | 1-Quick Fix | [ ] | - |
 
 ## Archiv
 
