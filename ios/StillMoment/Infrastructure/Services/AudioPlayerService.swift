@@ -52,10 +52,9 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
 
     func load(url: URL, meditation: GuidedMeditation) async throws {
         self.state.send(.loading)
-        self.resumesAfterInterruption = false
 
-        // Clean up previous player
-        self.cleanup()
+        // The silent audio of a pre-roll that already runs stays untouched (ios-071)
+        self.unloadAudio()
 
         // Create new player
         let playerItem = AVPlayerItem(url: url)
@@ -239,6 +238,11 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         return (name, ext)
     }
 
+    /// Whether the silent audio of the pre-roll is playing. Used for diagnostics and testing.
+    var isSilentBackgroundAudioActive: Bool {
+        self.silentBackgroundPlayer?.isPlaying ?? false
+    }
+
     func stopSilentBackgroundAudio() {
         guard self.silentBackgroundPlayer != nil else {
             return
@@ -287,6 +291,16 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
     }
 
     func cleanup() {
+        self.stopSilentBackgroundAudio()
+        self.unloadAudio()
+        self.coordinator.releaseAudioSession(for: .guidedMeditation)
+    }
+
+    /// Lets go of the loaded meditation and everything set up for it.
+    ///
+    /// The silent audio of the pre-roll and the audio session are not part of it: the pre-roll
+    /// may already run while the meditation loads (ios-071).
+    private func unloadAudio() {
         // Stop a ringing end gong and reset its configuration (shared-106)
         self.gongPlayer.stop()
         self.endGongConfiguration = nil
@@ -294,9 +308,6 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         self.resumesAfterInterruption = false
         self.standsAtRangeEnd = false
         self.jumpUnderway = nil
-
-        // Stop silent background audio
-        self.stopSilentBackgroundAudio()
 
         // Remove time observer
         if let token = timeObserverToken {
@@ -325,9 +336,6 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
 
         // Disable remote command center to prevent ghost lock screen UI
         self.disableRemoteCommandCenter()
-
-        // Release audio session
-        self.coordinator.releaseAudioSession(for: .guidedMeditation)
     }
 
     // MARK: Private
@@ -379,8 +387,8 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
     /// The jump the player is still carrying out; nil when it stands where `currentTime` says.
     private var jumpUnderway: UUID?
 
-    /// Lives as long as the service — kept apart from `cancellables`, which `cleanup()`
-    /// clears on every `load()` (ios-065)
+    /// Lives as long as the service — kept apart from `cancellables`, which are
+    /// cleared on every `load()` (ios-065)
     private var interruptionObserver: AnyCancellable?
 
     /// Silent background audio player for keeping audio session active during countdown

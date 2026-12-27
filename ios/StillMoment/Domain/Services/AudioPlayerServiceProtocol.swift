@@ -88,6 +88,9 @@ protocol AudioPlayerServiceProtocol {
 
     /// Loads an audio file for playback
     ///
+    /// Replaces a meditation loaded before. The silent background audio and the audio session
+    /// stay untouched: the pre-roll may start before the file is loaded (ios-071).
+    ///
     /// - Parameters:
     ///   - url: URL to the audio file
     ///   - meditation: Meditation metadata for lock screen display
