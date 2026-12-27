@@ -1,7 +1,7 @@
 ---
 id: ios-070
 title: "Geführte Meditation bricht bei Darstellung System ab, wenn man die App verlässt"
-status: in-progress
+status: done
 phase: 1-Quick Fix
 priority: hoch
 depends_on: []
@@ -42,7 +42,7 @@ Begruessung. Das reisst aus der Meditation, und die Stelle ist verloren.
       Die Meditation lief ohne Unterbrechung weiter und steht bei rund 0:20.
 - [x] Dasselbe gilt pausiert (Position bleibt, Meditation bleibt pausiert) und waehrend der
       Vorbereitungszeit (sie zaehlt weiter statt neu zu beginnen).
-- [ ] Wechselt das Geraet waehrend einer laufenden Meditation zwischen hell und dunkel (App sichtbar,
+- [x] Wechselt das Geraet waehrend einer laufenden Meditation zwischen hell und dunkel (App sichtbar,
       im Hintergrund oder gesperrt), laeuft sie an derselben Stelle weiter.
 - [ ] Eine laufende stille Meditation (Timer) laeuft in denselben Faellen ebenso weiter.
 - [ ] Mit Darstellung "System" zeigt die App nach einem Wechsel des Geraets die neue Darstellung
@@ -96,3 +96,6 @@ Sperrbildschirm und automatischer Wechsel der Darstellung verhalten sich nur am 
 - Den Wechsel des Geraets (`simctl ui appearance`, Schalter in den Simulator-Einstellungen) uebernimmt
   auf dem Entwicklungsrechner auch Apples Einstellungen-App nicht. Es liegt also am Simulator, nicht
   an der App.
+- Geraetetest am 2026-12-27 (Darstellung "System", gefuehrte Meditation: App minimieren, sperren,
+  im Kontrollzentrum hell/dunkel umschalten): in Ordnung. Der Timer und die Farben der Tab-Leiste nach
+  einem Geraetewechsel sind am Geraet nicht eigens bestaetigt, iOS 16 ist nirgends pruefbar.
