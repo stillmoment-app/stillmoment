@@ -32,7 +32,7 @@ ein Bild, das mit diesem Raum nichts zu tun hat. Dort soll dieselbe Stimmung her
 ## Akzeptanzkriterien
 
 - [ ] Waehrend einer gefuehrten Meditation zeigt der Sperrbildschirm als Cover einen Ausschnitt
-      des Raumbilds der Kulisse — in Vorbereitung, Wiedergabe und pausiert dasselbe Bild.
+      des Raumbilds der Kulisse — ab Beginn der Wiedergabe und pausiert dasselbe Bild.
 - [ ] Der Ausschnitt ist quadratisch und zeigt Sitzkissen und Kerzengruppe vollstaendig; beides
       ist auch im kleinen Cover neben dem Titel als Kissen und Kerzen erkennbar. Im Bild steht
       kein Text und kein Logo.
@@ -99,6 +99,9 @@ breit.
   Bild. Deshalb zaehlt die Darstellung beim Start der Meditation. Wechselt die Darstellung
   waehrend einer laufenden Meditation, muss das Cover nicht folgen: Das Geraet liegt dann
   gesperrt da.
+- Kein Cover waehrend Vorbereitungszeit, Start-Gong und Atempause: Dort zeigt die App keine
+  Wiedergabe-Anzeige. Eine Anzeige braechte eine Play-Taste auf den Sperrbildschirm, die die
+  Meditation vorzeitig starten koennte. Das Cover erscheint mit Beginn der Wiedergabe.
 - Das Cover haengt an der Kulisse, nicht an einem zweiten, getrennt gepflegten Bild: Wird das
   Raumbild getauscht, soll der Sperrbildschirm nicht das alte zeigen.
 
