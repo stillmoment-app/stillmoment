@@ -167,7 +167,8 @@ protocol AudioPlayerServiceProtocol {
     /// Sets the cover iOS shows with the meditation, e.g. on the lock screen (ios-069)
     ///
     /// Without a cover, or if its picture cannot be loaded, iOS shows the app's own one.
-    /// Call after `load(url:meditation:)`; the cover stays until `cleanup()`.
+    /// Set it after `load(url:meditation:)` and before the first `play()` — set later, it only
+    /// shows with the next `play()`. It stays until `cleanup()` or the next `load(url:meditation:)`.
     func configureLockScreenCover(_ cover: LockScreenCover)
 
     /// Cleans up resources (call when done with player)

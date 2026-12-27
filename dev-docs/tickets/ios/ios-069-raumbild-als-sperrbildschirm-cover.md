@@ -64,6 +64,10 @@ uebergibt, belegt ein Test, wie es dort aussieht nur das Geraet.
 4. Vom Sperrbildschirm pausieren und fortsetzen. Erwartung: funktioniert, Cover bleibt.
 5. Das Ganze in dunkler Darstellung wiederholen. Erwartung: dunkle Fassung.
 6. Kontrollzentrum oeffnen. Erwartung: dasselbe Cover.
+7. Mit Vorbereitungszeit starten und sofort sperren. Festhalten, was der Sperrbildschirm waehrend
+   der Vorbereitung zeigt. Erwartung: Nach der Vorbereitung erscheint das Cover mit dem Raumbild.
+8. Cover im Vollbild: auf den rechten Bildrand achten. Erwartung: kein angeschnittener Schein der
+   einzelnen Kerze. Dazu den Player auf einem aelteren Geraet oeffnen. Erwartung: kein Ruckeln.
 
 ---
 

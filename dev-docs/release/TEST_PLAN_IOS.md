@@ -33,4 +33,8 @@ Meditation mit Wiedergabe-Bereich und eingeschalteten Gongs abspielen, **sofort*
 - [ ] Sperrbildschirm zeigt Titel und Lehrer; Pause und Wiedergabe funktionieren
 - [ ] Cover daneben zeigt Kissen und Kerzen, in heller Darstellung hell, in dunkler dunkel; es bleibt nach
       Pause und Fortsetzen, ist angetippt im Vollbild scharf und steht genauso im Kontrollzentrum
+- [ ] Mit Vorbereitungszeit starten und **sofort** sperren: festhalten, was der Sperrbildschirm während der
+      Vorbereitung zeigt; danach erscheint das Cover mit Kissen und Kerzen
+- [ ] Cover im Vollbild: am rechten Bildrand kein angeschnittener Schein der einzelnen Kerze. Beim Öffnen des
+      Players auf einem älteren Gerät kein Ruckeln
 - [ ] Am Ende des Wiedergabe-Bereichs End-Gong, klingt vollständig aus
