@@ -28,13 +28,15 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         nowPlayingProvider: NowPlayingInfoProvider,
         soundRepository: BackgroundSoundRepositoryProtocol,
         gongPlayer: MeditationGongPlayerProtocol,
-        notificationCenter: NotificationCenter = .default
+        notificationCenter: NotificationCenter = .default,
+        makeSilentPlayer: @escaping (URL) throws -> AVAudioPlayer = { try AVAudioPlayer(contentsOf: $0) }
     ) {
         self.coordinator = coordinator
         self.nowPlayingProvider = nowPlayingProvider
         self.soundRepository = soundRepository
         self.gongPlayer = gongPlayer
         self.notificationCenter = notificationCenter
+        self.makeSilentPlayer = makeSilentPlayer
         super.init()
         self.setupNotifications()
         self.registerConflictHandler()
@@ -191,68 +193,6 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         _ = try self.coordinator.requestAudioSession(for: .guidedMeditation)
     }
 
-    // MARK: - Silent Background Audio
-
-    func startSilentBackgroundAudio() throws {
-        // Request audio session first
-        _ = try self.coordinator.requestAudioSession(for: .guidedMeditation)
-
-        // Get silent sound from repository (DRY: same source as BackgroundSound picker)
-        guard let sound = self.soundRepository.getSound(byId: BackgroundSound.silentId) else {
-            Logger.audio.error("Silent sound not found in repository")
-            throw AudioPlayerError.fileNotAccessible
-        }
-
-        // Parse filename to get name and extension
-        let (name, ext) = self.parseFilename(sound.filename)
-        guard let silentURL = Bundle.main.url(
-            forResource: name,
-            withExtension: ext,
-            subdirectory: "BackgroundAudio"
-        ) else {
-            Logger.audio.error("Silent audio file not found", metadata: ["filename": sound.filename])
-            throw AudioPlayerError.fileNotAccessible
-        }
-
-        do {
-            self.silentBackgroundPlayer = try AVAudioPlayer(contentsOf: silentURL)
-            self.silentBackgroundPlayer?.numberOfLoops = -1 // Loop indefinitely
-            self.silentBackgroundPlayer?.volume = 0.01 // Nearly silent
-            self.silentBackgroundPlayer?.prepareToPlay()
-            self.silentBackgroundPlayer?.play()
-
-            Logger.audio.info("Silent background audio started for preparation countdown")
-        } catch {
-            Logger.audio.error("Failed to start silent background audio", error: error)
-            throw AudioPlayerError.playbackFailed(reason: error.localizedDescription)
-        }
-    }
-
-    /// Parses a filename into name and extension components
-    /// - Parameter filename: The full filename (e.g., "silence.mp3")
-    /// - Returns: Tuple of (name, extension) where extension may be nil
-    private func parseFilename(_ filename: String) -> (name: String, ext: String?) {
-        let components = filename.components(separatedBy: ".")
-        let name = components.first ?? filename
-        let ext = components.count > 1 ? components.last : nil
-        return (name, ext)
-    }
-
-    /// Whether the silent audio of the pre-roll is playing. Used for diagnostics and testing.
-    var isSilentBackgroundAudioActive: Bool {
-        self.silentBackgroundPlayer?.isPlaying ?? false
-    }
-
-    func stopSilentBackgroundAudio() {
-        guard self.silentBackgroundPlayer != nil else {
-            return
-        }
-
-        self.silentBackgroundPlayer?.stop()
-        self.silentBackgroundPlayer = nil
-        Logger.audio.info("Silent background audio stopped")
-    }
-
     func transitionFromSilentToPlayback() throws {
         // CRITICAL: This method prevents audio gaps when screen is locked.
         // By starting playback BEFORE stopping silent audio, we ensure
@@ -354,11 +294,19 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
     /// The cover of the loaded meditation, built once (ios-069); used by AudioPlayerService+LockScreen.swift
     var lockScreenArtwork: MPMediaItemArtwork?
 
+    /// Internal (not private) so AudioPlayerService+SilentAudio.swift can access them
+    let soundRepository: BackgroundSoundRepositoryProtocol
+
+    /// Builds the player of the silent audio; tests pass one that iOS does not let play.
+    let makeSilentPlayer: (URL) throws -> AVAudioPlayer
+
+    /// Silent background audio player for keeping audio session active during countdown
+    var silentBackgroundPlayer: AVAudioPlayer?
+
     /// Whether the lock screen buttons are on. Changed only by `setupRemoteCommandCenter()` and
     /// `disableRemoteCommandCenter()` in AudioPlayerService+LockScreen.swift.
     var remoteCommandsConfigured = false
 
-    private let soundRepository: BackgroundSoundRepositoryProtocol
     private let notificationCenter: NotificationCenter
     private var player: AVPlayer?
     private var timeObserverToken: Any?
@@ -390,9 +338,6 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
     /// Lives as long as the service — kept apart from `cancellables`, which are
     /// cleared on every `load()` (ios-065)
     private var interruptionObserver: AnyCancellable?
-
-    /// Silent background audio player for keeping audio session active during countdown
-    private var silentBackgroundPlayer: AVAudioPlayer?
 
     // MARK: - Private Helpers
 

@@ -61,6 +61,17 @@ final class AudioPlayerServiceLoadingTests: XCTestCase {
         XCTAssertNil(self.coordinator.activeSource.value)
     }
 
+    // MARK: - The silent audio does not start
+
+    func testSilentAudioDoesNotStart_reportsAnErrorInsteadOfSuccess() {
+        // Given: iOS refuses to play, e.g. while a phone call holds the sound
+        self.sut = self.makeService { try SilentPlayerThatDoesNotStart(contentsOf: $0) }
+
+        // When / Then
+        XCTAssertThrowsError(try self.sut.startSilentBackgroundAudio())
+        XCTAssertFalse(self.sut.isSilentBackgroundAudioActive)
+    }
+
     // MARK: - Closing while the file still loads
 
     func testClosingWhileLoading_loadingHasNoEffectAfterwards() async throws {
@@ -89,13 +100,16 @@ final class AudioPlayerServiceLoadingTests: XCTestCase {
 
     // MARK: Private
 
-    private func makeService() -> AudioPlayerService {
+    private func makeService(
+        makeSilentPlayer: @escaping (URL) throws -> AVAudioPlayer = { try AVAudioPlayer(contentsOf: $0) }
+    ) -> AudioPlayerService {
         AudioPlayerService(
             coordinator: self.coordinator,
             nowPlayingProvider: MockNowPlayingInfoProvider(),
             soundRepository: BackgroundSoundRepository(),
             gongPlayer: MockMeditationGongPlayer(),
-            notificationCenter: NotificationCenter()
+            notificationCenter: NotificationCenter(),
+            makeSilentPlayer: makeSilentPlayer
         )
     }
 
@@ -110,5 +124,12 @@ final class AudioPlayerServiceLoadingTests: XCTestCase {
             teacher: "Test Teacher",
             name: "Test Meditation"
         ))
+    }
+}
+
+/// A player iOS does not let play: `play()` reports that it did not start.
+private final class SilentPlayerThatDoesNotStart: AVAudioPlayer {
+    override func play() -> Bool {
+        false
     }
 }
