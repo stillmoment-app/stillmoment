@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed (iOS)
 - **Am eingestellten Ende einer geführten Meditation ist wirklich Schluss** - Wer bei einer gekürzten Meditation bis ganz ans Ende sprang, hörte den abgeschnittenen Rest der Aufnahme, und die Meditation endete nicht. Jetzt erscheint der Abschluss wie beim normalen Ende, auch beim Vorspringen vom Sperrbildschirm und bei ungekürzten Meditationen. Hat ein Anruf die Vorbereitung unterbrochen, beginnt die Meditation danach immer an ihrem Anfang. (Ticket: ios-068)
 - **Schnelles Vor- und Zurückspringen zählt jeden Schritt** - Wer in einer geführten Meditation mehrmals schnell hintereinander vor- oder zurücksprang, etwa auf dem Sperrbildschirm, kam oft weniger weit als erwartet: Einzelne Schritte gingen verloren. Jetzt zählt jeder Schritt, und die Anzeige steht sofort an der neuen Stelle. (Ticket: ios-068)
+- **Geführte Meditation läuft weiter, wenn man die App verlässt** - Stand die Darstellung auf „System“, brach eine laufende geführte Meditation ab oder begann von vorn, sobald man die App verließ. Sie läuft jetzt an derselben Stelle weiter, auch wenn das iPhone währenddessen zwischen hell und dunkel wechselt. (Ticket: ios-070)
 
 ## [2.6.2] - 2026-10-23
 

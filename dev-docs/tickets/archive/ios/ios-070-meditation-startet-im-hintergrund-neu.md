@@ -1,13 +1,15 @@
 ---
 id: ios-070
 title: "Geführte Meditation bricht bei Darstellung System ab, wenn man die App verlässt"
-status: todo
+status: done
 phase: 1-Quick Fix
 priority: hoch
 depends_on: []
 ---
 
 # Ticket ios-070: Geführte Meditation bricht bei Darstellung System ab, wenn man die App verlässt
+
+**Plan**: `dev-docs/tickets/plans/ios-070.md`
 
 ## Was
 
@@ -36,17 +38,21 @@ Begruessung. Das reisst aus der Meditation, und die Stelle ist verloren.
 
 ## Akzeptanzkriterien
 
-- [ ] Darstellung "System", Meditation bei 0:15: App in den Hintergrund, nach 5 Sekunden zurueck.
+- [x] Darstellung "System", Meditation bei 0:15: App in den Hintergrund, nach 5 Sekunden zurueck.
       Die Meditation lief ohne Unterbrechung weiter und steht bei rund 0:20.
-- [ ] Dasselbe gilt pausiert (Position bleibt, Meditation bleibt pausiert) und waehrend der
+- [x] Dasselbe gilt pausiert (Position bleibt, Meditation bleibt pausiert) und waehrend der
       Vorbereitungszeit (sie zaehlt weiter statt neu zu beginnen).
-- [ ] Wechselt das Geraet waehrend einer laufenden Meditation zwischen hell und dunkel (App sichtbar,
+- [x] Wechselt das Geraet waehrend einer laufenden Meditation zwischen hell und dunkel (App sichtbar,
       im Hintergrund oder gesperrt), laeuft sie an derselben Stelle weiter.
 - [ ] Eine laufende stille Meditation (Timer) laeuft in denselben Faellen ebenso weiter.
 - [ ] Mit Darstellung "System" zeigt die App nach einem Wechsel des Geraets die neue Darstellung
       vollstaendig, einschliesslich Tab-Leiste.
-- [ ] Umstellen der Darstellung in den Einstellungen wirkt weiterhin sofort in der ganzen App,
+- [x] Umstellen der Darstellung in den Einstellungen wirkt weiterhin sofort in der ganzen App,
       einschliesslich Tab-Leiste.
+
+Offene Punkte: im Simulator (iOS 17.5, 18.4 und 26.5) mit einem nachgestellten Wechsel des Geraets erfuellt,
+sichtbar und im Hintergrund. Ein Wechsel bei gesperrtem Geraet und alles am echten Geraet ist noch zu
+bestaetigen (siehe Manueller Test). iOS 16 ist nirgends pruefbar.
 
 ---
 
@@ -76,8 +82,20 @@ Sperrbildschirm und automatischer Wechsel der Darstellung verhalten sich nur am 
 ## Hinweise
 
 - Gefunden bei ios-068, aber nicht dadurch verursacht: Der Neuaufbau der Oberflaeche beim Wechsel der
-  Darstellung ist aelter (ios-038, Commit `ac459763`) und haengt nicht am Player.
-- Vermutung zur Ursache: iOS nimmt beim Verlassen der App Vorschaubilder in beiden Darstellungen auf.
-  Fuer die App ist das ein Wechsel der Darstellung.
-- Im Simulator uebernahm die App einen Wechsel des Geraets waehrend sie lief gar nicht, auch nicht in
-  der Bibliothek. Ob das am Simulator liegt, ist offen.
+  Darstellung war aelter (ios-038, Commit `ac459763`) und hing nicht am Player.
+- **Ursache (belegt):** iOS nimmt beim Verlassen der App Vorschaubilder in hell und in dunkel auf. Bei
+  Darstellung "System" wechseln dabei die Farben zweimal, und `.id(resolvedColors)` in
+  `ThemeRootView` baute bei jedem Wechsel alle Screens neu auf. Im Log folgt auf den Wechsel im
+  Hintergrund innerhalb von rund 30 ms das Ende der Audio-Sitzung des alten Players, danach laedt der
+  neue Player die Meditation von vorn. Bei fester Darstellung gibt es keinen Farbwechsel.
+- Pausiert oder in der Vorbereitungszeit trat derselbe Fehler auf; eine pausierte Meditation
+  spielte danach sogar von selbst los.
+- Der Timer lief auch vorher weiter: Sein Zustand haengt an der App, nicht am Screen.
+- **Loesung:** Kein Neuaufbau mehr. Farben wandern nur noch ueber das Environment; die Tab-Leiste
+  traegt beide Fassungen ihrer Farben in sich (`TabBarTheme`).
+- Den Wechsel des Geraets (`simctl ui appearance`, Schalter in den Simulator-Einstellungen) uebernimmt
+  auf dem Entwicklungsrechner auch Apples Einstellungen-App nicht. Es liegt also am Simulator, nicht
+  an der App.
+- Geraetetest am 2026-12-27 (Darstellung "System", gefuehrte Meditation: App minimieren, sperren,
+  im Kontrollzentrum hell/dunkel umschalten): in Ordnung. Der Timer und die Farben der Tab-Leiste nach
+  einem Geraetewechsel sind am Geraet nicht eigens bestaetigt, iOS 16 ist nirgends pruefbar.

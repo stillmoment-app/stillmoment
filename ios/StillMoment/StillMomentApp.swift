@@ -61,6 +61,7 @@ struct StillMomentApp: App {
         let dependencies = AppDependencies.live(storage: storage)
         self.dependencies = dependencies
         _themeManager = StateObject(wrappedValue: ThemeManager(store: storage.userDefaults))
+        TabBarTheme.install()
         _selectedTab = AppStorage(wrappedValue: AppTab.defaultTab.rawValue, "selectedTab", store: storage.userDefaults)
 
         // Apply launch argument overrides before creating ViewModels
