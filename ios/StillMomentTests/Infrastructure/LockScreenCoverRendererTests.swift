@@ -3,9 +3,10 @@
 //  Still Moment
 //
 //  Schneidet das Cover genau den beschriebenen Teil aus dem Bild? (ios-069)
-//  Geprueft an einem kuenstlichen Bild, in dem jeder Pixel eine eigene Farbe hat.
+//  Geprueft an einem kuenstlichen Bild, in dem jeder Pixel eine eigene Farbe hat, und am Raumbild.
 //
 
+import SwiftUI
 import UIKit
 import XCTest
 @testable import StillMoment
@@ -56,6 +57,41 @@ final class LockScreenCoverRendererTests: XCTestCase {
         XCTAssertEqual(plain.size, CGSize(width: 6, height: 6))
         XCTAssertEqual(retina.size, plain.size)
         XCTAssertEqual(try self.pixels(of: retina), try self.pixels(of: plain))
+    }
+
+    func testCoverStaysInsideThePictureWhenTheDescribedPartReachesBeyondIt() throws {
+        // Given
+        let picture = try self.picture(width: 16, height: 16)
+
+        // When - beschrieben ist ein Teil links oben bzw. rechts unten ueber den Rand hinaus
+        let topLeft = try XCTUnwrap(LockScreenCoverRenderer.cut(
+            CoverCrop(x: -0.25, y: -0.25, width: 0.5, height: 0.5),
+            from: picture
+        ))
+        let bottomRight = try XCTUnwrap(LockScreenCoverRenderer.cut(
+            CoverCrop(x: 0.75, y: 0.75, width: 0.5, height: 0.5),
+            from: picture
+        ))
+
+        // Then - gleich gross, bis an den Bildrand geschoben, kein leerer Rand
+        let first = (0..<8).map { row in (0..<8).map { column in Self.color(column: column, row: row) } }
+        let last = (8..<16).map { row in (8..<16).map { column in Self.color(column: column, row: row) } }
+        XCTAssertEqual(try self.pixels(of: topLeft), first)
+        XCTAssertEqual(try self.pixels(of: bottomRight), last)
+    }
+
+    func testCoverOfTheRoomIsSquareAndSharpInFullScreen() throws {
+        for appearance in [ColorScheme.light, .dark] {
+            // When
+            let cover = try XCTUnwrap(PlayerBackdrop.room.lockScreenCover(for: appearance))
+            let image = try XCTUnwrap(LockScreenCoverRenderer.image(for: cover))
+
+            // Then - das fertige Bild, in Pixeln; das breiteste iPhone hat 1320
+            let bitmap = try XCTUnwrap(image.cgImage)
+            XCTAssertEqual(bitmap.width, bitmap.height)
+            XCTAssertGreaterThanOrEqual(bitmap.width, 1200)
+            XCTAssertEqual(image.scale, 1)
+        }
     }
 
     // MARK: Private

@@ -28,8 +28,8 @@ enum LockScreenCoverRenderer {
         guard edge >= 1 else {
             return nil
         }
-        let left = min((crop.x * width).rounded(), width - edge)
-        let top = min((crop.y * height).rounded(), height - edge)
+        let left = min(max((crop.x * width).rounded(), 0), width - edge)
+        let top = min(max((crop.y * height).rounded(), 0), height - edge)
 
         return UIGraphicsImageRenderer(size: CGSize(width: edge, height: edge), format: self.format)
             .image { _ in
