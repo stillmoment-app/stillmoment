@@ -31,4 +31,6 @@ Meditation mit Wiedergabe-Bereich und eingeschalteten Gongs abspielen, **sofort*
 
 - [ ] Start-Gong, danach Audio ab Beginn des Wiedergabe-Bereichs
 - [ ] Sperrbildschirm zeigt Titel und Lehrer; Pause und Wiedergabe funktionieren
+- [ ] Cover daneben zeigt Kissen und Kerzen, in heller Darstellung hell, in dunkler dunkel; es bleibt nach
+      Pause und Fortsetzen, ist angetippt im Vollbild scharf und steht genauso im Kontrollzentrum
 - [ ] Am Ende des Wiedergabe-Bereichs End-Gong, klingt vollständig aus
