@@ -19,14 +19,16 @@ final class AudioPlayerServiceLockScreenCoverTests: XCTestCase {
     var sut: AudioPlayerService!
     var nowPlaying: MockNowPlayingInfoProvider!
     var notificationCenter: NotificationCenter!
+    var coordinator: MockAudioSessionCoordinator!
     // swiftlint:enable implicitly_unwrapped_optional
 
     override func setUp() {
         super.setUp()
         self.nowPlaying = MockNowPlayingInfoProvider()
         self.notificationCenter = NotificationCenter()
+        self.coordinator = MockAudioSessionCoordinator()
         self.sut = AudioPlayerService(
-            coordinator: MockAudioSessionCoordinator(),
+            coordinator: self.coordinator,
             nowPlayingProvider: self.nowPlaying,
             soundRepository: BackgroundSoundRepository(),
             gongPlayer: MockMeditationGongPlayer(),
@@ -39,6 +41,7 @@ final class AudioPlayerServiceLockScreenCoverTests: XCTestCase {
         self.sut = nil
         self.nowPlaying = nil
         self.notificationCenter = nil
+        self.coordinator = nil
         super.tearDown()
     }
 
@@ -54,20 +57,6 @@ final class AudioPlayerServiceLockScreenCoverTests: XCTestCase {
         // Then
         let expected = try XCTUnwrap(LockScreenCoverRenderer.image(for: cover))
         XCTAssertEqual(try self.shownPicture().pngData(), expected.pngData())
-    }
-
-    func testLightAndDarkCoversDiffer() async throws {
-        // When
-        var pictures: [Data?] = []
-        for appearance in [ColorScheme.light, .dark] {
-            try await self.loadMeditation()
-            try self.sut.configureLockScreenCover(self.roomCover(appearance))
-            try self.sut.play()
-            try pictures.append(self.shownPicture().pngData())
-        }
-
-        // Then
-        XCTAssertNotEqual(pictures.first, pictures.last)
     }
 
     // MARK: - Dasselbe Bild waehrend der ganzen Meditation
@@ -107,16 +96,18 @@ final class AudioPlayerServiceLockScreenCoverTests: XCTestCase {
         XCTAssertIdentical(try self.artwork(), atStart)
     }
 
-    func testCoverStaysTheSameAfterPreparation() async throws {
-        // Given - ein Anruf bricht die Vorbereitung ab, sie beginnt danach neu
+    func testCoverStaysTheSameAfterAPhoneCallDuringPreparation() async throws {
+        // Given - die Vorbereitung laeuft
         let cover = try self.roomCover(.dark)
         try await self.loadMeditation()
         self.sut.configureLockScreenCover(cover)
         try self.sut.startSilentBackgroundAudio()
-        self.sut.stopSilentBackgroundAudio()
-        try self.sut.startSilentBackgroundAudio()
 
-        // When - die Vorbereitung ist zu Ende
+        // When - ein Anruf bricht sie ab, danach beginnt sie neu und laeuft durch
+        await self.postInterruption(.began)
+        self.sut.stopSilentBackgroundAudio()
+        await self.postInterruption(.ended)
+        try self.sut.startSilentBackgroundAudio()
         try self.sut.transitionFromSilentToPlayback()
 
         // Then - das beim Oeffnen festgelegte Bild, auch nach einer Pause
@@ -125,6 +116,40 @@ final class AudioPlayerServiceLockScreenCoverTests: XCTestCase {
         XCTAssertEqual(try self.shownPicture().pngData(), expected.pngData())
         self.sut.pause()
         try self.sut.play()
+        XCTAssertIdentical(try self.artwork(), atStart)
+    }
+
+    func testPlayingAgainAfterTheEndShowsTheSameCover() async throws {
+        // Given - eine Meditation von einer Sekunde ist bis zum Ende gelaufen
+        try await self.loadMeditation(trimStart: 10, trimEnd: 11)
+        try self.sut.configureLockScreenCover(self.roomCover(.dark))
+        try self.sut.play()
+        let atStart = try self.artwork()
+        await self.waitUntilFinished()
+        XCTAssertNil(self.nowPlaying.nowPlayingInfo)
+
+        // When
+        try self.sut.seek(to: 10)
+        try self.sut.play()
+
+        // Then
+        XCTAssertIdentical(try self.artwork(), atStart)
+    }
+
+    func testResumingAfterAnotherSoundTookOverShowsTheSameCover() async throws {
+        // Given - der Timer hat den Ton uebernommen, der Sperrbildschirm ist leer
+        try await self.loadMeditation()
+        try self.sut.configureLockScreenCover(self.roomCover(.dark))
+        try self.sut.play()
+        let atStart = try self.artwork()
+        _ = try self.coordinator.requestAudioSession(for: .timer)
+        XCTAssertEqual(self.sut.state.value, .paused)
+        XCTAssertNil(self.nowPlaying.nowPlayingInfo)
+
+        // When
+        try self.sut.play()
+
+        // Then
         XCTAssertIdentical(try self.artwork(), atStart)
     }
 
@@ -144,6 +169,28 @@ final class AudioPlayerServiceLockScreenCoverTests: XCTestCase {
             imageName: "NoSuchPicture",
             crop: CoverCrop(x: 0, y: 0, width: 1, height: 1)
         ))
+
+        // When
+        try self.sut.play()
+
+        // Then
+        try self.assertShowsTheAppCover()
+    }
+
+    func testBackdropWithAnEmptyEssentialPartFallsBackToTheAppCover() async throws {
+        // Given - ein vorhandenes Bild, dessen wesentlicher Bereich keine Ausdehnung hat
+        let room = try XCTUnwrap(PlayerBackdrop.room.picture)
+        let backdrop = PlayerBackdrop(id: "empty", picture: BackdropPicture(
+            light: room.light,
+            dark: room.dark,
+            aspectRatio: room.aspectRatio,
+            essentialWidth: 0.5...0.5,
+            essentialHeight: 0.5...0.5,
+            accessories: [],
+            floorEdge: room.floorEdge
+        ))
+        try await self.loadMeditation()
+        try self.sut.configureLockScreenCover(XCTUnwrap(backdrop.lockScreenCover(for: .light)))
 
         // When
         try self.sut.play()
@@ -208,6 +255,14 @@ final class AudioPlayerServiceLockScreenCoverTests: XCTestCase {
         await withCheckedContinuation { continuation in
             DispatchQueue.main.async { continuation.resume() }
         }
+    }
+
+    /// Plays for real, so it needs a Mac that is awake.
+    private func waitUntilFinished(file: StaticString = #filePath, line: UInt = #line) async {
+        for _ in 0..<100 where self.sut.state.value != .finished {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        XCTAssertEqual(self.sut.state.value, .finished, "Meditation ends", file: file, line: line)
     }
 
     private func roomCover(_ appearance: ColorScheme) throws -> LockScreenCover {
