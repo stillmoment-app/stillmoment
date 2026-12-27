@@ -2,7 +2,7 @@
 //  BackdropFraming.swift
 //  Still Moment
 //
-//  Presentation Layer - Pure rule for which part of a backdrop picture is visible (ios-068).
+//  Presentation Layer - Places a backdrop picture on the screen (ios-068).
 //
 
 import SwiftUI
@@ -59,61 +59,15 @@ enum BackdropFraming {
         return self.placement(of: picture, on: screen).y(atPictureHeight: backdrop.floorEdge)
     }
 
-    /// Start of the visible window `[start, start + visible]` along one axis.
-    ///
-    /// - Parameters:
-    ///   - visible: Fraction of the picture the screen shows along this axis.
-    ///   - essential: Part of the picture that must not be cropped. If it is larger than the
-    ///     window, the window is centered on it.
-    ///   - accessories: Parts that should be fully visible or fully outside, never cropped.
+    /// Start of the visible window along one axis, as close to the picture's center as possible.
+    /// The rule itself is `PictureWindow`.
     static func windowStart(
         visible: CGFloat,
         essential: ClosedRange<CGFloat>,
         accessories: [ClosedRange<CGFloat>] = []
     ) -> CGFloat {
-        guard visible < 1 else {
-            return 0
-        }
-        let lastStart = 1 - visible
-
-        guard essential.upperBound - essential.lowerBound <= visible else {
-            return (essential.lowerBound + essential.upperBound - visible) / 2
-        }
-
-        let earliest = max(0, essential.upperBound - visible)
-        let latest = min(lastStart, essential.lowerBound)
-        let center = lastStart / 2
-
-        // Besides the center only those positions matter where an accessory just leaves
-        // or just enters the window.
-        let edges = accessories.flatMap { accessory in
-            [
-                accessory.lowerBound - visible,
-                accessory.upperBound,
-                accessory.upperBound - visible,
-                accessory.lowerBound
-            ]
-        }
-        let candidates = ([center] + edges).map { min(max($0, earliest), latest) }
-
-        /// Fewest cropped accessories first, then closest to the center. If two positions are
-        /// equally good, the one further left (or up) wins.
-        func rank(_ start: CGFloat) -> [CGFloat] {
-            let cropped = accessories.filter { self.isCropped($0, start: start, visible: visible) }
-            return [CGFloat(cropped.count), abs(start - center), start]
-        }
-        return candidates.min { rank($0).lexicographicallyPrecedes(rank($1)) } ?? center
+        PictureWindow.start(visible: visible, essential: essential, accessories: accessories)
     }
-
-    private static func isCropped(_ part: ClosedRange<CGFloat>, start: CGFloat, visible: CGFloat) -> Bool {
-        let end = start + visible
-        let isInside = part.lowerBound >= start - self.tolerance && part.upperBound <= end + self.tolerance
-        let isOutside = part.upperBound <= start + self.tolerance || part.lowerBound >= end - self.tolerance
-        return !isInside && !isOutside
-    }
-
-    /// Absorbs rounding errors where a part touches the window's edge exactly; far below one pixel.
-    private static let tolerance: CGFloat = 0.000001
 }
 
 /// Where a backdrop picture lies on the screen, in screen coordinates.

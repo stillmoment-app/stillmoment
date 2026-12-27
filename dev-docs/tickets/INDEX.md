@@ -24,7 +24,7 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 
 | Nr | Ticket | Phase | Status | Abhaengigkeit |
 |----|--------|-------|--------|---------------|
-| [ios-069](ios/ios-069-raumbild-als-sperrbildschirm-cover.md) | Raumbild als Cover auf dem Sperrbildschirm | 4-Polish | [ ] | [ios-068](archive/ios/ios-068-player-mit-raumbild.md) |
+| [ios-069](ios/ios-069-raumbild-als-sperrbildschirm-cover.md) | Raumbild als Cover auf dem Sperrbildschirm | 4-Polish | [~] | [ios-068](archive/ios/ios-068-player-mit-raumbild.md) |
 
 ### Android
 
