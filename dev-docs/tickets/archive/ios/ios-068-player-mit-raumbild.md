@@ -1,7 +1,7 @@
 ---
 id: ios-068
 title: "Player mit Raumbild und beruhigter Oberflaeche"
-status: in-progress
+status: done
 phase: 4-Polish
 priority: mittel
 depends_on: []
@@ -244,6 +244,9 @@ Reihenfolge, in der das System beides meldet.
 **Stand des Codes.** Die Arbeit setzt auf `main` mit ios-067 auf; fachlich haengt sie nicht davon ab.
 
 ---
+
+- Geraetetest am 2026-12-27 (aktuelles iPhone, zusammen mit ios-070): in Ordnung. iOS 16 bleibt
+  ungeprueft, dort laesst sich weder am Geraet noch im Simulator testen.
 
 <!--
 Das Ticket beschreibt das Problem, der Umsetzer waehlt die Loesung.
