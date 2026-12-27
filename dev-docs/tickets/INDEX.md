@@ -22,7 +22,9 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 
 ### iOS
 
-_Keine Tickets._
+| Nr | Ticket | Phase | Status | Abhaengigkeit |
+|----|--------|-------|--------|---------------|
+| [ios-071](ios/ios-071-vorbereitung-beginnt-ohne-pause.md) | Geführte Meditation: Vorbereitung beginnt ohne Pause nach dem Raumbild | 4-Polish | [~] | - |
 
 ### Android
 
