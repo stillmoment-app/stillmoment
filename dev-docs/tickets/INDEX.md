@@ -22,9 +22,7 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 
 ### iOS
 
-| Nr | Ticket | Phase | Status | Abhaengigkeit |
-|----|--------|-------|--------|---------------|
-| [ios-069](ios/ios-069-raumbild-als-sperrbildschirm-cover.md) | Raumbild als Cover auf dem Sperrbildschirm | 4-Polish | [ ] | [ios-068](archive/ios/ios-068-player-mit-raumbild.md) |
+_Keine Tickets._
 
 ### Android
 
@@ -246,6 +244,7 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 | [ios-066](archive/ios/ios-066-voiceover-spulregler-nan.md) | VoiceOver liest am Spul-Regler des Players „nan“ vor | 4-Polish | [-] | - |
 | [ios-067](archive/ios/ios-067-gesprochener-text-in-der-suche.md) | Gesprochener Text in der Bibliothekssuche | 3-Feature | [x] | - |
 | [ios-068](archive/ios/ios-068-player-mit-raumbild.md) | Player mit Raumbild und beruhigter Oberflaeche | 4-Polish | [x] | - |
+| [ios-069](archive/ios/ios-069-raumbild-als-sperrbildschirm-cover.md) | Raumbild als Cover auf dem Sperrbildschirm | 4-Polish | [x] | [ios-068](archive/ios/ios-068-player-mit-raumbild.md) |
 | [ios-070](archive/ios/ios-070-meditation-startet-im-hintergrund-neu.md) | Geführte Meditation bricht bei Darstellung System ab, wenn man die App verlässt | 1-Quick Fix | [x] | - |
 
 ### Android

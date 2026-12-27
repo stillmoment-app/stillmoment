@@ -15,6 +15,7 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `AppTab` | Enum | App-weit | Die drei Tabs und ihre Reihenfolge |
 | `AudioMetadata` | Value Object | Bibliothek | Metadaten aus den ID3-Tags einer Audiodatei |
 | `BackgroundSound` | Value Object | Timer | Eingebauter Soundscape aus dem Katalog |
+| Cover (`LockScreenCover`) | Value Object | Bibliothek | Der Ausschnitt des Raumbilds, den der Sperrbildschirm neben Titel und Lehrer zeigt (nur iOS, siehe Kulisse) |
 | `CustomAudioFile` | Value Object | Timer | Selbst importierter Soundscape |
 | `CustomAudioType` | Enum | Timer | Art einer importierten Audiodatei (aktuell nur Soundscape) |
 | `DeviceConditions` | Value Object | Bibliothek | Ob das Gerät gerade gesprochenen Text erkennen darf (nur iOS, siehe Gesprochener Text) |
@@ -703,6 +704,15 @@ bleibt und kein Beiwerk halb zu sehen ist — so nah an der Bildmitte wie mögli
 Eine Kulisse **ohne Bild** zeigt den Farbverlauf der App. Die Abschlussansicht steht immer auf
 dem Farbverlauf.
 
+Aus der Kulisse stammt auch das **Cover** (`LockScreenCover`), das iOS während einer geführten
+Meditation auf dem Sperrbildschirm, im Kontrollzentrum und überall sonst zeigt, wo die laufende
+Wiedergabe erscheint. Es ist meist nur daumennagelgroß und zeigt deshalb nicht den ganzen Raum,
+sondern ein Quadrat um den wesentlichen Bereich, mit etwas Rand. Auch hier ist kein Beiwerk halb zu
+sehen; die Regel ist dieselbe wie für den Bildschirm (`PictureWindow`), nur strebt das Cover zur
+Mitte des wesentlichen Bereichs statt zur Bildmitte. Welche Fassung es zeigt, entscheidet die
+Darstellung beim Öffnen des Players; danach bleibt es bis zum Schließen dasselbe. Ohne Bild oder
+wenn das Bild fehlt, steht dort das Cover der App.
+
 Wer das Bild tauscht, tauscht die Kulisse — Bild und Angaben zusammen, an einer Stelle. Die
 Angaben müssen am neuen Bild nachgemessen werden: Die Tests bemerken ein fehlendes Bild oder ein
 anderes Seitenverhältnis, aber keine andere Szene. Nutzer können die Kulisse nicht wählen.
@@ -714,10 +724,13 @@ in beiden Fassungen ein dunkler Boden (darauf liegt der dunkle Glas-Knopf).
 **Dateireferenzen:**
 - iOS: `ios/StillMoment/Presentation/Views/GuidedMeditations/Player/PlayerBackdrop.swift`
 - iOS Ausschnitt: `ios/StillMoment/Presentation/Views/GuidedMeditations/Player/BackdropFraming.swift`
+- iOS Ausschnitt-Regel: `ios/StillMoment/Domain/Models/PictureWindow.swift`
+- iOS Cover: `ios/StillMoment/Domain/Models/LockScreenCover.swift`
 - Android: noch nicht vorhanden
 
-Der Typ liegt in der Präsentationsschicht: Er beschreibt, wie ein Bild gezeigt wird, und kennt
-keine Regel der Wiedergabe.
+Die Kulisse liegt in der Präsentationsschicht: Sie beschreibt, wie ein Bild gezeigt wird, und kennt
+keine Regel der Wiedergabe. Das Cover liegt in der Domäne, weil der Audio-Dienst es bekommt, ohne
+die Kulisse zu kennen.
 
 **Siehe auch:** `AppearanceMode`, Wellenform, `MeditationPhase`
 

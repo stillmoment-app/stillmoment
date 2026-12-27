@@ -202,7 +202,9 @@ Hoerproben melden nichts.
 **Kritische Anforderungen:**
 - Now Playing Info MUSS NACH Audio Session Aktivierung gesetzt werden
 - Remote Command Center MUSS NACH Audio Session Aktivierung konfiguriert werden
-- Einmalige Konfiguration: `remoteCommandsConfigured` Flag verhindert Duplikate
+- Einschalten (`setupRemoteCommandCenter()`) und Abschalten (`disableRemoteCommandCenter()`) fuehren gemeinsam das Flag
+  `remoteCommandsConfigured`. Sind die Tasten schon an, passiert nichts, sonst wuerde ein Tipp doppelt zaehlen. Stopp, Ende
+  und Audio-Konflikt schalten sie ab; das naechste Abspielen schaltet sie wieder ein
 
 **Erforderliche Reihenfolge:**
 ```
@@ -210,6 +212,17 @@ requestAudioSession() → setupRemoteCommandCenter() → setupNowPlayingInfo() �
 ```
 
 **Grund:** iOS zeigt Lock Screen Controls nicht an wenn sie vor Session-Aktivierung konfiguriert werden.
+
+**Cover (ios-069):** Neben Titel und Lehrer steht ein Ausschnitt des Raumbilds aus dem Player. Die
+Player-View leitet ihn beim Oeffnen aus Kulisse und Darstellung ab (`PlayerBackdrop` → `LockScreenCover`),
+das ViewModel reicht ihn nach dem Laden an den Dienst, `LockScreenCoverRenderer` schneidet das Bild zu.
+- **Einmal je Meditation festgelegt:** Der Dienst baut das Artwork einmal und behaelt es ueber Pause,
+  Sprung und Unterbrechung bis `cleanup()`. iOS kennt fuer das Cover nur ein Bild, und beim Verlassen der
+  App wechselt die Darstellung kurz fuer die Umschalter-Bilder (ios-070) — wer sie spaeter noch einmal
+  abfragt, bekommt mitten in der Meditation das falsche Bild.
+- **Rueckfall:** Ohne Cover, oder wenn das Bild fehlt (Fehler im Log), zeigt iOS das App-Cover `LockScreenArtwork`.
+- **Nur gefuehrte Meditationen:** Der Timer setzt keine Now Playing Info. Auch waehrend Vorbereitung,
+  Start-Gong und Atempause gibt es keine; das Cover erscheint mit dem Beginn der Wiedergabe.
 
 ### Ende des Wiedergabe-Bereichs (gefuehrte Meditation, ios-068)
 
