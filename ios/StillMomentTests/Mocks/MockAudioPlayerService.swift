@@ -41,6 +41,7 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
     /// Like the real service: from the end of the playable range, playback finishes (ios-068)
     private var standsAtRangeEnd = false
 
+    @MainActor
     func load(url: URL, meditation: GuidedMeditation) async throws {
         // Like the real service: loading discards the cover of the meditation before (ios-069)
         self.lockScreenCover = nil

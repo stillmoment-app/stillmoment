@@ -61,6 +61,32 @@ final class AudioPlayerServiceLoadingTests: XCTestCase {
         XCTAssertNil(self.coordinator.activeSource.value)
     }
 
+    // MARK: - Closing while the file still loads
+
+    func testClosingWhileLoading_loadingHasNoEffectAfterwards() async throws {
+        // Given: the player closes as soon as loading is under way
+        var closedWhileLoading = false
+        let closing = self.sut.state.sink { [weak self] state in
+            guard state == .loading else {
+                return
+            }
+            DispatchQueue.main.async {
+                self?.sut.cleanup()
+                closedWhileLoading = true
+            }
+        }
+
+        // When: loading comes back after that
+        try await self.loadMeditation()
+        closing.cancel()
+
+        // Then: the closed service holds no meditation and reports none
+        XCTAssertTrue(closedWhileLoading)
+        XCTAssertNotEqual(self.sut.state.value, .paused)
+        XCTAssertEqual(self.sut.duration.value, 0)
+        XCTAssertThrowsError(try self.sut.play())
+    }
+
     // MARK: Private
 
     private func makeService() -> AudioPlayerService {

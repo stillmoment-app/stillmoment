@@ -94,7 +94,11 @@ protocol AudioPlayerServiceProtocol {
     /// - Parameters:
     ///   - url: URL to the audio file
     ///   - meditation: Meditation metadata for lock screen display
+    /// Runs on the main actor like every other call, so closing and loading never overlap.
+    /// If `cleanup()` or another `load` came in between, it returns without any effect.
+    ///
     /// - Throws: AudioPlayerError if loading fails
+    @MainActor
     func load(url: URL, meditation: GuidedMeditation) async throws
 
     /// Starts or resumes playback

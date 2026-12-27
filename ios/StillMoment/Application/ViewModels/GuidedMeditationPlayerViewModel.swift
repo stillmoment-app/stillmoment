@@ -145,6 +145,10 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
 
         do {
             try await self.playerService.load(url: fileURL, meditation: self.meditation)
+            // The bindings arrive a moment later; until then the values before loading would show
+            self.takeOverPlaybackState()
+            self.currentTime = self.playerService.currentTime.value
+            self.duration = self.playerService.duration.value
             // shared-106: end gong plays at the trim end / file end on the lock screen;
             // the sound is chosen per meditation, the volume follows the timer settings
             if self.meditation.endGongEnabled {
@@ -343,7 +347,7 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
                 guard let self else {
                     return
                 }
-                self.playbackState = state
+                self.takeOverPlaybackState()
                 if state == .finished, self.completionEvent == nil {
                     self.completionEvent = CompletionEvent(
                         meditationId: self.meditation.id,
@@ -376,6 +380,17 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
                 self?.handleInterruptionEnded()
             }
             .store(in: &self.cancellables)
+    }
+
+    /// Shows the state the player is in right now.
+    ///
+    /// What the binding delivers is one step of the main queue old. Taken over directly, or
+    /// overtaken by a newer state, it would show a state for a moment that no longer holds.
+    private func takeOverPlaybackState() {
+        let current = self.playerService.state.value
+        if self.playbackState != current {
+            self.playbackState = current
+        }
     }
 
     // MARK: - Countdown Methods

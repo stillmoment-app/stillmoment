@@ -50,6 +50,7 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
 
     // MARK: - AudioPlayerServiceProtocol
 
+    @MainActor
     func load(url: URL, meditation: GuidedMeditation) async throws {
         self.state.send(.loading)
 
@@ -63,14 +64,12 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         // Store meditation for lock screen display
         self.currentMeditation = meditation
 
-        // Wait for player to be ready
-        guard self.player != nil else {
-            throw AudioPlayerError.playbackFailed(reason: "Failed to create player")
-        }
-
         // Observe player status
         do {
             let status = try await playerItem.asset.load(.duration)
+            guard self.isLoaded(playerItem) else {
+                return
+            }
             let durationSeconds = status.seconds
             guard durationSeconds.isFinite, durationSeconds > 0 else {
                 throw AudioPlayerError.invalidAudioFormat
@@ -88,6 +87,9 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
                     toleranceBefore: .zero,
                     toleranceAfter: .zero
                 )
+                guard self.isLoaded(playerItem) else {
+                    return
+                }
                 self.currentTime.send(meditation.effectiveStart)
             }
             self.setupTrimEndObserver(for: meditation, fileDuration: durationSeconds)
@@ -101,16 +103,14 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
 
             self.state.send(.paused)
         } catch {
+            guard self.isLoaded(playerItem) else {
+                return
+            }
             self.state.send(.failed(AudioPlayerError.playbackFailed(reason: error.localizedDescription)))
             throw AudioPlayerError.playbackFailed(reason: error.localizedDescription)
         }
 
-        // Observe playback end
-        self.notificationCenter.publisher(for: .AVPlayerItemDidPlayToEndTime, object: playerItem)
-            .sink { [weak self] _ in
-                self?.handlePlaybackFinished()
-            }
-            .store(in: &self.cancellables)
+        self.observePlaybackEnd(of: playerItem)
     }
 
     func play() throws {
@@ -396,6 +396,12 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
 
     // MARK: - Private Helpers
 
+    /// False once `cleanup()` or a newer `load` replaced the item while it was loading: the
+    /// load that still runs for it must not report anything anymore (ios-071).
+    private func isLoaded(_ playerItem: AVPlayerItem) -> Bool {
+        self.player?.currentItem === playerItem
+    }
+
     private func setupTimeObserver() {
         guard let player else {
             return
@@ -413,6 +419,14 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
             }
             self.reportPosition(time)
         }
+    }
+
+    private func observePlaybackEnd(of playerItem: AVPlayerItem) {
+        self.notificationCenter.publisher(for: .AVPlayerItemDidPlayToEndTime, object: playerItem)
+            .sink { [weak self] _ in
+                self?.handlePlaybackFinished()
+            }
+            .store(in: &self.cancellables)
     }
 
     private func reportPosition(_ time: CMTime) {
