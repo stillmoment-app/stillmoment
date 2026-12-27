@@ -1,7 +1,7 @@
 ---
 id: ios-069
 title: "Raumbild als Cover auf dem Sperrbildschirm"
-status: in-progress
+status: done
 phase: 4-Polish
 priority: niedrig
 depends_on: [ios-068]
