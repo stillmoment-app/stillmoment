@@ -10,7 +10,8 @@ import SwiftUI
 /// Decides which part of a backdrop picture the screen shows.
 ///
 /// The picture always fills the screen. Where it has to be cropped, the visible window stays as
-/// close to the picture's center as possible while keeping the essential part in full view.
+/// close to the picture's center as possible while keeping the essential part in full view — the
+/// rule along each axis is `PictureWindow`.
 /// All positions along an axis are fractions of the picture's extent (0…1).
 enum BackdropFraming {
     /// Places the picture on the screen.
@@ -25,12 +26,12 @@ enum BackdropFraming {
             width: max(screen.width, screen.height * picture.aspectRatio),
             height: max(screen.height, screen.width / picture.aspectRatio)
         )
-        let startX = self.windowStart(
+        let startX = PictureWindow.start(
             visible: screen.width / size.width,
             essential: picture.essentialWidth,
             accessories: picture.accessories
         )
-        let startY = self.windowStart(visible: screen.height / size.height, essential: picture.essentialHeight)
+        let startY = PictureWindow.start(visible: screen.height / size.height, essential: picture.essentialHeight)
 
         return BackdropPlacement(pictureRect: CGRect(
             x: -startX * size.width,
@@ -57,16 +58,6 @@ enum BackdropFraming {
             return screen.height * backdrop.floorEdge
         }
         return self.placement(of: picture, on: screen).y(atPictureHeight: backdrop.floorEdge)
-    }
-
-    /// Start of the visible window along one axis, as close to the picture's center as possible.
-    /// The rule itself is `PictureWindow`.
-    static func windowStart(
-        visible: CGFloat,
-        essential: ClosedRange<CGFloat>,
-        accessories: [ClosedRange<CGFloat>] = []
-    ) -> CGFloat {
-        PictureWindow.start(visible: visible, essential: essential, accessories: accessories)
     }
 }
 
