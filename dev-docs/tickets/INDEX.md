@@ -33,6 +33,7 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 |----|--------|-------|--------|---------------|
 | [android-101](android/android-101-player-mit-raumbild.md) | Player mit Raumbild und beruhigter Oberflaeche | 4-Polish | [ ] | [ios-068](archive/ios/ios-068-player-mit-raumbild.md) |
 | [android-102](android/android-102-meditation-stoppt-bei-hell-dunkel-wechsel.md) | Verdacht: Geführte Meditation stoppt, wenn das Gerät zwischen hell und dunkel wechselt | 1-Quick Fix | [ ] | - |
+| [android-103](android/android-103-himmelsbild-im-laufenden-timer.md) | Himmelsbild im laufenden Timer | 4-Polish | [ ] | [ios-073](ios/ios-073-raumbild-im-laufenden-timer.md), [android-101](android/android-101-player-mit-raumbild.md) |
 
 ## Archiv
 
