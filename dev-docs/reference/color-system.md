@@ -88,7 +88,8 @@ Definiert in `ThemeColors.swift`, Werte in `ThemeColors+Palettes.swift`:
 | `.accentBackground` | Dekorativer Akzent-Hintergrund |
 | `.cardBorder` | Card-Rahmen (Light: clear, Dark: aufgehellter Stroke 0.5pt) |
 | `.error` | Fehlermeldungen |
-| `.backdropAccent` | Akzent vor der Kulisse des Players: Lehrer, gespielter Teil von Fortschrittslinie und Wellenform (nur iOS) |
+| `.backdropAccent` | Akzent vor der Kulisse: im Player Lehrer, gespielter Teil von Fortschrittslinie und Wellenform; im Timer die Moduszeile der Vorbereitung (nur iOS) |
+| `.backdropTextSmall` | Kleine Schrift und Schliessen-Knopf vor dem Himmelsbild des laufenden Timers (nur iOS) |
 | `.nowPoint`, `.nowPointGlow` | Lichtpunkt in der Wellenform und sein Schein (nur iOS) |
 
 ### Computed Tokens (abgeleitet)
@@ -106,7 +107,15 @@ Computed properties auf `ThemeColors`, abgeleitet aus `interactive` / `textPrima
 | `.settingsDivider` | `controlTrack.opacity(0.30)` | Trennlinien der flachen Settings-Liste am Idle-Screen (shared-089) |
 | `.settingsValueAccent` | `= interactive` | Wert-Text rechts in der Settings-Listenzeile |
 
-**Player vor der Kulisse (nur iOS):** Text und Grafik stehen dort nicht auf dem Farbverlauf, sondern vor einem Raumbild mit Schleier. Dafuer gibt es eigene Rollen, abgeleitet aus `textPrimary`, `backgroundPrimary` und `backdropAccent`: `backdropTextQuiet`, `backdropScrim`, `waveUpcoming`, `progressLineTrack` und `preRollRing`. Die Farben des Glas-Knopfs (`glassFill`, `glassBorder`, `glassSymbol`) kommen in beiden Fassungen aus der dunklen Palette, weil der Knopf immer auf dunklem Holz liegt. Bei diesen Rollen haengt der Kontrast am Bild; `WCAGContrastTests` sehen ihn nicht. Wer Bild, Schleier oder eine der Rollen aendert, rechnet ihn am Bild nach: kleine Schrift 4,5:1, Grafik 3:1.
+**Vor der Kulisse (nur iOS):** Im Player einer gefuehrten Meditation und im laufenden Timer stehen Text und Grafik nicht auf dem Farbverlauf, sondern vor einem Bild mit Schleier (Glossar: Kulisse). Dafuer gibt es eigene Rollen:
+
+- **Beide:** `backdropAccent` ist hell dunkler und dunkel heller als `interactive`, weil das Bild naeher am Akzent liegt als der Farbverlauf.
+- **Player:** `backdropTextQuiet`, `backdropScrim`, `waveUpcoming`, `progressLineTrack` und `preRollRing`, abgeleitet aus `textPrimary`, `backgroundPrimary` und `backdropAccent`. Die Farben des Glas-Knopfs (`glassFill`, `glassBorder`, `glassSymbol`) kommen in beiden Fassungen aus der dunklen Palette, weil der Knopf immer auf dunklem Holz liegt.
+- **Timer:** `backdropTextSmall` traegt die kleine Schrift um die Restzeit und den Schliessen-Knopf. Hell hat sie den Wert von `backdropAccent`, weil `textSecondary` vor dem hellen Himmel zu schwach ist, dunkel den von `textSecondary`.
+
+Bei diesen Rollen haengt der Kontrast am Bild; `WCAGContrastTests` sehen ihn nicht. Wer Bild, Schleier oder eine der Rollen aendert, rechnet ihn am Bild nach: kleine Schrift 4,5:1, Grafik 3:1.
+
+Der Schliessen-Knopf unterscheidet sich auf iOS 26 bewusst: Im Player ist die Glasscheibe des Systems hinter dem X abgeschaltet, im Timer bleibt sie, wie der Entwurf sie zeigt.
 
 **Android-Pendant (shared-089):** Die fuenf Idle-Screen-Tokens (`settingsDivider`, `settingsValueAccent`, `dialActiveArc`, `dialDropletHalo`, `dialDropletCore`) liegen als Felder auf `StillMomentColors` (`presentation/ui/theme/Theme.kt`) und werden in `buildStillMomentColors(...)` aus `colorScheme.primary` (= iOS `interactive`) bzw. `controlTrack` abgeleitet — exakt analog zur iOS-Computed-Property-Logik. Theme/Mode-Resolution geschieht in `resolveStillMomentColors`, propagiert via `LocalStillMomentColors`.
 
@@ -258,7 +267,7 @@ var body: some View {
 }
 ```
 
-**Ausnahme Player:** Der Player einer gefuehrten Meditation zeigt statt des Verlaufs die Kulisse (`PlayerBackdropView`); erst die Abschlussansicht steht wieder auf dem Verlauf.
+**Ausnahme Kulisse (nur iOS):** Der Player einer gefuehrten Meditation und der laufende Timer zeigen statt des Verlaufs ihre Kulisse (`BackdropView`); die Abschlussansicht steht wieder auf dem Verlauf.
 
 ---
 
