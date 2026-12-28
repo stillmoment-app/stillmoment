@@ -119,16 +119,24 @@ struct WaveformWindowView: View {
 
     // MARK: Canvas
 
-    @ViewBuilder
+    /// Baseline and wave lie on top of each other and cross-fade: a waveform that is only
+    /// generated while the player is open (first opening) appears calmly instead of
+    /// jumping in. A waveform that is there from the first frame never fades.
     private func waveCanvas(now: TimeInterval) -> some View {
-        if self.viewModel.waveformLoadFailed || self.viewModel.waveform == nil {
-            // Fallback: a plain baseline keeps the player usable when decoding failed (AK-8).
+        ZStack {
+            // Stands in for the wave until it is there, and when decoding failed (AK-8).
             self.fallbackBaseline
-        } else {
+                .opacity(self.showsWave ? 0 : 1)
             Canvas { context, size in
                 self.drawBars(in: context, size: size, now: now)
             }
+            .opacity(self.showsWave ? 1 : 0)
         }
+        .animation(self.reduceMotion ? nil : .easeInOut(duration: 0.4), value: self.showsWave)
+    }
+
+    private var showsWave: Bool {
+        !self.viewModel.waveformLoadFailed && self.viewModel.waveform != nil
     }
 
     private var fallbackBaseline: some View {

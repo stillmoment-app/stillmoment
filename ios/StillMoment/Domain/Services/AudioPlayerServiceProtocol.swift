@@ -88,10 +88,18 @@ protocol AudioPlayerServiceProtocol {
 
     /// Loads an audio file for playback
     ///
+    /// Replaces a meditation loaded before. The silent background audio and the audio session
+    /// stay untouched: the pre-roll may start before the file is loaded (ios-071).
+    ///
+    /// Runs on the main actor: the service is not thread-safe and all its other methods are
+    /// called from there, so loading must not overlap with `cleanup()`. If `cleanup()` or
+    /// another `load` came in while it waited, it returns without any effect and without error.
+    ///
     /// - Parameters:
     ///   - url: URL to the audio file
     ///   - meditation: Meditation metadata for lock screen display
     /// - Throws: AudioPlayerError if loading fails
+    @MainActor
     func load(url: URL, meditation: GuidedMeditation) async throws
 
     /// Starts or resumes playback

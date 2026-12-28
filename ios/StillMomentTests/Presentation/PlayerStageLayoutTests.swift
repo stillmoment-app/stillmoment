@@ -33,4 +33,42 @@ final class PlayerStageLayoutTests: XCTestCase {
         // Then - der Knopf behaelt seinen Platz am unteren Rand
         XCTAssertEqual(height, 416)
     }
+
+    // MARK: - Der Knopf wartet nicht auf die Tab-Leiste (ios-071)
+
+    func testButtonRestsAtItsFinalPlaceWhileTheTabBarIsStillLeaving() {
+        // Given - bis iOS 18 zaehlt die Tab-Leiste (49) zum sicheren Bereich, darunter der Home-Balken (34)
+        let drop = PlayerStageLayout.floorDrop(safeAreaBottom: 83, screenBottomInset: 34, tabBarLeaves: true)
+
+        // Then - der Knopf steht schon dort, wo er ohne Tab-Leiste steht
+        XCTAssertEqual(drop, 49)
+    }
+
+    func testButtonRestsAtItsFinalPlaceOnAnIPhoneWithHomeButton() {
+        // Given - kein Home-Balken: der Bildschirmrand ist 0, der sichere Bereich nur die Tab-Leiste
+        let drop = PlayerStageLayout.floorDrop(safeAreaBottom: 49, screenBottomInset: 0, tabBarLeaves: true)
+
+        // Then
+        XCTAssertEqual(drop, 49)
+    }
+
+    func testButtonStaysWhereItIsOnceTheTabBarIsGone() {
+        let drop = PlayerStageLayout.floorDrop(safeAreaBottom: 34, screenBottomInset: 34, tabBarLeaves: true)
+
+        XCTAssertEqual(drop, 0)
+    }
+
+    func testButtonStaysAboveATabBarThatRemains() {
+        // Given - die Tab-Leiste bleibt (z.B. nach einem Ladefehler)
+        let drop = PlayerStageLayout.floorDrop(safeAreaBottom: 83, screenBottomInset: 34, tabBarLeaves: false)
+
+        // Then
+        XCTAssertEqual(drop, 0)
+    }
+
+    func testButtonKeepsToTheSafeAreaWhenTheScreenInsetIsUnknown() {
+        let drop = PlayerStageLayout.floorDrop(safeAreaBottom: 83, screenBottomInset: nil, tabBarLeaves: true)
+
+        XCTAssertEqual(drop, 0)
+    }
 }

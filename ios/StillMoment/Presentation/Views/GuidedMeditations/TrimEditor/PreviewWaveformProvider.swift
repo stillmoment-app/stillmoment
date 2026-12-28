@@ -27,6 +27,10 @@ final class PreviewWaveformProvider: WaveformProviderProtocol {
         return MeditationWaveform(samples: Self.syntheticSamples())
     }
 
+    func cachedWaveform(for _: GuidedMeditation) -> MeditationWaveform? {
+        self.shouldFail ? nil : MeditationWaveform(samples: Self.syntheticSamples())
+    }
+
     func precompute(for _: GuidedMeditation) {}
 
     func removeCached(id _: UUID) {}

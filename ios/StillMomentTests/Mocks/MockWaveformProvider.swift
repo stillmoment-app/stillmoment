@@ -10,6 +10,8 @@ import Foundation
 final class MockWaveformProvider: WaveformProviderProtocol {
     var fixedWaveform: MeditationWaveform?
     var waveformShouldThrow = false
+    /// What an earlier opening left behind; `nil` = never generated.
+    var cachedWaveform: MeditationWaveform?
     private(set) var waveformCallCount = 0
     private(set) var precomputedMeditationIds: [UUID] = []
     private(set) var removedCachedIds: [UUID] = []
@@ -22,6 +24,10 @@ final class MockWaveformProvider: WaveformProviderProtocol {
         return self.fixedWaveform ?? MeditationWaveform(
             samples: [Float](repeating: 0.5, count: MeditationWaveform.sampleCount)
         )
+    }
+
+    func cachedWaveform(for _: GuidedMeditation) -> MeditationWaveform? {
+        self.cachedWaveform
     }
 
     func precompute(for meditation: GuidedMeditation) {

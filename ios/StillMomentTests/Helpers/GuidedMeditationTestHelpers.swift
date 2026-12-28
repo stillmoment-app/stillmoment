@@ -24,6 +24,7 @@ enum GuidedMeditationTestHelpers {
         teacher: String = "Test Teacher",
         name: String = "Test Meditation",
         duration: TimeInterval = 600,
+        trimStart: TimeInterval? = nil,
         startGongEnabled: Bool = false,
         endGongEnabled: Bool = false,
         gongSoundId: String = GongSound.defaultSoundId
@@ -36,6 +37,7 @@ enum GuidedMeditationTestHelpers {
             duration: duration,
             teacher: teacher,
             name: name,
+            trimStart: trimStart,
             startGongEnabled: startGongEnabled,
             endGongEnabled: endGongEnabled,
             gongSoundId: gongSoundId

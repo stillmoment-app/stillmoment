@@ -82,10 +82,11 @@ final class PlayerViewModelTrimTests: XCTestCase {
 
     // MARK: - Restart After Finish
 
-    func testRestartAfterFinishStartsAtTrimStart() {
-        // Given: meditation finished
+    func testRestartAfterFinishStartsAtTrimStart() async {
+        // Given: the meditation was played and finished
         let (sut, mock) = self.makeSUT(duration: 600, trimStart: 30, trimEnd: 540)
-        sut.duration = 600
+        await sut.loadAudio()
+        sut.startPlayback()
         sut.playbackState = .finished
 
         // When

@@ -28,13 +28,15 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         nowPlayingProvider: NowPlayingInfoProvider,
         soundRepository: BackgroundSoundRepositoryProtocol,
         gongPlayer: MeditationGongPlayerProtocol,
-        notificationCenter: NotificationCenter = .default
+        notificationCenter: NotificationCenter = .default,
+        makeSilentPlayer: @escaping (URL) throws -> AVAudioPlayer = { try AVAudioPlayer(contentsOf: $0) }
     ) {
         self.coordinator = coordinator
         self.nowPlayingProvider = nowPlayingProvider
         self.soundRepository = soundRepository
         self.gongPlayer = gongPlayer
         self.notificationCenter = notificationCenter
+        self.makeSilentPlayer = makeSilentPlayer
         super.init()
         self.setupNotifications()
         self.registerConflictHandler()
@@ -50,12 +52,12 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
 
     // MARK: - AudioPlayerServiceProtocol
 
+    @MainActor
     func load(url: URL, meditation: GuidedMeditation) async throws {
         self.state.send(.loading)
-        self.resumesAfterInterruption = false
 
-        // Clean up previous player
-        self.cleanup()
+        // The silent audio of a pre-roll that already runs stays untouched (ios-071)
+        self.unloadAudio()
 
         // Create new player
         let playerItem = AVPlayerItem(url: url)
@@ -64,14 +66,12 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         // Store meditation for lock screen display
         self.currentMeditation = meditation
 
-        // Wait for player to be ready
-        guard self.player != nil else {
-            throw AudioPlayerError.playbackFailed(reason: "Failed to create player")
-        }
-
         // Observe player status
         do {
             let status = try await playerItem.asset.load(.duration)
+            guard self.isLoaded(playerItem) else {
+                return
+            }
             let durationSeconds = status.seconds
             guard durationSeconds.isFinite, durationSeconds > 0 else {
                 throw AudioPlayerError.invalidAudioFormat
@@ -89,6 +89,9 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
                     toleranceBefore: .zero,
                     toleranceAfter: .zero
                 )
+                guard self.isLoaded(playerItem) else {
+                    return
+                }
                 self.currentTime.send(meditation.effectiveStart)
             }
             self.setupTrimEndObserver(for: meditation, fileDuration: durationSeconds)
@@ -102,16 +105,14 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
 
             self.state.send(.paused)
         } catch {
+            guard self.isLoaded(playerItem) else {
+                return
+            }
             self.state.send(.failed(AudioPlayerError.playbackFailed(reason: error.localizedDescription)))
             throw AudioPlayerError.playbackFailed(reason: error.localizedDescription)
         }
 
-        // Observe playback end
-        self.notificationCenter.publisher(for: .AVPlayerItemDidPlayToEndTime, object: playerItem)
-            .sink { [weak self] _ in
-                self?.handlePlaybackFinished()
-            }
-            .store(in: &self.cancellables)
+        self.observePlaybackEnd(of: playerItem)
     }
 
     func play() throws {
@@ -192,63 +193,6 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         _ = try self.coordinator.requestAudioSession(for: .guidedMeditation)
     }
 
-    // MARK: - Silent Background Audio
-
-    func startSilentBackgroundAudio() throws {
-        // Request audio session first
-        _ = try self.coordinator.requestAudioSession(for: .guidedMeditation)
-
-        // Get silent sound from repository (DRY: same source as BackgroundSound picker)
-        guard let sound = self.soundRepository.getSound(byId: BackgroundSound.silentId) else {
-            Logger.audio.error("Silent sound not found in repository")
-            throw AudioPlayerError.fileNotAccessible
-        }
-
-        // Parse filename to get name and extension
-        let (name, ext) = self.parseFilename(sound.filename)
-        guard let silentURL = Bundle.main.url(
-            forResource: name,
-            withExtension: ext,
-            subdirectory: "BackgroundAudio"
-        ) else {
-            Logger.audio.error("Silent audio file not found", metadata: ["filename": sound.filename])
-            throw AudioPlayerError.fileNotAccessible
-        }
-
-        do {
-            self.silentBackgroundPlayer = try AVAudioPlayer(contentsOf: silentURL)
-            self.silentBackgroundPlayer?.numberOfLoops = -1 // Loop indefinitely
-            self.silentBackgroundPlayer?.volume = 0.01 // Nearly silent
-            self.silentBackgroundPlayer?.prepareToPlay()
-            self.silentBackgroundPlayer?.play()
-
-            Logger.audio.info("Silent background audio started for preparation countdown")
-        } catch {
-            Logger.audio.error("Failed to start silent background audio", error: error)
-            throw AudioPlayerError.playbackFailed(reason: error.localizedDescription)
-        }
-    }
-
-    /// Parses a filename into name and extension components
-    /// - Parameter filename: The full filename (e.g., "silence.mp3")
-    /// - Returns: Tuple of (name, extension) where extension may be nil
-    private func parseFilename(_ filename: String) -> (name: String, ext: String?) {
-        let components = filename.components(separatedBy: ".")
-        let name = components.first ?? filename
-        let ext = components.count > 1 ? components.last : nil
-        return (name, ext)
-    }
-
-    func stopSilentBackgroundAudio() {
-        guard self.silentBackgroundPlayer != nil else {
-            return
-        }
-
-        self.silentBackgroundPlayer?.stop()
-        self.silentBackgroundPlayer = nil
-        Logger.audio.info("Silent background audio stopped")
-    }
-
     func transitionFromSilentToPlayback() throws {
         // CRITICAL: This method prevents audio gaps when screen is locked.
         // By starting playback BEFORE stopping silent audio, we ensure
@@ -287,6 +231,16 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
     }
 
     func cleanup() {
+        self.stopSilentBackgroundAudio()
+        self.unloadAudio()
+        self.coordinator.releaseAudioSession(for: .guidedMeditation)
+    }
+
+    /// Lets go of the loaded meditation and everything set up for it.
+    ///
+    /// The silent audio of the pre-roll and the audio session are not part of it: the pre-roll
+    /// may already run while the meditation loads (ios-071).
+    private func unloadAudio() {
         // Stop a ringing end gong and reset its configuration (shared-106)
         self.gongPlayer.stop()
         self.endGongConfiguration = nil
@@ -294,9 +248,6 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
         self.resumesAfterInterruption = false
         self.standsAtRangeEnd = false
         self.jumpUnderway = nil
-
-        // Stop silent background audio
-        self.stopSilentBackgroundAudio()
 
         // Remove time observer
         if let token = timeObserverToken {
@@ -325,9 +276,6 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
 
         // Disable remote command center to prevent ghost lock screen UI
         self.disableRemoteCommandCenter()
-
-        // Release audio session
-        self.coordinator.releaseAudioSession(for: .guidedMeditation)
     }
 
     // MARK: Private
@@ -346,11 +294,19 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
     /// The cover of the loaded meditation, built once (ios-069); used by AudioPlayerService+LockScreen.swift
     var lockScreenArtwork: MPMediaItemArtwork?
 
+    /// Internal (not private) so AudioPlayerService+SilentAudio.swift can access them
+    let soundRepository: BackgroundSoundRepositoryProtocol
+
+    /// Builds the player of the silent audio; tests pass one that iOS does not let play.
+    let makeSilentPlayer: (URL) throws -> AVAudioPlayer
+
+    /// Silent background audio player for keeping audio session active during countdown
+    var silentBackgroundPlayer: AVAudioPlayer?
+
     /// Whether the lock screen buttons are on. Changed only by `setupRemoteCommandCenter()` and
     /// `disableRemoteCommandCenter()` in AudioPlayerService+LockScreen.swift.
     var remoteCommandsConfigured = false
 
-    private let soundRepository: BackgroundSoundRepositoryProtocol
     private let notificationCenter: NotificationCenter
     private var player: AVPlayer?
     private var timeObserverToken: Any?
@@ -379,14 +335,17 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
     /// The jump the player is still carrying out; nil when it stands where `currentTime` says.
     private var jumpUnderway: UUID?
 
-    /// Lives as long as the service — kept apart from `cancellables`, which `cleanup()`
-    /// clears on every `load()` (ios-065)
+    /// Lives as long as the service — kept apart from `cancellables`, which are
+    /// cleared on every `load()` (ios-065)
     private var interruptionObserver: AnyCancellable?
 
-    /// Silent background audio player for keeping audio session active during countdown
-    private var silentBackgroundPlayer: AVAudioPlayer?
-
     // MARK: - Private Helpers
+
+    /// False once `cleanup()` or a newer `load` replaced the item while it was loading: the
+    /// load that still runs for it must not report anything anymore (ios-071).
+    private func isLoaded(_ playerItem: AVPlayerItem) -> Bool {
+        self.player?.currentItem === playerItem
+    }
 
     private func setupTimeObserver() {
         guard let player else {
@@ -405,6 +364,14 @@ final class AudioPlayerService: NSObject, AudioPlayerServiceProtocol {
             }
             self.reportPosition(time)
         }
+    }
+
+    private func observePlaybackEnd(of playerItem: AVPlayerItem) {
+        self.notificationCenter.publisher(for: .AVPlayerItemDidPlayToEndTime, object: playerItem)
+            .sink { [weak self] _ in
+                self?.handlePlaybackFinished()
+            }
+            .store(in: &self.cancellables)
     }
 
     private func reportPosition(_ time: CMTime) {

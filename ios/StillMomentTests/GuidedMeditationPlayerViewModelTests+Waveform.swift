@@ -43,6 +43,52 @@ extension GuidedMeditationPlayerViewModelTests {
         XCTAssertTrue(self.sut.waveformLoadFailed)
     }
 
+    // MARK: - Waveform at the first frame (ios-071)
+
+    func testOpening_meditationOpenedBefore_showsItsWaveformImmediately() {
+        // Given a meditation whose waveform an earlier opening left behind
+        let known = MeditationWaveform(samples: [Float](repeating: 0.7, count: MeditationWaveform.sampleCount))
+        self.mockWaveformProvider.cachedWaveform = known
+
+        // When the player opens — before anything asynchronous had a chance to run
+        self.sut.showCachedWaveform()
+
+        // Then the waveform is there for the first frame
+        XCTAssertEqual(self.sut.waveform, known)
+        XCTAssertFalse(self.sut.waveformLoadFailed)
+    }
+
+    func testOpening_meditationOpenedBefore_doesNotFetchTheWaveformASecondTime() async {
+        // Given the waveform is already shown from the earlier opening
+        self.mockWaveformProvider.cachedWaveform = MeditationWaveform(
+            samples: [Float](repeating: 0.7, count: MeditationWaveform.sampleCount)
+        )
+        self.sut.showCachedWaveform()
+
+        // When the regular loading runs afterwards
+        await self.sut.loadWaveform()
+
+        // Then nothing is requested again
+        XCTAssertEqual(self.mockWaveformProvider.waveformCallCount, 0)
+    }
+
+    func testOpening_meditationNeverOpened_showsTheBaselineUntilTheWaveformIsReady() async {
+        // Given a meditation without a waveform yet
+        let generated = MeditationWaveform(samples: [Float](repeating: 0.4, count: MeditationWaveform.sampleCount))
+        self.mockWaveformProvider.fixedWaveform = generated
+
+        // When the player opens
+        self.sut.showCachedWaveform()
+
+        // Then there is no waveform yet (the view shows the baseline) ...
+        XCTAssertNil(self.sut.waveform)
+        XCTAssertFalse(self.sut.waveformLoadFailed)
+
+        // ... and it arrives once generated
+        await self.sut.loadWaveform()
+        XCTAssertEqual(self.sut.waveform, generated)
+    }
+
     // MARK: - Scrub: grab pauses, release resumes (AK-2)
 
     func testBeginScrubPausesPlayback() async {
