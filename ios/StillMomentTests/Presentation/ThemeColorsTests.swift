@@ -164,14 +164,10 @@ final class ThemeColorsTests: XCTestCase {
     // MARK: - Laufender Timer vor der Kulisse (ios-073)
 
     func testTimerTextIsReadableInFrontOfTheSky() throws {
-        // Given - die unguenstigste Stelle im Himmel hinter der Schrift, am Bild gemessen
+        // Given
         let picture = try XCTUnwrap(TimerBackdrop.openSky.picture)
-        let skies: [ColorScheme: Color] = [
-            .light: Color(red: 217 / 255, green: 204 / 255, blue: 186 / 255),
-            .dark: Color(red: 55 / 255, green: 35 / 255, blue: 28 / 255)
-        ]
 
-        for (appearance, sky) in skies {
+        for (appearance, sky) in SkyMeasurements.skyBehindText {
             // When - ohne Schleier und dort, wo er am staerksten ist
             let theme = ThemeColors.resolve(colorScheme: appearance)
             let strongest = try XCTUnwrap(picture.version(for: appearance).scrim.map(\.opacity).max())

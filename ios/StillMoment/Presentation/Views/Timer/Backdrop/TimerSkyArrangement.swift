@@ -10,7 +10,9 @@ import CoreGraphics
 /// Places the text block and the round below it (moon or countdown ring) in the free sky.
 ///
 /// The text hangs from the top, the round stands above the end of the sky. Moon and ring share
-/// the same lower line, so nothing jumps when the preparation ends.
+/// the same lower line as long as there is room for it: on every iPhone at the standard text size.
+/// Where room is short (large text on a small iPhone, display zoom) the larger ring may end a
+/// little lower than the moon.
 /// All positions are coordinates of the **whole** screen — see `BackdropFraming.screen(...)`.
 struct TimerSkyArrangement: Equatable {
     // MARK: Lifecycle

@@ -10,14 +10,14 @@ import SwiftUI
 
 /// What lies behind the running timer ("Kulisse"), from the preparation to the closing gong.
 ///
-/// To replace the picture, put the new pair of images into the asset catalog, measure them and
-/// adjust the values of `openSky` and the measured edges in `TimerBackdropTests`. The tests notice
-/// a missing image and a different aspect ratio, but not a different scene.
+/// To replace the picture, put the new pair of images into the asset catalog and adjust `openSky`.
+/// Everything the tests know about the picture is measured in one place, `SkyMeasurements` in the
+/// test helpers — measure it anew. The tests notice a missing image and a different aspect ratio,
+/// but not a different scene.
 ///
 /// The interface expects a calm upper part that is bright in the light and dark in the dark
 /// version (text, moon).
 struct TimerBackdrop: Equatable {
-    let id: String
     /// Without a picture the running timer shows the background gradient of the app.
     let picture: BackdropPicture?
 
@@ -40,12 +40,11 @@ extension TimerBackdrop {
     static let standard = TimerBackdrop.openSky
 
     /// The background gradient, no picture. Leaves as much room for text and moon as the sky does.
-    static let plain = TimerBackdrop(id: "plain", picture: nil, skyEnd: 0.76)
+    static let plain = TimerBackdrop(picture: nil, skyEnd: 0.76)
 
     /// Cushion, mat and candle on a wooden floor under the open sky: at night with a burning
     /// candle, in the morning with the candle out
     static let openSky = TimerBackdrop(
-        id: "openSky",
         picture: BackdropPicture(
             light: BackdropPicture.Version(
                 imageName: "TimerBackdropSkyLight",

@@ -5,7 +5,8 @@
 //  Die mitgelieferten Kulissen des laufenden Timers (ios-073).
 //
 //  Die Tests merken, wenn ein Bild fehlt oder ein anderes Seitenverhaeltnis hat — nicht, wenn es
-//  eine andere Szene zeigt. Wer das Himmelsbild tauscht, misst neu und passt `SkyEdges` an.
+//  eine andere Szene zeigt. Wer das Himmelsbild tauscht, misst neu — siehe
+//  `SkyMeasurements`.
 //
 
 import SwiftUI
@@ -13,17 +14,8 @@ import UIKit
 import XCTest
 @testable import StillMoment
 
-/// Am Himmelsbild gemessene Kanten, in Anteilen der Bildbreite bzw. -hoehe. Bewusst unabhaengig
-/// von den Angaben der Kulisse: Wer deren Bereich zu eng fasst, faellt gegen diese Werte auf.
-private enum SkyEdges {
-    /// Linke Ecke der Matte bis rechter Rand des Kerzentellers
-    static let group: ClosedRange<CGFloat> = 0.072...0.922
-    /// Flammenspitze (dunkle Fassung) bis Unterkante der Matte mit Schatten
-    static let groupHeight: ClosedRange<CGFloat> = 0.7615...0.905
-}
-
 final class TimerBackdropTests: XCTestCase {
-    private let iPhoneSE = CGSize(width: 375, height: 667)
+    private let iPhoneSE = IPhoneScreens.iPhoneSE.size
 
     // MARK: - Welche Kulisse gilt
 
@@ -63,12 +55,12 @@ final class TimerBackdropTests: XCTestCase {
             XCTAssertTrue(whole.contains(part.lowerBound) && whole.contains(part.upperBound), "\(part)")
         }
         // und Matte, Kissen, Kerze und Teller gehoeren ganz zum Wesentlichen
-        XCTAssertLessThanOrEqual(picture.essentialWidth.lowerBound, SkyEdges.group.lowerBound)
-        XCTAssertGreaterThanOrEqual(picture.essentialWidth.upperBound, SkyEdges.group.upperBound)
-        XCTAssertLessThanOrEqual(picture.essentialHeight.lowerBound, SkyEdges.groupHeight.lowerBound)
-        XCTAssertGreaterThanOrEqual(picture.essentialHeight.upperBound, SkyEdges.groupHeight.upperBound)
+        XCTAssertLessThanOrEqual(picture.essentialWidth.lowerBound, SkyMeasurements.groupWidth.lowerBound)
+        XCTAssertGreaterThanOrEqual(picture.essentialWidth.upperBound, SkyMeasurements.groupWidth.upperBound)
+        XCTAssertLessThanOrEqual(picture.essentialHeight.lowerBound, SkyMeasurements.groupHeight.lowerBound)
+        XCTAssertGreaterThanOrEqual(picture.essentialHeight.upperBound, SkyMeasurements.groupHeight.upperBound)
         // und der freie Himmel endet spaetestens an der Flammenspitze
-        XCTAssertLessThanOrEqual(TimerBackdrop.openSky.skyEnd, SkyEdges.groupHeight.lowerBound)
+        XCTAssertLessThanOrEqual(TimerBackdrop.openSky.skyEnd, SkyMeasurements.groupHeight.lowerBound)
     }
 
     func testScrimFadesOutBeforeItReachesCushionAndCandle() throws {
@@ -84,7 +76,7 @@ final class TimerBackdropTests: XCTestCase {
             XCTAssertEqual(opacities, opacities.sorted(by: >))
             // und ist ueber Kissen und Kerze ausgelaufen
             XCTAssertEqual(opacities.last, 0)
-            XCTAssertLessThan(try XCTUnwrap(locations.last), SkyEdges.groupHeight.lowerBound)
+            XCTAssertLessThan(try XCTUnwrap(locations.last), SkyMeasurements.groupHeight.lowerBound)
         }
     }
 
@@ -99,11 +91,11 @@ final class TimerBackdropTests: XCTestCase {
             let rect = placement.pictureRect
 
             // Then
-            XCTAssertGreaterThan(rect.minX + SkyEdges.group.lowerBound * rect.width, 0, "\(screen)")
-            XCTAssertLessThan(rect.minX + SkyEdges.group.upperBound * rect.width, screen.width, "\(screen)")
-            XCTAssertGreaterThan(placement.y(atPictureHeight: SkyEdges.groupHeight.lowerBound), 0, "\(screen)")
+            XCTAssertGreaterThan(rect.minX + SkyMeasurements.groupWidth.lowerBound * rect.width, 0, "\(screen)")
+            XCTAssertLessThan(rect.minX + SkyMeasurements.groupWidth.upperBound * rect.width, screen.width, "\(screen)")
+            XCTAssertGreaterThan(placement.y(atPictureHeight: SkyMeasurements.groupHeight.lowerBound), 0, "\(screen)")
             XCTAssertLessThan(
-                placement.y(atPictureHeight: SkyEdges.groupHeight.upperBound),
+                placement.y(atPictureHeight: SkyMeasurements.groupHeight.upperBound),
                 screen.height,
                 "\(screen)"
             )
@@ -145,20 +137,27 @@ final class TimerBackdropTests: XCTestCase {
 
     // MARK: - Ende des freien Himmels
 
-    func testSkyEndsAtTheFlameWhereverThePictureLies() {
-        // Given / When - auf dem iPhone SE verschiebt der Beschnitt die Flamme nach oben
-        let standard = BackdropFraming.skyEnd(of: .openSky, on: CGSize(width: 390, height: 844))
-        let small = BackdropFraming.skyEnd(of: .openSky, on: self.iPhoneSE)
+    func testSkyEndsAtTheFlameOnEveryIPhone() throws {
+        let picture = try self.skyPicture()
 
-        // Then
-        XCTAssertEqual(standard, 642, accuracy: 1)
-        XCTAssertEqual(small, 473, accuracy: 1)
+        for screen in IPhoneScreens.all {
+            // Given - wo die gemessene Flammenspitze auf diesem Bildschirm steht
+            let flame = BackdropFraming.placement(of: picture, on: screen)
+                .y(atPictureHeight: SkyMeasurements.flameTip)
+
+            // When
+            let skyEnd = BackdropFraming.skyEnd(of: .openSky, on: screen)
+
+            // Then - nie tiefer als die Flamme und nicht unnoetig weit darueber
+            XCTAssertLessThanOrEqual(skyEnd, flame + 0.001, "\(screen)")
+            XCTAssertEqual(skyEnd, flame, accuracy: 5, "\(screen)")
+        }
     }
 
     func testWithoutAPictureTheGradientKeepsTheArrangement() {
         // Given
         let plain = TimerBackdrop.plain
-        let screen = CGSize(width: 390, height: 844)
+        let screen = IPhoneScreens.iPhone14.size
 
         // Then - kein Bild, aber der Himmel endet dort, wo er mit Bild endet
         XCTAssertNil(plain.picture)

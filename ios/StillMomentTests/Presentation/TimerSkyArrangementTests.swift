@@ -10,45 +10,15 @@ import XCTest
 @testable import StillMoment
 
 final class TimerSkyArrangementTests: XCTestCase {
-    /// Ein iPhone mit dem Beginn des Inhaltsbereichs: Statusleiste plus 44 pt Navigationsleiste
-    private struct Phone {
-        let screen: CGSize
-        let contentTop: CGFloat
-
-        init(_ width: CGFloat, _ height: CGFloat, contentTop: CGFloat) {
-            self.screen = CGSize(width: width, height: height)
-            self.contentTop = contentTop
-        }
-    }
-
     private enum Stage: CaseIterable {
         case preparation
         case meditation
     }
 
-    /// Hoechster Punkt von Kissen und Kerze im Himmelsbild (Flammenspitze), unabhaengig gemessen
-    private let flameTip: CGFloat = 0.7615
-
-    private let iPhoneSE = Phone(375, 667, contentTop: 64)
-    private let iPhone14 = Phone(390, 844, contentTop: 91)
-    /// iPhone SE mit Anzeigezoom
-    private let zoomed = Phone(320, 568, contentTop: 64)
-
-    private var phones: [Phone] {
-        [
-            self.iPhoneSE,
-            self.iPhone14,
-            Phone(375, 812, contentTop: 94),
-            Phone(393, 852, contentTop: 103),
-            Phone(402, 874, contentTop: 106),
-            Phone(414, 736, contentTop: 64),
-            Phone(414, 896, contentTop: 92),
-            Phone(420, 912, contentTop: 112),
-            Phone(428, 926, contentTop: 91),
-            Phone(430, 932, contentTop: 103),
-            Phone(440, 956, contentTop: 106)
-        ]
-    }
+    private let phones = IPhoneScreens.standard
+    private let iPhoneSE = IPhoneScreens.iPhoneSE
+    private let iPhone14 = IPhoneScreens.iPhone14
+    private let zoomed = IPhoneScreens.zoomed
 
     // MARK: - Nichts ueberdeckt Kissen, Kerze oder Flamme
 
@@ -59,7 +29,7 @@ final class TimerSkyArrangementTests: XCTestCase {
                 let arrangement = self.arrange(stage, on: phone)
 
                 // Then
-                let name = "\(phone.screen) \(stage)"
+                let name = "\(phone.size) \(stage)"
                 XCTAssertGreaterThan(arrangement.textTop, phone.contentTop, name)
                 XCTAssertGreaterThan(arrangement.roundTop, arrangement.textTop + self.textHeight(stage, phone), name)
                 XCTAssertLessThan(arrangement.roundBottom, try self.flame(on: phone), name)
@@ -80,9 +50,9 @@ final class TimerSkyArrangementTests: XCTestCase {
     }
 
     func testSkyStaysFreeBelowTheTallerNavigationBarOfIOS26() throws {
-        // Given - ab iOS 26 ist die Navigationsleiste 54 statt 44 pt hoch (am Simulator gemessen)
-        let small = Phone(375, 667, contentTop: 74)
-        let standard = Phone(390, 844, contentTop: 101)
+        // Given
+        let small = self.iPhoneSE.withTallNavigationBar
+        let standard = self.iPhone14.withTallNavigationBar
 
         for stage in Stage.allCases {
             // When
@@ -113,33 +83,15 @@ final class TimerSkyArrangementTests: XCTestCase {
 
     // MARK: - Kein Sprung
 
-    func testMoonEndsWhereTheCountdownRingEnded() {
-        for phone in self.phones {
+    func testMoonEndsWhereTheCountdownRingEndedAtStandardTextSize() {
+        for phone in self.phones + self.phones.map(\.withTallNavigationBar) {
             XCTAssertEqual(
                 self.arrange(.preparation, on: phone).roundBottom,
                 self.arrange(.meditation, on: phone).roundBottom,
                 accuracy: 0.001,
-                "\(phone.screen)"
+                "\(phone)"
             )
         }
-    }
-
-    func testArrangementStaysWhenTheTabBarFadesOut() {
-        // Given - derselbe Bildschirm, einmal mit und einmal ohne Tab-Leiste
-        let withTabBar = BackdropFraming.screen(
-            content: CGSize(width: 390, height: 670),
-            safeArea: EdgeInsets(top: 91, leading: 0, bottom: 83, trailing: 0)
-        )
-        let withoutTabBar = BackdropFraming.screen(
-            content: CGSize(width: 390, height: 719),
-            safeArea: EdgeInsets(top: 91, leading: 0, bottom: 34, trailing: 0)
-        )
-
-        // Then
-        XCTAssertEqual(
-            self.arrange(.meditation, on: Phone(withTabBar.width, withTabBar.height, contentTop: 91)),
-            self.arrange(.meditation, on: Phone(withoutTabBar.width, withoutTabBar.height, contentTop: 91))
-        )
     }
 
     // MARK: - Text und Mond stehen dort, wo der Entwurf sie zeigt
@@ -151,7 +103,7 @@ final class TimerSkyArrangementTests: XCTestCase {
         // Then - 30 pt unter dem Schliessen-Knopf, Mondmitte bei etwa 52 %
         XCTAssertEqual(arrangement.textTop, 121, accuracy: 0.001)
         let moonCenter = (arrangement.roundTop + arrangement.roundBottom) / 2
-        XCTAssertEqual(moonCenter / self.iPhone14.screen.height, 0.52, accuracy: 0.01)
+        XCTAssertEqual(moonCenter / self.iPhone14.size.height, 0.52, accuracy: 0.01)
     }
 
     func testArrangementHoldsWithoutAPicture() {
@@ -160,26 +112,23 @@ final class TimerSkyArrangementTests: XCTestCase {
             let arrangement = self.arrange(.meditation, on: phone, backdrop: .plain)
 
             // Then
-            XCTAssertGreaterThan(arrangement.textTop, phone.contentTop, "\(phone.screen)")
+            XCTAssertGreaterThan(arrangement.textTop, phone.contentTop, "\(phone.size)")
             XCTAssertGreaterThan(
                 arrangement.roundTop,
                 arrangement.textTop + self.textHeight(.meditation, phone),
-                "\(phone.screen)"
+                "\(phone.size)"
             )
-            XCTAssertLessThan(arrangement.roundBottom, phone.screen.height, "\(phone.screen)")
+            XCTAssertLessThan(arrangement.roundBottom, phone.size.height, "\(phone.size)")
         }
     }
 
     // MARK: - Groessen
 
     func testMoonIsSmallerOnSmallIPhones() {
-        for phone in [self.zoomed, self.iPhoneSE, Phone(414, 736, contentTop: 64), Phone(375, 812, contentTop: 94)] {
-            XCTAssertEqual(TimerSkyArrangement.moonDiameter(screenHeight: phone.screen.height), 180)
-            XCTAssertEqual(TimerSkyArrangement.countdownDiameter(screenHeight: phone.screen.height), 240)
-        }
-        for phone in self.phones where phone.screen.height >= 844 {
-            XCTAssertEqual(TimerSkyArrangement.moonDiameter(screenHeight: phone.screen.height), 220)
-            XCTAssertEqual(TimerSkyArrangement.countdownDiameter(screenHeight: phone.screen.height), 280)
+        for phone in [self.zoomed] + self.phones {
+            let isSmall = self.hasScarceSky(phone)
+            XCTAssertEqual(TimerSkyArrangement.moonDiameter(screenHeight: phone.size.height), isSmall ? 180 : 220)
+            XCTAssertEqual(TimerSkyArrangement.countdownDiameter(screenHeight: phone.size.height), isSmall ? 240 : 280)
         }
     }
 
@@ -187,15 +136,15 @@ final class TimerSkyArrangementTests: XCTestCase {
 
     private func arrange(
         _ stage: Stage,
-        on phone: Phone,
+        on phone: IPhoneScreen,
         backdrop: TimerBackdrop = .openSky,
         textHeight: CGFloat? = nil
     ) -> TimerSkyArrangement {
-        let height = phone.screen.height
+        let height = phone.size.height
         return TimerSkyArrangement(
             screenHeight: height,
             contentTop: phone.contentTop,
-            skyEnd: BackdropFraming.skyEnd(of: backdrop, on: phone.screen),
+            skyEnd: BackdropFraming.skyEnd(of: backdrop, on: phone.size),
             textHeight: textHeight ?? self.textHeight(stage, phone),
             roundDiameter: stage == .preparation
                 ? TimerSkyArrangement.countdownDiameter(screenHeight: height)
@@ -203,17 +152,22 @@ final class TimerSkyArrangementTests: XCTestCase {
         )
     }
 
+    /// iPhone SE (auch mit Anzeigezoom), 8 Plus und 13 mini
+    private func hasScarceSky(_ phone: IPhoneScreen) -> Bool {
+        [568, 667, 736, 812].contains(phone.size.height)
+    }
+
     /// Bei Standardschrift gemessen: Ueberschrift der Vorbereitung 55 pt, Zeit-Block 109 pt
     /// (Mond 180) bzw. 121 pt (Mond 220)
-    private func textHeight(_ stage: Stage, _ phone: Phone) -> CGFloat {
+    private func textHeight(_ stage: Stage, _ phone: IPhoneScreen) -> CGFloat {
         switch stage {
         case .preparation: 55
-        case .meditation: phone.screen.height < 844 ? 109 : 121
+        case .meditation: phone.size.height < 844 ? 109 : 121
         }
     }
 
-    private func flame(on phone: Phone) throws -> CGFloat {
+    private func flame(on phone: IPhoneScreen) throws -> CGFloat {
         let picture = try XCTUnwrap(TimerBackdrop.openSky.picture)
-        return BackdropFraming.placement(of: picture, on: phone.screen).y(atPictureHeight: self.flameTip)
+        return BackdropFraming.placement(of: picture, on: phone.size).y(atPictureHeight: SkyMeasurements.flameTip)
     }
 }

@@ -81,7 +81,8 @@ struct ThemeColors: Equatable, Hashable {
 
     // MARK: - Backdrop Tokens (ios-068, ios-073)
 
-    /// Akzent vor der Kulisse: Lehrer, gespielter Teil von Fortschrittslinie und Wellenform.
+    /// Akzent vor der Kulisse. Player: Lehrer, gespielter Teil von Fortschrittslinie und
+    /// Wellenform. Timer: Moduszeile der Vorbereitung.
     /// Hell dunkler, dunkel heller als `interactive`: Die Wand im Bild liegt naeher am Akzent
     /// als der Farbverlauf der App.
     let backdropAccent: Color
