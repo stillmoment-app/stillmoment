@@ -60,14 +60,14 @@ struct TimerView: View {
             // One and the same view for the whole session: preparation and meditation share the
             // picture, setting the timer and the completion screen stand on the gradient.
             .background(
-                BackdropView(picture: self.viewModel.isSessionRunning ? self.backdrop.picture : nil)
+                BackdropView(picture: self.viewModel.isSessionActive ? self.backdrop.picture : nil)
             )
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                if self.viewModel.isSessionRunning {
+                if self.viewModel.isSessionActive {
                     Button {
                         self.viewModel.resetTimer()
                     } label: {

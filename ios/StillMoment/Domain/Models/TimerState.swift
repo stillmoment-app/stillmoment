@@ -32,4 +32,21 @@ enum TimerState: Equatable {
 
     /// Timer has completed the meditation
     case completed
+
+    /// Whether a session is under way, from the preparation to the closing gong.
+    ///
+    /// Wider than `MeditationTimer.isRunning`, which leaves out the preparation. The completion
+    /// screen no longer belongs to the session.
+    var isSessionActive: Bool {
+        switch self {
+        case .preparation,
+             .startGong,
+             .running,
+             .endGong:
+            true
+        case .idle,
+             .completed:
+            false
+        }
+    }
 }
