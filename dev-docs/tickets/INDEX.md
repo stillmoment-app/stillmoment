@@ -25,6 +25,7 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 | Nr | Ticket | Phase | Status | Abhaengigkeit |
 |----|--------|-------|--------|---------------|
 | [ios-071](ios/ios-071-vorbereitung-beginnt-ohne-pause.md) | Geführte Meditation: Vorbereitung beginnt ohne Pause nach dem Raumbild | 4-Polish | [~] | - |
+| [ios-072](ios/ios-072-cover-vorab-erzeugen.md) | Cover der Kulisse vorab erzeugen statt bei jedem Öffnen schneiden | 2-Architektur | [ ] | - |
 
 ### Android
 
