@@ -35,10 +35,7 @@ final class WaveformProvider: WaveformProviderProtocol {
     // MARK: Internal
 
     func waveform(for meditation: GuidedMeditation) async throws -> MeditationWaveform {
-        // A cached entry from a build with a different resolution counts as a miss,
-        // so old caches upgrade themselves on first use.
-        if let cached = self.cacheService.load(id: meditation.id),
-           cached.samples.count == MeditationWaveform.sampleCount {
+        if let cached = self.cachedWaveform(for: meditation) {
             return cached
         }
 
@@ -59,6 +56,16 @@ final class WaveformProvider: WaveformProviderProtocol {
         self.inFlight[meditation.id] = task
 
         return try await task.value
+    }
+
+    func cachedWaveform(for meditation: GuidedMeditation) -> MeditationWaveform? {
+        // A cached entry from a build with a different resolution counts as a miss,
+        // so old caches upgrade themselves on first use.
+        guard let cached = self.cacheService.load(id: meditation.id),
+              cached.samples.count == MeditationWaveform.sampleCount else {
+            return nil
+        }
+        return cached
     }
 
     func precompute(for meditation: GuidedMeditation) {

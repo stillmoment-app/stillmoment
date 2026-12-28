@@ -846,6 +846,11 @@ ersten Öffnen einmalig berechnet. Da die Audiodatei nie verändert wird, brauch
 Zwischenspeicher keine Invalidierung. Scheitert das Dekodieren, zeigt der Editor statt Balken
 eine schlichte Linie — die Funktion bleibt erhalten.
 
+Der Player zeigt dieselbe Wellenform als laufendes Fenster. Eine vorhandene Wellenform steht
+dort im ersten Bild: Das ViewModel holt sie vor dem ersten Bild ohne Warten
+(`WaveformProviderProtocol.cachedWaveform(for:)`). Fehlt sie noch, steht die Grundlinie, und die
+Wellenform blendet ein, sobald sie erzeugt ist (ios-071).
+
 **Dateireferenzen:**
 - iOS Modell: `ios/StillMoment/Domain/Models/MeditationWaveform.swift`
 - iOS Bereitstellung: `ios/StillMoment/Domain/Services/WaveformProviderProtocol.swift`,

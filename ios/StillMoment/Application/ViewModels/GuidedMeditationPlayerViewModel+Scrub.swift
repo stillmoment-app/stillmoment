@@ -13,12 +13,28 @@ import OSLog
 extension GuidedMeditationPlayerViewModel {
     // MARK: Waveform loading (AK-1, AK-8)
 
-    /// Loads the precomputed waveform for the scrolling window.
+    /// Shows the waveform of a meditation that has been opened before, right away.
+    ///
+    /// Called before the first frame: the waveform then stands together with title and
+    /// pause button (ios-071). Without a cached waveform nothing happens here —
+    /// `loadWaveform()` generates it and the window shows the baseline until then.
+    func showCachedWaveform() {
+        guard let cached = self.waveformProvider.cachedWaveform(for: self.meditation) else {
+            return
+        }
+        self.waveform = cached
+        self.waveformLoadFailed = false
+    }
+
+    /// Loads the waveform for the scrolling window, unless it is already shown.
     ///
     /// Runs independently of `loadAudio()` so a cold cache (first open, on-demand
     /// generation) never blocks playback. On failure the window falls back to a plain
     /// baseline — scrub, times and the progress line stay fully functional.
     func loadWaveform() async {
+        guard self.waveform == nil else {
+            return
+        }
         do {
             let loaded = try await self.waveformProvider.waveform(for: self.meditation)
             self.waveform = loaded

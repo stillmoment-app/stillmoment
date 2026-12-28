@@ -95,13 +95,15 @@ struct GuidedMeditationPlayerView: View {
             // kommt zusammen mit der Kulisse (ios-071). Der Ton der Meditation beginnt, sobald
             // Vorlauf und Laden beide fertig sind; das regelt das ViewModel.
             self.viewModel.startPlayback()
+            // Eine schon einmal geoeffnete Meditation zeigt ihre Wellenform im ersten Bild.
+            self.viewModel.showCachedWaveform()
             self.didKickOff = true
             Task {
                 await self.viewModel.loadAudio(lockScreenCover: lockScreenCover)
             }
-            // Waveform parallel laden — Generierung (kalter Cache) darf den
-            // Audio-Start nicht blockieren; schlaegt sie fehl, zeigt das Fenster
-            // die schlichte Mittellinie (Fallback), Player bleibt nutzbar.
+            // Fehlt die Wellenform noch (erstes Oeffnen), entsteht sie neben dem Ton — das darf
+            // den Audio-Start nicht blockieren. Bis dahin und bei einem Fehler zeigt das Fenster
+            // die schlichte Mittellinie, der Player bleibt nutzbar.
             Task {
                 await self.viewModel.loadWaveform()
             }
@@ -255,7 +257,7 @@ struct GuidedMeditationPlayerView: View {
     /// Calm view until the meditation audio begins: preparation countdown, then start gong
     /// and breath pause (empty ring) — no play button, no waveform, nothing to scrub.
     private var preRollContent: some View {
-        PlayerStage {
+        PlayerStage(tabBarLeaves: self.isZenMode) {
             PreRollWallLayout {
                 self.titleBlock
                 GeometryReader { proxy in
@@ -314,7 +316,7 @@ struct GuidedMeditationPlayerView: View {
     // MARK: Playing — text and waveform in front of the wall, button on the floor
 
     private var waveformContent: some View {
-        PlayerStage {
+        PlayerStage(tabBarLeaves: self.isZenMode) {
             PlayerWallLayout(lineOffset: PlayerProgressLine.touchHeight / 2) {
                 self.titleBlock
                 self.waveform

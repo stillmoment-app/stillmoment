@@ -22,6 +22,13 @@ protocol WaveformProviderProtocol {
     /// - Throws: `WaveformGenerationError` if the file cannot be decoded, or `CancellationError`.
     func waveform(for meditation: GuidedMeditation) async throws -> MeditationWaveform
 
+    /// The waveform that is already there for a meditation, without waiting — `nil` if it
+    /// has yet to be generated. Never starts a generation; `waveform(for:)` does that.
+    ///
+    /// For a first frame that shall show the waveform at once: an `async` call cannot deliver
+    /// before that frame, even when the answer is already in the cache.
+    func cachedWaveform(for meditation: GuidedMeditation) -> MeditationWaveform?
+
     /// Kicks off generation in the background (fire-and-forget) so the waveform is cached
     /// by the time the editor is opened. Never blocks the caller and never crashes on error.
     func precompute(for meditation: GuidedMeditation)

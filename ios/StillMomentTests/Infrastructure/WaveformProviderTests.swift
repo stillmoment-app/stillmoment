@@ -51,6 +51,28 @@ final class WaveformProviderTests: XCTestCase {
         XCTAssertEqual(self.generator.generateCallCount, 0)
     }
 
+    func testCachedWaveform_alreadyGenerated_isThereWithoutWaiting() {
+        // Given
+        let cached = MeditationWaveform(samples: [Float](repeating: 0.3, count: MeditationWaveform.sampleCount))
+        self.cache.storage[self.meditation.id] = cached
+
+        // When / Then
+        XCTAssertEqual(self.sut.cachedWaveform(for: self.meditation), cached)
+    }
+
+    func testCachedWaveform_neverGenerated_isNilAndStartsNoGeneration() {
+        XCTAssertNil(self.sut.cachedWaveform(for: self.meditation))
+        XCTAssertEqual(self.generator.generateCallCount, 0)
+    }
+
+    func testCachedWaveform_fromOlderResolution_countsAsMissing() {
+        // Given: an entry from a build with a lower resolution — it must be regenerated
+        self.cache.storage[self.meditation.id] = MeditationWaveform(samples: [Float](repeating: 0.3, count: 220))
+
+        // When / Then
+        XCTAssertNil(self.sut.cachedWaveform(for: self.meditation))
+    }
+
     func testStaleResolutionCacheEntryIsRegenerated() async throws {
         // Given: a cached waveform from an older build with a lower resolution
         let stale = MeditationWaveform(samples: [Float](repeating: 0.3, count: 220))
