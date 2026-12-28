@@ -113,7 +113,7 @@ Computed properties auf `ThemeColors`, abgeleitet aus `interactive` / `textPrima
 - **Player:** `backdropTextQuiet`, `backdropScrim`, `waveUpcoming`, `progressLineTrack` und `preRollRing`, abgeleitet aus `textPrimary`, `backgroundPrimary` und `backdropAccent`. Die Farben des Glas-Knopfs (`glassFill`, `glassBorder`, `glassSymbol`) kommen in beiden Fassungen aus der dunklen Palette, weil der Knopf immer auf dunklem Holz liegt.
 - **Timer:** `backdropTextSmall` traegt die kleine Schrift um die Restzeit und den Schliessen-Knopf. Hell hat sie den Wert von `backdropAccent`, weil `textSecondary` vor dem hellen Himmel zu schwach ist, dunkel den von `textSecondary`.
 
-Bei diesen Rollen haengt der Kontrast am Bild; `WCAGContrastTests` sehen ihn nicht. Wer Bild, Schleier oder eine der Rollen aendert, rechnet ihn am Bild nach: kleine Schrift 4,5:1, Grafik 3:1.
+Bei diesen Rollen haengt der Kontrast am Bild; `WCAGContrastTests` sehen ihn nicht. Wer Bild, Schleier oder eine der Rollen aendert, rechnet ihn am Bild nach: kleine Schrift 4,5:1, Grafik 3:1. Fuer den Timer prueft `ThemeColorsTests` die Schrift gegen die am Himmelsbild gemessenen Farben (`SkyMeasurements`).
 
 Der Schliessen-Knopf unterscheidet sich auf iOS 26 bewusst: Im Player ist die Glasscheibe des Systems hinter dem X abgeschaltet, im Timer bleibt sie, wie der Entwurf sie zeigt.
 
