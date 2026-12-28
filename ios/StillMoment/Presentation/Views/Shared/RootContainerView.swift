@@ -46,6 +46,8 @@ struct RootContainerView<Content: View>: View {
             .onAppear {
                 self.snapshot.evaluate(isMarkerSet: self.marker.isSet)
             }
+            // The screen's own bottom edge, measured once outside the tabs (see ScreenBottomInsetMeasurement)
+            .measuringScreenBottomInset()
             .overlay {
                 if self.snapshot.isPresent == true {
                     ZStack {

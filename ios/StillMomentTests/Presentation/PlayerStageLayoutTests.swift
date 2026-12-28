@@ -44,6 +44,14 @@ final class PlayerStageLayoutTests: XCTestCase {
         XCTAssertEqual(drop, 49)
     }
 
+    func testButtonRestsAtItsFinalPlaceOnAnIPhoneWithHomeButton() {
+        // Given - kein Home-Balken: der Bildschirmrand ist 0, der sichere Bereich nur die Tab-Leiste
+        let drop = PlayerStageLayout.floorDrop(safeAreaBottom: 49, screenBottomInset: 0, tabBarLeaves: true)
+
+        // Then
+        XCTAssertEqual(drop, 49)
+    }
+
     func testButtonStaysWhereItIsOnceTheTabBarIsGone() {
         let drop = PlayerStageLayout.floorDrop(safeAreaBottom: 34, screenBottomInset: 34, tabBarLeaves: true)
 

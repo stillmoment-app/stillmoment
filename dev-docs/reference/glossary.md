@@ -847,8 +847,8 @@ Zwischenspeicher keine Invalidierung. Scheitert das Dekodieren, zeigt der Editor
 eine schlichte Linie — die Funktion bleibt erhalten.
 
 Der Player zeigt dieselbe Wellenform als laufendes Fenster. Eine vorhandene Wellenform steht
-dort im ersten Bild: Das ViewModel holt sie vor dem ersten Bild ohne Warten
-(`WaveformProviderProtocol.cachedWaveform(for:)`). Fehlt sie noch, steht die Grundlinie, und die
+dort im ersten Bild: Das ViewModel holt sie vor dem ersten Bild ohne Warten aus dem
+Zwischenspeicher (`WaveformProviderProtocol`). Fehlt sie noch, steht die Grundlinie, und die
 Wellenform blendet ein, sobald sie erzeugt ist (ios-071).
 
 **Dateireferenzen:**
