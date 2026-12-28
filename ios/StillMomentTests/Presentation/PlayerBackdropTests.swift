@@ -84,7 +84,7 @@ final class PlayerBackdropTests: XCTestCase {
             XCTAssertFalse(accessory.overlaps(picture.essentialWidth))
         }
         // und Kissen und Kerzen stehen auf dem Boden, nicht an der Wand
-        XCTAssertLessThan(picture.floorEdge, RoomEdges.groupHeight.lowerBound)
+        XCTAssertLessThan(PlayerBackdrop.room.floorEdge, RoomEdges.groupHeight.lowerBound)
         // und der Schleier laeuft von oben nach unten
         for version in [picture.light, picture.dark] {
             let locations = version.scrim.map(\.location)
@@ -271,15 +271,18 @@ final class PlayerBackdropTests: XCTestCase {
     func testReplacedPictureMovesTheCoverToItsEssentialPart() throws {
         // Given - eine andere Kulisse, deren wesentlicher Bereich rechts oben liegt
         let version = BackdropPicture.Version(imageName: "garden", scrim: [])
-        let garden = PlayerBackdrop(id: "garden", picture: BackdropPicture(
-            light: version,
-            dark: version,
-            aspectRatio: 1.5,
-            essentialWidth: 0.6...0.8,
-            essentialHeight: 0.2...0.4,
-            accessories: [],
+        let garden = PlayerBackdrop(
+            id: "garden",
+            picture: BackdropPicture(
+                light: version,
+                dark: version,
+                aspectRatio: 1.5,
+                essentialWidth: 0.6...0.8,
+                essentialHeight: 0.2...0.4,
+                accessories: []
+            ),
             floorEdge: 0.5
-        ))
+        )
 
         // When
         let cover = try XCTUnwrap(garden.lockScreenCover(for: .light))

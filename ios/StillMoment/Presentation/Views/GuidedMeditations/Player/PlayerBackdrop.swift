@@ -2,54 +2,11 @@
 //  PlayerBackdrop.swift
 //  Still Moment
 //
-//  Presentation Layer - What lies behind the player: a picture with everything that only
-//  holds for this one picture (ios-068).
+//  Presentation Layer - What lies behind the player: a picture and where its floor begins
+//  (ios-068).
 //
 
 import SwiftUI
-
-/// A picture behind the player together with everything that only holds for this picture.
-///
-/// Positions are fractions of the picture's width or height, measured from the top left corner.
-struct BackdropPicture: Equatable {
-    /// One of the two versions of the same scene. Image and scrim belong together.
-    struct Version: Equatable {
-        /// Name in the asset catalog
-        let imageName: String
-        /// Opacity of the scrim from top to bottom
-        let scrim: [ScrimStop]
-    }
-
-    /// Opacity of the background color at a height of the screen (0 = top, 1 = bottom)
-    struct ScrimStop: Equatable {
-        let location: CGFloat
-        let opacity: Double
-    }
-
-    let light: Version
-    let dark: Version
-
-    /// Width divided by height
-    let aspectRatio: CGFloat
-
-    /// Horizontal part of the picture that must never be cropped
-    let essentialWidth: ClosedRange<CGFloat>
-    /// Vertical part of the picture that must never be cropped
-    let essentialHeight: ClosedRange<CGFloat>
-
-    /// Horizontal extent of single objects that are shown fully or not at all
-    let accessories: [ClosedRange<CGFloat>]
-
-    /// Height at which the wall meets the floor: the waveform floats above, the button lies below
-    let floorEdge: CGFloat
-}
-
-extension BackdropPicture {
-    /// The version for the given appearance. The same `colorScheme` also picks the theme colors.
-    func version(for colorScheme: ColorScheme) -> Version {
-        colorScheme == .dark ? self.dark : self.light
-    }
-}
 
 /// What lies behind the player of a guided meditation ("Kulisse").
 ///
@@ -65,13 +22,15 @@ struct PlayerBackdrop: Equatable {
     let picture: BackdropPicture?
 
     /// Height at which the wall ends and the floor begins, as a fraction of the picture's height
-    /// or, without a picture, of the screen's.
-    var floorEdge: CGFloat {
-        self.picture?.floorEdge ?? Self.floorEdgeWithoutPicture
-    }
+    /// or, without a picture, of the screen's. The waveform floats above, the button lies below.
+    let floorEdge: CGFloat
+}
 
-    /// Splits the screen without a picture roughly like the room does.
-    private static let floorEdgeWithoutPicture: CGFloat = 0.645
+extension BackdropFraming {
+    /// Screen position at which the wall meets the floor.
+    static func floorEdge(of backdrop: PlayerBackdrop, on screen: CGSize) -> CGFloat {
+        self.y(atHeight: backdrop.floorEdge, of: backdrop.picture, on: screen)
+    }
 }
 
 // MARK: - Lock Screen Cover
@@ -106,42 +65,45 @@ extension PlayerBackdrop {
     /// The one place that decides which backdrop the player shows.
     static let standard = PlayerBackdrop.room
 
-    /// The background gradient, no picture
-    static let plain = PlayerBackdrop(id: "plain", picture: nil)
+    /// The background gradient, no picture. Splits the screen like the room does.
+    static let plain = PlayerBackdrop(id: "plain", picture: nil, floorEdge: 0.645)
 
     /// A quiet room with cushion, mat and candles in front of a plain wall
-    static let room = PlayerBackdrop(id: "room", picture: BackdropPicture(
-        light: BackdropPicture.Version(
-            imageName: "PlayerBackdropRoomLight",
-            scrim: [
-                BackdropPicture.ScrimStop(location: 0, opacity: 0.68),
-                BackdropPicture.ScrimStop(location: 0.30, opacity: 0.50),
-                BackdropPicture.ScrimStop(location: 0.60, opacity: 0)
-            ]
+    static let room = PlayerBackdrop(
+        id: "room",
+        picture: BackdropPicture(
+            light: BackdropPicture.Version(
+                imageName: "PlayerBackdropRoomLight",
+                scrim: [
+                    BackdropPicture.ScrimStop(location: 0, opacity: 0.68),
+                    BackdropPicture.ScrimStop(location: 0.30, opacity: 0.50),
+                    BackdropPicture.ScrimStop(location: 0.60, opacity: 0)
+                ]
+            ),
+            dark: BackdropPicture.Version(
+                imageName: "PlayerBackdropRoomDark",
+                scrim: [
+                    BackdropPicture.ScrimStop(location: 0, opacity: 0.72),
+                    BackdropPicture.ScrimStop(location: 0.30, opacity: 0.45),
+                    BackdropPicture.ScrimStop(location: 0.61, opacity: 0.45),
+                    BackdropPicture.ScrimStop(location: 0.66, opacity: 0),
+                    BackdropPicture.ScrimStop(location: 0.84, opacity: 0),
+                    BackdropPicture.ScrimStop(location: 1, opacity: 0.50)
+                ]
+            ),
+            aspectRatio: 1,
+            // Measured: candle dish from 0.215, right corner of the mat at 0.653. The rest is air,
+            // so that the dish does not touch the edge of the screen. The narrowest iPhones show
+            // 0.460 of the width — the range must stay below that.
+            essentialWidth: 0.204...0.655,
+            // Measured: tip of the tallest flame 0.664, lower edge of the mat 0.815
+            essentialHeight: 0.66...0.82,
+            // Candle on the right including both dishes, measured 0.698 to 0.772
+            accessories: [0.697...0.773]
         ),
-        dark: BackdropPicture.Version(
-            imageName: "PlayerBackdropRoomDark",
-            scrim: [
-                BackdropPicture.ScrimStop(location: 0, opacity: 0.72),
-                BackdropPicture.ScrimStop(location: 0.30, opacity: 0.45),
-                BackdropPicture.ScrimStop(location: 0.61, opacity: 0.45),
-                BackdropPicture.ScrimStop(location: 0.66, opacity: 0),
-                BackdropPicture.ScrimStop(location: 0.84, opacity: 0),
-                BackdropPicture.ScrimStop(location: 1, opacity: 0.50)
-            ]
-        ),
-        aspectRatio: 1,
-        // Measured: candle dish from 0.215, right corner of the mat at 0.653. The rest is air,
-        // so that the dish does not touch the edge of the screen. The narrowest iPhones show
-        // 0.460 of the width — the range must stay below that.
-        essentialWidth: 0.204...0.655,
-        // Measured: tip of the tallest flame 0.664, lower edge of the mat 0.815
-        essentialHeight: 0.66...0.82,
-        // Candle on the right including both dishes, measured 0.698 to 0.772
-        accessories: [0.697...0.773],
         // Measured: the wall ends at the skirting board
         floorEdge: 0.645
-    ))
+    )
 }
 
 // MARK: - Environment

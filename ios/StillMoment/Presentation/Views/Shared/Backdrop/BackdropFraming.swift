@@ -44,7 +44,7 @@ enum BackdropFraming {
     /// The whole screen area behind the content, including the safe area.
     ///
     /// The safe area changes when the tab bar fades out, the whole area does not — so neither the
-    /// picture nor the floor edge jumps.
+    /// picture nor anything arranged along it jumps.
     static func screen(content: CGSize, safeArea: EdgeInsets) -> CGSize {
         CGSize(
             width: content.width + safeArea.leading + safeArea.trailing,
@@ -52,12 +52,13 @@ enum BackdropFraming {
         )
     }
 
-    /// Screen position at which the wall meets the floor.
-    static func floorEdge(of backdrop: PlayerBackdrop, on screen: CGSize) -> CGFloat {
-        guard let picture = backdrop.picture else {
-            return screen.height * backdrop.floorEdge
+    /// Screen position of a height in the picture (0 = top edge, 1 = bottom edge). Without a
+    /// picture the height is a fraction of the screen, so the arrangement stays roughly the same.
+    static func y(atHeight fraction: CGFloat, of picture: BackdropPicture?, on screen: CGSize) -> CGFloat {
+        guard let picture else {
+            return screen.height * fraction
         }
-        return self.placement(of: picture, on: screen).y(atPictureHeight: backdrop.floorEdge)
+        return self.placement(of: picture, on: screen).y(atPictureHeight: fraction)
     }
 }
 
