@@ -12,9 +12,14 @@ import SwiftUI
 private func previewTimer(
     _ state: TimerState,
     colorScheme: ColorScheme = .dark,
-    backdrop: TimerBackdrop = .standard
+    backdrop: TimerBackdrop = .standard,
+    soundFailed: Bool = false
 ) -> some View {
-    TimerView(viewModel: TimerViewModel.preview(state: state))
+    let viewModel = TimerViewModel.preview(state: state)
+    if soundFailed {
+        viewModel.errorMessage = NSLocalizedString("error.timerSoundFailed", comment: "")
+    }
+    return TimerView(viewModel: viewModel)
         .environment(\.timerBackdrop, backdrop)
         .environment(\.themeColors, .resolve(colorScheme: colorScheme))
         .environmentObject(AppDependencies.live(storage: .production()).makeFileOpenHandler())
@@ -69,6 +74,17 @@ private func previewTimer(
 @available(iOS 17.0, *)
 #Preview("Running, without picture") {
     previewTimer(.running, colorScheme: .light, backdrop: .plain)
+}
+
+@available(iOS 17.0, *)
+#Preview("Running, sound failed") {
+    previewTimer(.running, soundFailed: true)
+}
+
+@available(iOS 17.0, *)
+#Preview("Running, sound failed, several lines") {
+    previewTimer(.running, colorScheme: .light, soundFailed: true)
+        .environment(\.dynamicTypeSize, .accessibility5)
 }
 
 @available(iOS 17.0, *)

@@ -301,12 +301,13 @@ struct TimerView: View {
     }
 
     /// Stands on a card: the wooden floor behind it is too close to the color of the message.
+    /// Against `cardBackground` the message would be too faint in the dark appearance.
     @ViewBuilder private var sessionError: some View {
         if self.viewModel.errorMessage != nil {
             self.errorText
                 .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(self.theme.cardBackground, in: Capsule())
+                .padding(.vertical, 8)
+                .background(self.theme.backgroundPrimary, in: RoundedRectangle(cornerRadius: 14))
                 .padding(.horizontal)
                 .padding(.bottom, 8)
         }

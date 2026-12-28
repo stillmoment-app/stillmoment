@@ -194,6 +194,12 @@ final class ThemeColorsTests: XCTestCase {
         }
     }
 
+    func testErrorMessageIsReadableOnItsCardDuringTheSession() {
+        for theme in [ThemeColors.light, .dark] {
+            XCTAssertGreaterThanOrEqual(Self.contrast(theme.error, theme.backgroundPrimary), 4.5)
+        }
+    }
+
     /// Farbe, die entsteht, wenn `top` mit ihrer Deckkraft ueber `bottom` liegt
     private static func blend(_ top: Color, over bottom: Color) -> Color {
         var upper = (red: CGFloat(0), green: CGFloat(0), blue: CGFloat(0), alpha: CGFloat(0))
