@@ -1,7 +1,7 @@
 ---
 id: ios-071
 title: "Geführte Meditation: Vorbereitung beginnt ohne Pause nach dem Raumbild"
-status: in-progress
+status: done
 phase: 4-Polish
 priority: mittel
 depends_on: []
@@ -32,8 +32,8 @@ Der Moment nach dem Antippen ist der Übergang in die Stille. Ein leeres Bild, a
 - [x] Der Play-Knopf blitzt weiterhin nicht auf, bevor die Vorbereitung zu sehen ist
 - [x] Lässt sich die Audiodatei nicht laden, erscheint weiterhin die Fehlermeldung — auch wenn die Vorbereitungszeit schon läuft; die Meditation beginnt dann nicht
 - [x] Der Ton der Meditation beginnt weiterhin erst nach Ablauf der Vorbereitungszeit (und nach Start-Gong und Atempause), nie früher
-- [ ] Die Vorbereitungszeit läuft weiterhin bei gesperrtem Bildschirm zu Ende, auch wenn der Bildschirm in der ersten Sekunde gesperrt wird; danach beginnt die Meditation
-- [ ] Der Sperrbildschirm zeigt weiterhin ab Beginn der Wiedergabe das Cover der Kulisse
+- [x] Die Vorbereitungszeit läuft weiterhin bei gesperrtem Bildschirm zu Ende, auch wenn der Bildschirm in der ersten Sekunde gesperrt wird; danach beginnt die Meditation
+- [x] Der Sperrbildschirm zeigt weiterhin ab Beginn der Wiedergabe das Cover der Kulisse
 
 ---
 
@@ -68,4 +68,4 @@ Das Verhalten bei gesperrtem Bildschirm und das tatsächliche Tempo zeigen sich 
 - Android: nicht untersucht. Dort gibt es keine Kulisse; ob eine vergleichbare Pause besteht, ist offen.
 - Entscheidung: Der Ton für die Vorbereitung startet, bevor der Player erscheint. So gibt es kein Fenster, in dem die Vorbereitung sichtbar läuft, die App aber bei gesperrtem Bildschirm angehalten werden könnte. Der Preis ist eine kurze Zeit zwischen Antippen und Erscheinen des Players (Simulator, erstes Öffnen nach App-Start / weitere): mit Vorbereitungszeit 245–321 ms / 45–52 ms, mit Start-Gong allein 322–348 ms / 86–102 ms, ohne beides unter 1 ms. Am Gerät nicht gemessen.
 - Im Simulator Bild für Bild geprüft auf iOS 26.5 und iOS 17.5, dazu der Pause-Knopf auf einem iPhone mit Home-Knopf (iPhone SE, iOS 17.5). Nicht nachgestellt: ein echter Ladefehler, das Wiedererscheinen eines geschlossenen Players nach einem Tab-Wechsel, „Bewegung reduzieren“ und das Öffnen aus der Suche mit offener Tastatur — diese Fälle belegen nur die Unit-Tests.
-- Gerätetest ausstehend: Vorbereitung bei sofort gesperrtem Bildschirm (mit Vorbereitungszeit und mit Start-Gong allein) und das Cover auf dem Sperrbildschirm ab Beginn der Wiedergabe.
+- Am Gerät geprüft: Vorbereitung bei sofort gesperrtem Bildschirm (mit Vorbereitungszeit und mit Start-Gong allein) und das Cover auf dem Sperrbildschirm ab Beginn der Wiedergabe.

@@ -24,8 +24,8 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 
 | Nr | Ticket | Phase | Status | Abhaengigkeit |
 |----|--------|-------|--------|---------------|
-| [ios-071](ios/ios-071-vorbereitung-beginnt-ohne-pause.md) | Geführte Meditation: Vorbereitung beginnt ohne Pause nach dem Raumbild | 4-Polish | [~] | - |
 | [ios-072](ios/ios-072-cover-vorab-erzeugen.md) | Cover der Kulisse vorab erzeugen statt bei jedem Öffnen schneiden | 2-Architektur | [ ] | - |
+| [ios-073](ios/ios-073-raumbild-im-laufenden-timer.md) | Raumbild im laufenden Timer | 4-Polish | [ ] | - |
 
 ### Android
 
@@ -249,6 +249,7 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 | [ios-068](archive/ios/ios-068-player-mit-raumbild.md) | Player mit Raumbild und beruhigter Oberflaeche | 4-Polish | [x] | - |
 | [ios-069](archive/ios/ios-069-raumbild-als-sperrbildschirm-cover.md) | Raumbild als Cover auf dem Sperrbildschirm | 4-Polish | [x] | [ios-068](archive/ios/ios-068-player-mit-raumbild.md) |
 | [ios-070](archive/ios/ios-070-meditation-startet-im-hintergrund-neu.md) | Geführte Meditation bricht bei Darstellung System ab, wenn man die App verlässt | 1-Quick Fix | [x] | - |
+| [ios-071](archive/ios/ios-071-vorbereitung-beginnt-ohne-pause.md) | Geführte Meditation: Vorbereitung beginnt ohne Pause nach dem Raumbild | 4-Polish | [x] | - |
 
 ### Android
 
