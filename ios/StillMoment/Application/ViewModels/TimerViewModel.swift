@@ -196,6 +196,12 @@ final class TimerViewModel: ObservableObject {
         self.timer?.isRunning ?? false
     }
 
+    /// Whether a session is under way, from the preparation to the closing gong.
+    /// Unlike Zen Mode this leaves out the completion screen.
+    var isSessionRunning: Bool {
+        self.timerState != .idle && self.timerState != .completed
+    }
+
     /// Whether Zen Mode is active: tab bar and distracting UI should be hidden during meditation
     /// Includes the completion screen — tab bar stays hidden until user taps "Back"
     var isZenMode: Bool {

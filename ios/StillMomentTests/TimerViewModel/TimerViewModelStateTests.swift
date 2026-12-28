@@ -42,6 +42,39 @@ final class TimerViewModelStateTests: XCTestCase {
         super.tearDown()
     }
 
+    // MARK: - Laufende Sitzung (Bild und Schliessen-Knopf)
+
+    func testSessionRunsFromPreparationToClosingGong() {
+        for state in [TimerState.preparation, .startGong, .running, .endGong] {
+            self.sut.timer = .stub(state: state)
+
+            XCTAssertTrue(self.sut.isSessionRunning, "\(state)")
+        }
+    }
+
+    func testNoSessionRunsWhileSettingUp() {
+        XCTAssertEqual(self.sut.timerState, .idle)
+        XCTAssertFalse(self.sut.isSessionRunning)
+    }
+
+    func testNoSessionRunsOnTheCompletionScreen() {
+        self.sut.timer = .stub(remainingSeconds: 0, state: .completed)
+
+        XCTAssertFalse(self.sut.isSessionRunning)
+    }
+
+    func testSessionEndsWithTheCloseButton() {
+        // Given
+        self.sut.timer = .stub(state: .running)
+        XCTAssertTrue(self.sut.isSessionRunning)
+
+        // When
+        self.sut.resetTimer()
+
+        // Then
+        XCTAssertFalse(self.sut.isSessionRunning)
+    }
+
     // MARK: - State Updates
 
     func testTimerStateUpdatesFromService() {
