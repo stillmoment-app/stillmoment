@@ -146,7 +146,9 @@ Ton in einer Schleife. Er haelt die Audio-Session der Quelle `.guidedMeditation`
 Dafuer laeuft der Vorlauf sofort los, und die Audiodatei laedt nebenher:
 
 1. **Synchron, vor dem ersten Bild:** stiller Ton starten, dann Phase setzen und die Uhr des Countdowns
-   starten bzw. den Start-Gong spielen. Der stille Ton kommt also vor allem, was zu sehen ist. Startet er
+   starten bzw. den Start-Gong spielen. Der stille Ton kommt also vor allem, was zu sehen ist:
+   Wer sofort sperrt, trifft nie auf einen sichtbaren Vorlauf ohne Wachhalten. Dafuer liegt sein Start
+   (Audio-Session anfordern) zwischen Antippen und Erscheinen des Players. Startet er
    nicht, meldet der Dienst einen Fehler statt Erfolg (ADR-004). Der Vorlauf laeuft dann trotzdem, nur ohne
    Wachhalten — ausser direkt nach einer Unterbrechung, siehe „Unterbrechung im Vorlauf“.
 2. **Nebenher:** Audiodatei laden, End-Gong und Cover einrichten. Das Laden laesst den stillen Ton und die

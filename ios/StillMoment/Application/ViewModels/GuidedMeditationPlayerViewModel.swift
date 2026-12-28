@@ -214,7 +214,7 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
     /// view is still sliding away.
     func close() {
         self.stop()
-        // The binding would deliver "stopped" only after it is cut; the view leaves as before
+        // The binding would deliver "stopped" only after it is cut
         self.takeOverPlaybackState()
         self.cleanup()
     }

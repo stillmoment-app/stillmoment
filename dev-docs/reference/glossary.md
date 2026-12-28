@@ -666,7 +666,7 @@ beginnen“ oder „Ladefehler melden“.
 - Die Wiedergabe beginnt höchstens einmal je Anforderung und nie ohne Anforderung — der Ton
   kann also nicht vor dem Ende des Vorlaufs beginnen
 - Scheitert das Laden, wird der Fehler gemeldet; eine spätere Anforderung (Tipp auf Play)
-  meldet ihn erneut — die Regel liegt allein im Modell
+  meldet ihn erneut
 - Bricht eine Unterbrechung den Vorlauf ab, verfällt die Anforderung; der neu gestartete
   Vorlauf fordert erneut an
 - Nach dem Schließen des Players hat kein Ereignis mehr eine Wirkung
