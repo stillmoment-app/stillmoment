@@ -79,6 +79,24 @@ final class TimerSkyArrangementTests: XCTestCase {
         }
     }
 
+    func testSkyStaysFreeBelowTheTallerNavigationBarOfIOS26() throws {
+        // Given - ab iOS 26 ist die Navigationsleiste 54 statt 44 pt hoch (am Simulator gemessen)
+        let small = Phone(375, 667, contentTop: 74)
+        let standard = Phone(390, 844, contentTop: 101)
+
+        for stage in Stage.allCases {
+            // When
+            let onSmall = self.arrange(stage, on: small)
+            let onStandard = self.arrange(stage, on: standard)
+
+            // Then
+            XCTAssertGreaterThanOrEqual(try self.flame(on: small) - onSmall.roundBottom, 70)
+            XCTAssertGreaterThanOrEqual(try self.flame(on: standard) - onStandard.roundBottom, 90)
+            XCTAssertGreaterThan(onSmall.textTop, small.contentTop)
+            XCTAssertGreaterThan(onSmall.roundTop, onSmall.textTop + self.textHeight(stage, small))
+        }
+    }
+
     func testLargeTextTakesRoomFromTheSkyButNeverReachesTheFlame() throws {
         // Given - auf dem kleinsten iPhone ein Textblock, der doppelt so hoch ist wie ueblich
         let normal = self.arrange(.meditation, on: self.iPhoneSE)

@@ -45,34 +45,34 @@ struct TimerView: View {
 
             VStack(spacing: 0) {
                 if self.viewModel.timerState == .idle {
-                    self.idleLayout(geometry: geometry, isCompactHeight: isCompactHeight)
-                } else {
-                    self.sessionLayout(geometry: geometry)
-                }
-
-                if let error = viewModel.errorMessage {
-                    Text(error)
-                        .textStyle(.micro, color: \.error)
-                        .multilineTextAlignment(.center)
+                    self.idleLayout(isCompactHeight: isCompactHeight)
+                    self.errorText
                         .padding(.horizontal)
                         .padding(.bottom, 8)
+                } else {
+                    // The message lies on top: the session needs the full height to find its
+                    // place in the picture.
+                    self.sessionDisplay
+                        .overlay(alignment: .bottom) { self.sessionError }
                 }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
+            // One and the same view for the whole session: preparation and meditation share the
+            // picture, setting the timer and the completion screen stand on the gradient.
             .background(
-                self.theme.backgroundGradient
-                    .ignoresSafeArea()
+                BackdropView(picture: self.viewModel.isSessionRunning ? self.backdrop.picture : nil)
             )
         }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                if self.viewModel.timerState != .idle, self.viewModel.timerState != .completed {
+                if self.viewModel.isSessionRunning {
                     Button {
                         self.viewModel.resetTimer()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundColor(self.theme.textSecondary)
+                            .foregroundColor(self.theme.backdropTextSmall)
                             .frame(minWidth: 44, minHeight: 44)
                     }
                     .accessibilityIdentifier("timer.button.end")
@@ -109,6 +109,8 @@ struct TimerView: View {
     private var theme
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
+    @Environment(\.timerBackdrop)
+    private var backdrop
     @EnvironmentObject private var fileOpenHandler: FileOpenHandler
     @StateObject private var viewModel: TimerViewModel
     @State private var settingPath: [SettingDestination] = []
@@ -125,7 +127,7 @@ struct TimerView: View {
 
     // MARK: - Layouts
 
-    private func idleLayout(geometry: GeometryProxy, isCompactHeight: Bool) -> some View {
+    private func idleLayout(isCompactHeight: Bool) -> some View {
         // Organische Aufteilung der vier Bloecke (Headline → Dial → Liste → Button)
         // ueber die volle Hoehe: Headline fix unter der Safe-Area, Button fix
         // ueber der Tab-Bar, drei plain Spacer dazwischen verteilen den Restraum.
@@ -160,13 +162,6 @@ struct TimerView: View {
 
             Spacer(minLength: 24)
         }
-    }
-
-    private func sessionLayout(geometry: GeometryProxy) -> some View {
-        // Session-Modus: PreRoll zentriert, Running fuellt die volle Hoehe
-        // (Mondphase positioniert sich intern ins untere Drittel).
-        self.timerDisplay(geometry: geometry)
-            .frame(maxHeight: .infinity)
     }
 
     private func idleSettingsList(isCompactHeight: Bool) -> some View {
@@ -230,71 +225,90 @@ struct TimerView: View {
         }
     }
 
-    // MARK: - Timer Display
+    // MARK: - Session
 
-    private func timerDisplay(geometry: GeometryProxy) -> some View {
-        let isCompactHeight = geometry.size.height < 700
-
-        return Group {
+    /// The stack carries the cross-fade from the preparation to the meditation; a `Group` would
+    /// cut hard.
+    private var sessionDisplay: some View {
+        ZStack {
             switch self.viewModel.phase {
             case .preRoll:
-                // Layout parallel zu Guided-PreRoll: Modus + Dauer oben,
-                // Atemkreis mittig. Ueberschrift positioniert sich wie
-                // Lehrer + Meditations-Titel im Guided-Player.
-                VStack(spacing: 0) {
-                    VStack(spacing: 8) {
-                        Text("timer.preroll.mode", bundle: .main)
-                            .textStyle(.bodyItalic, color: \.interactive)
-
-                        Text(self.preRollDurationLabel)
-                            .textStyle(.title, color: \.textPrimary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 16)
-
-                    Spacer(minLength: 12)
-
-                    self.preRollDisplay(isCompactHeight: isCompactHeight)
-
-                    Spacer(minLength: 12)
-                }
+                self.preRollDisplay
+                    .transition(.opacity)
             case .playing:
                 RunningTimerDisplay(
                     progress: self.viewModel.progress,
                     remainingTimeText: self.viewModel.formattedRemainingMMSS,
                     durationLabel: self.viewModel.runningSubLabel,
                     accessibilityTimeValue: self.viewModel.accessibilityRemainingTimeValue,
-                    reduceMotion: self.reduceMotion,
-                    isCompactHeight: isCompactHeight
+                    reduceMotion: self.reduceMotion
                 )
+                .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.4), value: self.viewModel.phase)
     }
 
-    private func preRollDisplay(isCompactHeight: Bool) -> some View {
-        let circleSize: CGFloat = isCompactHeight ? 240 : 280
+    /// Modus + Dauer oben, darunter der Ring mit dem Countdown. Der Ring endet dort, wo gleich
+    /// der Mond endet.
+    private var preRollDisplay: some View {
+        TimerSkyStage(diameter: TimerSkyArrangement.countdownDiameter(screenHeight:)) { _ in
+            VStack(spacing: 8) {
+                Text("timer.preroll.mode", bundle: .main)
+                    .textStyle(.bodyItalic, color: \.backdropAccent)
 
-        return BreathingCircleView(
+                Text(self.preRollDurationLabel)
+                    .textStyle(.title, color: \.textPrimary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, 24)
+        } round: { ringDiameter in
+            self.countdownRing(diameter: ringDiameter)
+        }
+    }
+
+    private func countdownRing(diameter: CGFloat) -> some View {
+        BreathingCircleView(
             phase: .preRoll,
             progress: 0,
             reduceMotion: self.reduceMotion,
-            outerSize: circleSize
+            outerSize: diameter
         ) {
             VStack(spacing: 6) {
                 DisplayNumeral(
                     text: "\(self.viewModel.remainingPreparationSeconds)",
-                    containerDiameter: circleSize
+                    containerDiameter: diameter
                 )
                 .foregroundColor(self.theme.textPrimary)
                 .accessibilityIdentifier("timer.display.time")
                 .accessibilityLabel(SecondWording.preparation(for: self.viewModel.remainingPreparationSeconds))
 
                 Text("guided_meditations.player.preroll.label")
-                    .textStyle(.micro, color: \.textSecondary)
+                    .textStyle(.micro, color: \.backdropTextSmall)
             }
             .transition(.opacity)
+        }
+    }
+
+    // MARK: - Error Message
+
+    @ViewBuilder private var errorText: some View {
+        if let error = self.viewModel.errorMessage {
+            Text(error)
+                .textStyle(.micro, color: \.error)
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    /// Stands on a card: the wooden floor behind it is too close to the color of the message.
+    @ViewBuilder private var sessionError: some View {
+        if self.viewModel.errorMessage != nil {
+            self.errorText
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(self.theme.cardBackground, in: Capsule())
+                .padding(.horizontal)
+                .padding(.bottom, 8)
         }
     }
 
@@ -314,42 +328,3 @@ struct TimerView: View {
         }
     }
 }
-
-// MARK: - Previews
-
-#if DEBUG
-@available(iOS 17.0, *)
-#Preview("Idle") {
-    TimerView(viewModel: TimerViewModel.preview())
-}
-
-@available(iOS 17.0, *)
-#Preview("Preparation") {
-    TimerView(viewModel: TimerViewModel.preview(state: .preparation))
-}
-
-@available(iOS 17.0, *)
-#Preview("Running") {
-    TimerView(viewModel: TimerViewModel.preview(state: .running))
-}
-
-@available(iOS 17.0, *)
-#Preview("Completed") {
-    TimerView(viewModel: TimerViewModel.preview(state: .completed))
-}
-
-@available(iOS 17.0, *)
-#Preview("iPhone SE (small)", traits: .fixedLayout(width: 375, height: 667)) {
-    TimerView(viewModel: TimerViewModel.preview())
-}
-
-@available(iOS 17.0, *)
-#Preview("iPhone 15 (standard)", traits: .fixedLayout(width: 393, height: 852)) {
-    TimerView(viewModel: TimerViewModel.preview())
-}
-
-@available(iOS 17.0, *)
-#Preview("iPhone 15 Pro Max (large)", traits: .fixedLayout(width: 430, height: 932)) {
-    TimerView(viewModel: TimerViewModel.preview())
-}
-#endif
