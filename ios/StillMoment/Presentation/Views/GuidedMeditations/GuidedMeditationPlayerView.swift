@@ -47,13 +47,13 @@ struct GuidedMeditationPlayerView: View {
                     .zIndex(2)
             } else if self.didKickOff {
                 // Eigene Ebene: Beim Ausblenden laege der Inhalt sonst sofort hinter der Kulisse.
+                // Er kommt mit der Kulisse, ohne Einblenden (ios-071); nur das Entfernen blendet.
                 ZStack { self.playerContent }
-                    .transition(.opacity)
+                    .transition(.asymmetric(insertion: .identity, removal: .opacity))
                     .zIndex(1)
             }
         }
         .animation(.easeInOut(duration: 0.7), value: self.viewModel.isCompleted)
-        .animation(.easeInOut(duration: 0.4), value: self.didKickOff)
         .animation(.easeInOut(duration: 0.4), value: self.viewModel.phase)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
@@ -75,22 +75,29 @@ struct GuidedMeditationPlayerView: View {
             }
         }
         .onAppear {
+            // Nur das erste Erscheinen startet. Ein Player, der schon verschwunden war, ist
+            // geschlossen (Tab-Wechsel beendet die Sitzung) und verlaesst sich; sonst tut ein
+            // weiteres Erscheinen nichts — es darf eine laufende Meditation nicht anhalten.
+            guard !self.hasAppeared else {
+                if self.viewModel.isClosed {
+                    self.dismiss()
+                }
+                return
+            }
+            self.hasAppeared = true
             // Clear any stale completion marker so a new session starts fresh
             self.marker.clear()
             // iOS kennt fuer das Cover nur ein Bild: Es zaehlt die Darstellung beim Oeffnen. Spaetere
             // Wechsel, auch die beim Verlassen der App, erreichen den Sperrbildschirm nicht (ios-069).
             let lockScreenCover = self.backdrop.lockScreenCover(for: self.colorScheme)
+            // Auto-Start: kein initialer Play-Tap. Die erste Phase (Vorbereitung, Start-Gong
+            // oder laufende Meditation) steht fest, bevor das erste Bild erscheint — der Inhalt
+            // kommt zusammen mit der Kulisse (ios-071). Der Ton der Meditation beginnt, sobald
+            // Vorlauf und Laden beide fertig sind; das regelt das ViewModel.
+            self.viewModel.startPlayback()
+            self.didKickOff = true
             Task {
                 await self.viewModel.loadAudio(lockScreenCover: lockScreenCover)
-                // Auto-Start: kein initialer Play-Tap — Pre-Roll bzw. Audio
-                // startet sofort beim Oeffnen des Players. ViewModel guarded
-                // selbst, falls loadAudio einen Fehler gesetzt hat.
-                guard self.viewModel.errorMessage == nil else {
-                    self.didKickOff = true
-                    return
-                }
-                self.viewModel.startPlayback()
-                self.didKickOff = true
             }
             // Waveform parallel laden — Generierung (kalter Cache) darf den
             // Audio-Start nicht blockieren; schlaegt sie fehl, zeigt das Fenster
@@ -113,7 +120,7 @@ struct GuidedMeditationPlayerView: View {
         .onChange(of: self.fileOpenHandler.shouldStopMeditation) { shouldStop in
             guard shouldStop
             else { return }
-            self.viewModel.stop()
+            self.viewModel.close()
             // An incoming file interrupts the session and takes us to the
             // import flow — the completion screen is done with (shared-080).
             self.marker.clear()
@@ -141,10 +148,13 @@ struct GuidedMeditationPlayerView: View {
     @SceneStorage("completion.meditationId")
     private var meditationIdRaw: String = ""
 
-    /// Erst gesetzt nachdem `loadAudio()` durch und `startPlayback()` aufgerufen ist.
-    /// Verhindert, dass die Hauptphasen-UI (Pause-Button + Restzeit-Label) kurz
-    /// aufblitzt, bevor die Pre-Roll-Phase greift.
+    /// In `onAppear` gesetzt, direkt nach `startPlayback()` — vor dem ersten Bild. Der erste
+    /// Durchlauf von `body` liegt davor; dort stuende noch die laufende Meditation mit
+    /// Play-Knopf. So blitzt sie nicht auf, bevor die erste Phase greift.
     @State private var didKickOff = false
+
+    /// `onAppear` kann mehrfach laufen; gestartet wird nur beim ersten Mal.
+    @State private var hasAppeared = false
 
     /// Visible distance from the progress line to the remaining time. The touch area of the line
     /// reaches into it.
@@ -166,7 +176,9 @@ struct GuidedMeditationPlayerView: View {
         if self.viewModel.isCompleted {
             self.marker.dismissCompletionScreen { self.dismiss() }
         } else {
-            self.viewModel.stop()
+            // Sofort schliessen: Waehrend die View noch hinausgleitet, darf weder der letzte
+            // Tick der Vorbereitung noch das Ladeende die Meditation beginnen lassen.
+            self.viewModel.close()
             self.dismiss()
         }
     }
@@ -235,14 +247,6 @@ struct GuidedMeditationPlayerView: View {
         case .playing:
             self.waveformContent
                 .transition(.opacity)
-        }
-
-        // Loading overlay
-        if self.viewModel.playbackState == .loading {
-            ProgressView()
-                .scaleEffect(1.5)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(self.theme.textPrimary.opacity(.opacityOverlay))
         }
     }
 
@@ -321,10 +325,11 @@ struct GuidedMeditationPlayerView: View {
                 }
             }
         } floor: {
-            WaveformTransportButton(isPlaying: self.viewModel.isPlaying) {
+            // Symbol und Label folgen derselben Eigenschaft — auch solange der Ton noch laedt
+            WaveformTransportButton(isPlaying: self.viewModel.showsPauseButton) {
                 self.viewModel.togglePlayPause()
             }
-            .accessibilityLabel(self.viewModel.isPlaying
+            .accessibilityLabel(self.viewModel.showsPauseButton
                 ? "guided_meditations.player.pause"
                 : "guided_meditations.player.play")
             .padding(.bottom, 10)

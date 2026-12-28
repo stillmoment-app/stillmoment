@@ -17,17 +17,31 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
     var loadedMeditation: GuidedMeditation?
     var loadedURL: URL?
     var loadShouldThrow = false
+    /// Loading takes its time: `load` waits until the test calls `finishLoading()` or
+    /// `failLoading()` (ios-071)
+    var holdsLoading = false
+    /// Called once `load` waits — from then on the test decides how loading ends
+    var onLoadingHeld: (() -> Void)?
+    /// Resumed with whether the held load fails
+    private var heldLoading: CheckedContinuation<Bool, Never>?
+    /// Like the real service: without a loaded file nothing can play
+    private var hasAudioLoaded = false
     var playCalled = false
     private(set) var playCallCount = 0
     var pauseCalled = false
     var stopCalled = false
     var seekTime: TimeInterval?
     var cleanupCalled = false
+    private(set) var cleanupCallCount = 0
     var setupRemoteCommandCenterCalled = false
     var silentBackgroundAudioStarted = false
+    /// Never reset — also counts starts after `cleanup()`
+    private(set) var silentBackgroundAudioStartCount = 0
     var silentBackgroundAudioStopped = false
     /// Simulates a phone call still holding the sound: the audio session cannot be activated
     var startSilentBackgroundAudioShouldThrow = false
+    /// Called when the silent audio is asked to start, before it runs — to check what came first
+    var onSilentBackgroundAudioStart: (() -> Void)?
     var transitionFromSilentToPlaybackCalled = false
     private(set) var transitionFromSilentToPlaybackCallCount = 0
     var configureEndGongCalled = false
@@ -43,19 +57,56 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
 
     @MainActor
     func load(url: URL, meditation: GuidedMeditation) async throws {
-        // Like the real service: loading discards the cover of the meditation before (ios-069)
+        // Like the real service: loading lets go of the meditation before, with its cover (ios-069)
+        self.state.send(.loading)
         self.lockScreenCover = nil
-        if self.loadShouldThrow {
-            throw AudioPlayerError.playbackFailed(reason: "Mock error")
+        self.hasAudioLoaded = false
+        let cleanupsBefore = self.cleanupCallCount
+        var fails = self.loadShouldThrow
+        if self.holdsLoading {
+            let heldFailed = await withCheckedContinuation { continuation in
+                self.heldLoading = continuation
+                self.onLoadingHeld?()
+            }
+            fails = fails || heldFailed
+        }
+        // Like the real service: closed while loading, loading has no effect anymore and
+        // reports no failure either (ios-071)
+        guard self.cleanupCallCount == cleanupsBefore else {
+            return
+        }
+        if fails {
+            let error = AudioPlayerError.playbackFailed(reason: "Mock error")
+            self.state.send(.failed(error))
+            throw error
         }
         self.loadedURL = url
         self.loadedMeditation = meditation
+        self.hasAudioLoaded = true
         self.standsAtRangeEnd = false
+        self.currentTime.send(meditation.effectiveStart)
         self.state.send(.paused)
         self.duration.send(600) // 10 minutes
     }
 
+    /// The file held back by `holdsLoading` is loaded now.
+    func finishLoading() {
+        let held = self.heldLoading
+        self.heldLoading = nil
+        held?.resume(returning: false)
+    }
+
+    /// The file held back by `holdsLoading` turns out to be unplayable.
+    func failLoading() {
+        let held = self.heldLoading
+        self.heldLoading = nil
+        held?.resume(returning: true)
+    }
+
     func play() throws {
+        guard self.hasAudioLoaded else {
+            throw AudioPlayerError.playbackFailed(reason: "No audio loaded")
+        }
         self.playCalled = true
         self.playCallCount += 1
         self.resumesAfterInterruption = false
@@ -72,7 +123,7 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
         self.stopCalled = true
         self.standsAtRangeEnd = false
         self.state.send(.idle)
-        self.currentTime.send(0)
+        self.currentTime.send(self.loadedMeditation?.effectiveStart ?? 0)
     }
 
     func seek(to time: TimeInterval) throws {
@@ -93,10 +144,12 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
     }
 
     func startSilentBackgroundAudio() throws {
+        self.onSilentBackgroundAudioStart?()
         if self.startSilentBackgroundAudioShouldThrow {
             throw AudioPlayerError.audioSessionFailed
         }
         self.silentBackgroundAudioStarted = true
+        self.silentBackgroundAudioStartCount += 1
     }
 
     func stopSilentBackgroundAudio() {
@@ -104,6 +157,9 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
     }
 
     func transitionFromSilentToPlayback() throws {
+        guard self.hasAudioLoaded else {
+            throw AudioPlayerError.playbackFailed(reason: "No audio loaded")
+        }
         self.transitionFromSilentToPlaybackCalled = true
         self.transitionFromSilentToPlaybackCallCount += 1
         // Real implementation starts playback then stops silent audio
@@ -148,8 +204,9 @@ final class MockAudioPlayerService: AudioPlayerServiceProtocol {
 
     func cleanup() {
         self.cleanupCalled = true
+        self.cleanupCallCount += 1
+        self.hasAudioLoaded = false
         self.standsAtRangeEnd = false
-        self.state.send(.idle)
         self.currentTime.send(0)
         self.duration.send(0)
         self.silentBackgroundAudioStarted = false

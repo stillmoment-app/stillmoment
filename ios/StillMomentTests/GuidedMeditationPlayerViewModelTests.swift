@@ -159,25 +159,21 @@ final class GuidedMeditationPlayerViewModelTests: XCTestCase {
     }
 
     func testTogglePlayPauseFromPlaying() async {
-        // Given
+        // Given: the meditation was opened and plays
         await self.sut.loadAudio()
+        self.sut.startPlayback()
+        XCTAssertEqual(self.sut.playbackState, .playing)
 
-        let playingExpectation = self.expectation(description: "State updates to playing")
         let pausedExpectation = self.expectation(description: "State updates to paused")
 
         self.sut.$playbackState
             .dropFirst()
             .sink { state in
-                if state == .playing {
-                    playingExpectation.fulfill()
-                } else if state == .paused {
+                if state == .paused {
                     pausedExpectation.fulfill()
                 }
             }
             .store(in: &self.cancellables)
-
-        try? self.mockPlayerService.play()
-        await fulfillment(of: [playingExpectation], timeout: 1.0)
 
         // When
         self.sut.togglePlayPause()
@@ -189,8 +185,9 @@ final class GuidedMeditationPlayerViewModelTests: XCTestCase {
     }
 
     func testTogglePlayPauseFromFinished() async {
-        // Given
+        // Given: the meditation was opened and played to its end
         await self.sut.loadAudio()
+        self.sut.startPlayback()
 
         let finishedExpectation = self.expectation(description: "State updates to finished")
         self.sut.$playbackState

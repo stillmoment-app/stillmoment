@@ -28,17 +28,32 @@ extension GuidedMeditationPlayerViewModel {
     /// Visuelle Phase des Players.
     ///
     /// - `.preRoll` bis der Ton der Meditation beginnt: Vorbereitung, Start-Gong und
-    ///   Atempause (shared-143) — ruhige Ansicht ohne Play-Knopf und Wellenform.
+    ///   Atempause (shared-143) — ruhige Ansicht ohne Play-Knopf und Wellenform. Ist der
+    ///   Vorlauf fertig, die Audiodatei aber noch nicht geladen, bleibt sie stehen (ios-071).
     /// - `.playing` ansonsten (auch bei Pause, Loading, Idle, Finished —
-    ///   der Atemkreis sieht in all diesen Zustaenden gleich aus).
+    ///   der Atemkreis sieht in all diesen Zustaenden gleich aus). Ohne Vorlauf gilt sie
+    ///   vom Oeffnen an, auch solange die Audiodatei noch laedt (ios-071).
     var phase: MeditationPhase {
-        self.isBeforeAudio ? .preRoll : .playing
+        self.isBeforeAudio && self.hasPreRoll ? .preRoll : .playing
     }
 
     /// True while the meditation audio has not begun yet: preparation countdown, start gong
-    /// or breath pause. Play, pause, seek and scrub do nothing then (shared-143).
+    /// or breath pause, or the audio file still loads although it should already play
+    /// (ios-071). Play, pause, seek and scrub do nothing then (shared-143).
     var isBeforeAudio: Bool {
-        self.isPreparing || self.isStartGongSequenceActive
+        self.isPreparing || self.isStartGongSequenceActive || self.playbackStart.isAwaitingAudio
+    }
+
+    /// Whether the button shows "pause": the meditation plays, or it is about to — it was
+    /// started without a pre-roll and the audio file still loads (ios-071). The play button
+    /// never flashes up in between.
+    var showsPauseButton: Bool {
+        self.isPlaying || self.playbackStart.isAwaitingAudio
+    }
+
+    /// Whether the player was closed. Final: it starts, loads and plays nothing anymore.
+    var isClosed: Bool {
+        self.playbackStart.isClosed
     }
 
     // MARK: - Pre-Roll

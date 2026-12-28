@@ -40,6 +40,7 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `MeditationTimer` | Value Object | Timer | Das zentrale Timer-Modell |
 | Podcast-Import (`PodcastEpisodeResolver`) | Protokoll | Bibliothek | Eine geteilte Apple-Podcasts-Folge zur Audiodatei auflösen |
 | `PendingImport` | Value Object | Bibliothek | Import zwischen Dateiwahl und Speichern |
+| `PlaybackStart` | Value Object | Bibliothek | Wann der Ton einer geführten Meditation beginnt: Vorlauf fertig und Datei geladen (nur iOS) |
 | Rückmeldung (`FeedbackLinks`) | Konzept | App-weit | „App bewerten" und „Schreib uns" in den Einstellungen |
 | `Praxis` | Value Object | Timer | Die eine gespeicherte Timer-Konfiguration |
 | `PraxisRepository` | Protokoll | Timer | Laden und Speichern der Praxis |
@@ -642,6 +643,40 @@ kennt daraus den Fortschritt und weiß, wann er abgelaufen ist.
 - Android: `android/app/src/main/kotlin/com/stillmoment/domain/models/PreparationCountdown.kt`
 
 **Siehe auch:** `TimerState.preparation` (das Gegenstück im Timer), `GuidedMeditationSettings`
+
+---
+
+#### PlaybackStart
+
+**Typ:** Value Object (unveränderlich)
+**Muster:** Reiner Zustandsübergang mit Effekten, wie `TimerReducer` in klein
+**Plattform:** nur iOS
+
+**Beschreibung:**
+Entscheidet, wann der Ton einer geführten Meditation beginnt. Beim Öffnen des Players laufen
+zwei Dinge nebeneinander: der Vorlauf (Vorbereitungszeit, Start-Gong, Atempause) und das Laden
+der Audiodatei. Der Ton beginnt, sobald beide fertig sind, egal in welcher Reihenfolge.
+
+Der Wert kennt, wie weit die Datei ist: lädt (und ob der Ton schon angefordert ist und auf sie
+wartet), bereit, gescheitert, Player geschlossen. „Wartet auf den Ton“ gibt es nur, solange die
+Datei lädt. Jedes Ereignis liefert den nächsten Wert und höchstens einen Effekt: „Wiedergabe
+beginnen“ oder „Ladefehler melden“.
+
+**Regeln:**
+- Die Wiedergabe beginnt höchstens einmal je Anforderung und nie ohne Anforderung — der Ton
+  kann also nicht vor dem Ende des Vorlaufs beginnen
+- Scheitert das Laden, wird der Fehler gemeldet; eine spätere Anforderung (Tipp auf Play)
+  meldet ihn erneut — die Regel liegt allein im Modell
+- Bricht eine Unterbrechung den Vorlauf ab, verfällt die Anforderung; der neu gestartete
+  Vorlauf fordert erneut an
+- Nach dem Schließen des Players hat kein Ereignis mehr eine Wirkung
+
+**Dateireferenzen:**
+- iOS: `ios/StillMoment/Domain/Models/PlaybackStart.swift`
+
+Android braucht den Begriff nicht: Dort öffnet der Player die Audiodatei erst nach dem Vorlauf.
+
+**Siehe auch:** `PreparationCountdown`, `MeditationPhase`
 
 ---
 
@@ -1276,6 +1311,10 @@ Vorbereitungszeit) und `playing` (die laufende Meditation).
 Eine **Layout**-Phase, kein Audio-Zustand: Eine Pause im Player oder das Laden einer Datei
 bleiben `playing`, weil sich der Atemkreis visuell identisch verhält — der Bogen friert ein,
 der Atem läuft weiter. Nur die Vorbereitungsphase zeigt ein anderes Inneres.
+
+Im iOS-Player gilt `preRoll`, bis der Ton der Meditation beginnt — auch wenn der Vorlauf fertig
+ist und nur noch die Audiodatei lädt (siehe `PlaybackStart`). Ohne Vorbereitungszeit und ohne
+Start-Gong zeigt der Player vom Öffnen an `playing`, schon bevor der erste Ton zu hören ist.
 
 **Dateireferenzen:**
 - iOS: `ios/StillMoment/Application/Models/MeditationPhase.swift`

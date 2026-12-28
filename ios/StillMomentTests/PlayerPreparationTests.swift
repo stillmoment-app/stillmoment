@@ -166,19 +166,7 @@ final class PlayerPreparationTests: XCTestCase {
         await self.sut.loadAudio()
         self.sut.startPlayback() // Starts countdown, marks session as started
         self.mockClock.advance(ticks: 5) // Complete countdown via MockClock
-
-        // Wait for playing state
-        let playingExpectation = expectation(description: "State updates to playing")
-        self.sut.$playbackState
-            .dropFirst()
-            .sink { state in
-                if state == .playing {
-                    playingExpectation.fulfill()
-                }
-            }
-            .store(in: &self.cancellables)
-
-        await fulfillment(of: [playingExpectation], timeout: 1.0)
+        XCTAssertTrue(self.sut.isPlaying)
         self.mockPlayerService.pauseCalled = false
 
         // When - User taps play/pause button again
@@ -195,8 +183,12 @@ final class PlayerPreparationTests: XCTestCase {
         await self.sut.loadAudio()
         self.sut.startPlayback() // Starts countdown
         self.mockClock.advance(ticks: 5) // Complete countdown via MockClock
-        // Now MP3 is playing, user pauses
-        self.mockPlayerService.pause()
+        // Now MP3 is playing, user pauses — and sees the pause before tapping again
+        self.sut.togglePlayPause()
+        let pausedExpectation = expectation(description: "State updates to paused")
+        DispatchQueue.main.async { pausedExpectation.fulfill() }
+        await fulfillment(of: [pausedExpectation], timeout: 1.0)
+        XCTAssertTrue(self.sut.isPaused)
         self.mockPlayerService.playCalled = false
 
         // When - User taps play/pause to resume

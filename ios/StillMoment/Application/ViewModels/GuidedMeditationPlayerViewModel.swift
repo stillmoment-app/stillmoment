@@ -9,29 +9,10 @@ import Combine
 import Foundation
 import OSLog
 
-/// Emitted once when a guided meditation ends naturally (audio played to end).
-///
-/// Written to `@SceneStorage` by the View so the completion screen survives
-/// app termination (shared-080).
-struct CompletionEvent: Equatable {
-    let meditationId: UUID
-    let completedAt: Date
-}
-
 /// State of the preparation countdown
 enum PreparationCountdownState: Equatable {
     case idle
     case active(PreparationCountdown)
-    case finished
-}
-
-/// State of the remaining-time line of the player (shared-109).
-///
-/// `remaining` carries the time left until the end of the playable range, also while paused: the
-/// button shows the pause. `finished` stands when nothing is left to hear. The view turns both
-/// into words.
-enum RemainingLineState: Equatable {
-    case remaining(RemainingTimeInWords)
     case finished
 }
 
@@ -66,6 +47,7 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
         self.clock = clock
         self.gongPlayer = gongPlayer
         self.praxisRepository = praxisRepository
+        self.currentTime = meditation.effectiveStart
 
         self.setupBindings()
         // Remote controls will be configured in play() after audio session is activated
@@ -114,6 +96,10 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
     /// The view keeps the calm pre-roll ring then, without a countdown number (shared-143).
     @Published private(set) var isStartGongSequenceActive = false
 
+    /// Where the pre-roll and the loading of the audio meet: the audio begins once both are
+    /// done (ios-071). Changed only through `advancePlaybackStart(_:)`.
+    @Published private(set) var playbackStart = PlaybackStart()
+
     /// Preparation time in seconds before MP3 starts (nil = disabled)
     private let preparationTimeSeconds: Int?
 
@@ -128,8 +114,12 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
     /// - Parameter lockScreenCover: What iOS shows with this meditation until the player closes;
     ///   nil for the app's own cover (ios-069).
     func loadAudio(lockScreenCover: LockScreenCover? = nil) async {
+        guard !self.playbackStart.isClosed else {
+            return
+        }
         self.errorMessage = nil
         self.completionEvent = nil
+        self.advancePlaybackStart(.loadingStarted)
 
         Logger.audioPlayer.info("Loading audio", metadata: [
             "meditation": self.meditation.name,
@@ -139,32 +129,40 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
         // Get local file URL via service (resolves path and verifies file exists)
         guard let fileURL = meditationService.fileURL(for: meditation) else {
             Logger.audioPlayer.error("No file URL for meditation or file missing")
-            self.errorMessage = NSLocalizedString("error.audioFileNotFound", comment: "Audio file not found error")
+            self.advancePlaybackStart(.loadFailed(.fileMissing))
             return
         }
 
         do {
             try await self.playerService.load(url: fileURL, meditation: self.meditation)
-            // The bindings arrive a moment later; until then the values before loading would show
-            self.takeOverPlaybackState()
-            self.currentTime = self.playerService.currentTime.value
-            self.duration = self.playerService.duration.value
-            // shared-106: end gong plays at the trim end / file end on the lock screen;
-            // the sound is chosen per meditation, the volume follows the timer settings
-            if self.meditation.endGongEnabled {
-                self.playerService.configureEndGong(
-                    soundId: self.meditation.gongSoundId,
-                    volume: self.praxisRepository.load().gongVolume
-                )
-            }
-            if let lockScreenCover {
-                self.playerService.configureLockScreenCover(lockScreenCover)
-            }
-            Logger.audioPlayer.info("Audio loaded successfully")
         } catch {
             Logger.audioPlayer.error("Failed to load audio", error: error)
-            self.errorMessage = NSLocalizedString("error.audioLoadFailed", comment: "Failed to load audio")
+            self.advancePlaybackStart(.loadFailed(.unreadable))
+            return
         }
+        // Closed while loading: the service has let go of the file, nothing is set up anymore
+        guard !self.playbackStart.isClosed else {
+            return
+        }
+        // The bindings arrive a moment later; until then the values before loading would show
+        self.takeOverPlaybackState()
+        self.showPosition(self.playerService.currentTime.value)
+        self.duration = self.playerService.duration.value
+        // shared-106: end gong plays at the trim end / file end on the lock screen;
+        // the sound is chosen per meditation, the volume follows the timer settings
+        if self.meditation.endGongEnabled {
+            self.playerService.configureEndGong(
+                soundId: self.meditation.gongSoundId,
+                volume: self.praxisRepository.load().gongVolume
+            )
+        }
+        if let lockScreenCover {
+            self.playerService.configureLockScreenCover(lockScreenCover)
+        }
+        Logger.audioPlayer.info("Audio loaded successfully")
+        // Last: with the pre-roll already over, the audio begins right here — cover and end
+        // gong must be set up by then
+        self.advancePlaybackStart(.audioReady)
     }
 
     /// Toggles play/pause
@@ -175,7 +173,7 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
     /// when the system gives the sound back, or with the next tap — whichever comes first
     /// (ios-065, shared-146).
     func togglePlayPause() {
-        guard !self.isBeforeAudio else {
+        guard !self.playbackStart.isClosed, !self.isBeforeAudio else {
             return
         }
         guard self.hasSessionStarted else {
@@ -211,6 +209,16 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
         Logger.audioPlayer.debug("Stopped playback")
     }
 
+    /// Leaves the player for good (X, incoming file): playback stops and nothing that is still
+    /// under way — pre-roll, loading — can begin the meditation anymore, also not while the
+    /// view is still sliding away.
+    func close() {
+        self.stop()
+        // The binding would deliver "stopped" only after it is cut; the view leaves as before
+        self.takeOverPlaybackState()
+        self.cleanup()
+    }
+
     /// Seeks to a specific time
     ///
     /// Ignored before the meditation audio begins (shared-143): the meditation always
@@ -224,7 +232,7 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
         do {
             try self.playerService.seek(to: time)
             // The binding arrives a moment later; until then the old position would show
-            self.currentTime = self.playerService.currentTime.value
+            self.showPosition(self.playerService.currentTime.value)
             Logger.audioPlayer.debug("Seeked to \(time)s")
         } catch {
             Logger.audioPlayer.error("Failed to seek", error: error)
@@ -248,8 +256,13 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
         self.seek(to: newTime)
     }
 
-    /// Cleans up resources when done
+    /// Cleans up resources when done. Final: afterwards starting, loading and play/pause do
+    /// nothing anymore (ios-071). A second call does nothing either.
     func cleanup() {
+        guard !self.playbackStart.isClosed else {
+            return
+        }
+        self.advancePlaybackStart(.closed)
         self.restartsPreRollAfterInterruption = false
         self.countdownTimer?.cancel()
         self.countdownTimer = nil
@@ -266,11 +279,14 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
     /// Starts playback (with countdown if configured)
     ///
     /// - First call with preparation time: starts countdown, then plays
-    /// - First call without preparation time: plays immediately
+    /// - First call without preparation time: plays as soon as the audio is loaded
     /// - Subsequent calls: toggles play/pause (no countdown)
+    ///
+    /// Works before `loadAudio()` has finished: the pre-roll runs at once, and the audio begins
+    /// when both are done (ios-071). After loading failed, it shows the error again instead.
     func startPlayback() {
         // Don't start if already counting down or while the start gong sequence runs
-        guard !self.isBeforeAudio else {
+        guard !self.playbackStart.isClosed, !self.isBeforeAudio else {
             return
         }
         let isRestartAfterInterruption = self.restartsPreRollAfterInterruption
@@ -282,8 +298,13 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
             return
         }
 
-        let hasPreRoll = self.preparationTimeSeconds != nil || self.meditation.startGongEnabled
-        if hasPreRoll, !self.startPreRollKeepAlive(isRestartAfterInterruption: isRestartAfterInterruption) {
+        // Loading failed: no pre-roll, the model reports the failure again
+        guard self.playbackStart.loadFailure == nil else {
+            self.advancePlaybackStart(.audioRequested)
+            return
+        }
+
+        if self.hasPreRoll, !self.startPreRollKeepAlive(isRestartAfterInterruption: isRestartAfterInterruption) {
             return
         }
 
@@ -296,8 +317,13 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
         } else if self.meditation.startGongEnabled {
             self.startGongSequence()
         } else {
-            self.togglePlayPause()
+            self.advancePlaybackStart(.audioRequested)
         }
+    }
+
+    /// Whether a preparation time or a start gong comes before the meditation audio.
+    var hasPreRoll: Bool {
+        self.preparationTimeSeconds != nil || self.meditation.startGongEnabled
     }
 
     // Internal (not private) so GuidedMeditationPlayerViewModel+Scrub.swift can use them
@@ -360,7 +386,10 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
         // Bind current time
         self.playerService.currentTime
             .receive(on: DispatchQueue.main)
-            .assign(to: &self.$currentTime)
+            .sink { [weak self] time in
+                self?.showPosition(time)
+            }
+            .store(in: &self.cancellables)
 
         // Bind duration
         self.playerService.duration
@@ -380,6 +409,12 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
                 self?.handleInterruptionEnded()
             }
             .store(in: &self.cancellables)
+    }
+
+    /// The shown position never lies before the playable range: while the file loads or is
+    /// let go, the service reports 0 — with a trimmed beginning that is the cut-off part.
+    private func showPosition(_ time: TimeInterval) {
+        self.currentTime = max(time, self.meditation.effectiveStart)
     }
 
     /// Shows the state the player is in right now.
@@ -445,21 +480,10 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
                 self.playStartGongThenTransition()
             } else {
                 self.countdownState = .finished
-                self.transitionToPlayback()
+                self.advancePlaybackStart(.audioRequested)
             }
         } else {
             self.countdownState = .active(ticked)
-        }
-    }
-
-    /// Uses the atomic transition to prevent an audio gap when the screen is locked:
-    /// playback starts BEFORE silent audio stops, so iOS never suspends the app.
-    private func transitionToPlayback() {
-        do {
-            try self.playerService.transitionFromSilentToPlayback()
-        } catch {
-            Logger.audioPlayer.error("Failed to transition to playback", error: error)
-            self.errorMessage = NSLocalizedString("error.playbackFailed", comment: "Playback error")
         }
     }
 
@@ -497,11 +521,68 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
         self.breathPauseTimer?.cancel()
         self.breathPauseTimer = nil
         self.isStartGongSequenceActive = false
-        self.transitionToPlayback()
+        self.advancePlaybackStart(.audioRequested)
+    }
+}
+
+// MARK: - Playback Start (ios-071)
+
+extension GuidedMeditationPlayerViewModel {
+    private func advancePlaybackStart(_ event: PlaybackStart.Event) {
+        let transition = self.playbackStart.reduce(event)
+        if transition.next != self.playbackStart {
+            self.playbackStart = transition.next
+        }
+        switch transition.effect {
+        case .beginPlayback:
+            self.beginPlayback()
+        case let .reportLoadFailure(failure):
+            self.reportLoadFailure(failure)
+        case nil:
+            break
+        }
     }
 
-    // MARK: - Interruption (ios-065, shared-146)
+    /// After a pre-roll the atomic transition prevents an audio gap when the screen is locked:
+    /// playback starts BEFORE silent audio stops, so iOS never suspends the app.
+    private func beginPlayback() {
+        do {
+            if self.hasPreRoll {
+                try self.playerService.transitionFromSilentToPlayback()
+            } else {
+                try self.playerService.play()
+            }
+            Logger.audioPlayer.debug("Started playback")
+        } catch {
+            Logger.audioPlayer.error("Failed to begin playback", error: error)
+            self.errorMessage = NSLocalizedString("error.playbackFailed", comment: "Playback error")
+        }
+        // The binding arrives a moment later; until then the play button would flash up
+        self.takeOverPlaybackState()
+    }
 
+    /// The meditation cannot begin: a pre-roll that already runs ends, the app no longer
+    /// keeps itself alive, and the player waits paused behind the message.
+    private func reportLoadFailure(_ failure: AudioLoadFailure) {
+        self.stopPreRoll()
+        self.playerService.stop()
+        self.restartsPreRollAfterInterruption = false
+        self.errorMessage = Self.message(for: failure)
+    }
+
+    private static func message(for failure: AudioLoadFailure) -> String {
+        switch failure {
+        case .fileMissing:
+            NSLocalizedString("error.audioFileNotFound", comment: "Audio file not found error")
+        case .unreadable:
+            NSLocalizedString("error.audioLoadFailed", comment: "Failed to load audio")
+        }
+    }
+}
+
+// MARK: - Interruption (ios-065, shared-146)
+
+extension GuidedMeditationPlayerViewModel {
     /// During playback the service has already paused (and resumes by itself when the system
     /// gives the sound back); a scrub in progress must not resume on release. Before the
     /// meditation audio begins, the pre-roll is aborted.
@@ -525,6 +606,13 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
     /// Preparation, start gong and breath pause stop and the player waits paused at the
     /// beginning, until the interruption ends with the sound given back or the user taps Play.
     private func abortPreRoll() {
+        self.stopPreRoll()
+        self.restartsPreRollAfterInterruption = true
+        Logger.audioPlayer.info("Pre-roll aborted by interruption")
+    }
+
+    /// Back to before the start: nothing counts, rings or waits anymore, and the silent audio ends.
+    private func stopPreRoll() {
         self.countdownTimer?.cancel()
         self.countdownTimer = nil
         self.breathPauseTimer?.cancel()
@@ -534,7 +622,6 @@ final class GuidedMeditationPlayerViewModel: ObservableObject {
         self.countdownState = .idle
         self.isStartGongSequenceActive = false
         self.hasSessionStarted = false
-        self.restartsPreRollAfterInterruption = true
-        Logger.audioPlayer.info("Pre-roll aborted by interruption")
+        self.advancePlaybackStart(.requestWithdrawn)
     }
 }

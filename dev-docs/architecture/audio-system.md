@@ -139,11 +139,42 @@ Waehrend des Vorbereitungs-Countdowns (max 45s) fuer gefuehrte Meditationen ist 
 
 ### Loesung
 
-`AudioPlayerService.startSilentBackgroundAudio()` spielt `silent.mp3` in einer Schleife waehrend des Countdowns:
+Waehrend des Vorlaufs (Vorbereitungszeit, Start-Gong, Atempause) spielt `AudioPlayerService` einen stillen
+Ton in einer Schleife. Er haelt die Audio-Session der Quelle `.guidedMeditation` und damit die App wach.
 
-1. **Countdown Start**: `startSilentBackgroundAudio()` aktiviert Audio-Session mit `.guidedMeditation` Source
-2. **Countdown Ende**: `stopSilentBackgroundAudio()` stoppt Silent Audio
-3. **MP3 Playback**: Beginnt sofort danach (gleiche Audio-Session)
+**Reihenfolge beim Oeffnen (ios-071):** Der Player zeigt seine erste Phase im selben Bild wie die Kulisse.
+Dafuer laeuft der Vorlauf sofort los, und die Audiodatei laedt nebenher:
+
+1. **Synchron, vor dem ersten Bild:** stiller Ton starten, dann Phase setzen und die Uhr des Countdowns
+   starten bzw. den Start-Gong spielen. Der stille Ton kommt also vor allem, was zu sehen ist. Startet er
+   nicht, meldet der Dienst einen Fehler statt Erfolg (ADR-004). Der Vorlauf laeuft dann trotzdem, nur ohne
+   Wachhalten — ausser direkt nach einer Unterbrechung, siehe „Unterbrechung im Vorlauf“.
+2. **Nebenher:** Audiodatei laden, End-Gong und Cover einrichten. Das Laden laesst den stillen Ton und die
+   Audio-Session unberuehrt; nur `cleanup()` beendet beide.
+3. **Beginn:** Der Ton der Meditation beginnt, sobald der Vorlauf fertig **und** die Datei geladen ist —
+   was auch immer zuerst eintritt. Das entscheidet das Domain-Modell `PlaybackStart`; das ViewModel fuehrt
+   nur aus, was es liefert. Nach einem Vorlauf beginnt die Wiedergabe ueber den lueckenlosen Uebergang
+   (erst spielt die Meditation, dann endet der stille Ton), damit iOS die App bei gesperrtem Bildschirm nie
+   ohne Ton antrifft.
+
+Ist der Vorlauf vor dem Laden fertig, bleibt der leere Ring stehen und der stille Ton laeuft weiter. Ohne
+Vorlauf zeigt der Player sofort die laufende Meditation mit Pause-Knopf; ein Tipp tut nichts, bis der Ton
+beginnt.
+
+**Ladefehler:** Laesst sich die Datei nicht laden, endet ein schon laufender Vorlauf (Countdown, Gong,
+Atempause, stiller Ton), die Audio-Session wird frei und der Player zeigt die Fehlermeldung. Ein Tipp auf
+Play startet keinen Vorlauf, sondern fragt das Modell erneut — es meldet denselben Fehler noch einmal.
+
+**Geschlossen ist endgueltig:** Verlaesst der Nutzer den Player (X, eingehende Datei), schliesst das ViewModel
+sofort, nicht erst wenn die View verschwunden ist — sonst koennte der letzte Tick der Vorbereitung oder das
+Ladeende die Meditation noch kurz hoerbar beginnen lassen. Nach dem Schliessen starten, laden und spielen
+ViewModel und Dienst nichts mehr: Kehrt das Laden erst danach zurueck, hat es keine Wirkung (kein Zustand,
+keine Dauer, kein Cover, kein End-Gong, kein Beginn, kein Fehler). Erscheint eine View mit geschlossenem
+Player erneut (Tab-Wechsel und zurueck), verlaesst sie sich selbst. Laden und Schliessen laufen beide auf dem
+Main-Actor und ueberlappen sich nicht.
+
+**Gekuerzter Anfang:** Die angezeigte Position liegt nie vor dem Wiedergabe-Bereich, auch solange die Datei
+laedt und der Dienst noch 0 meldet.
 
 ### ClockProtocol
 
@@ -216,6 +247,8 @@ requestAudioSession() → setupRemoteCommandCenter() → setupNowPlayingInfo() �
 **Cover (ios-069):** Neben Titel und Lehrer steht ein Ausschnitt des Raumbilds aus dem Player. Die
 Player-View leitet ihn beim Oeffnen aus Kulisse und Darstellung ab (`PlayerBackdrop` → `LockScreenCover`),
 das ViewModel reicht ihn nach dem Laden an den Dienst, `LockScreenCoverRenderer` schneidet das Bild zu.
+Das geschieht, bevor der Beginn der Wiedergabe freigegeben wird (ios-071) — auch wenn der Vorlauf schon
+fertig ist und nur noch auf die Datei wartet. Spaeter gesetzt, erschiene das Cover erst mit dem naechsten `play()`.
 - **Einmal je Meditation festgelegt:** Der Dienst baut das Artwork einmal und behaelt es ueber Pause,
   Sprung und Unterbrechung bis `cleanup()`. iOS kennt fuer das Cover nur ein Bild, und beim Verlassen der
   App wechselt die Darstellung kurz fuer die Umschalter-Bilder (ios-070) — wer sie spaeter noch einmal
