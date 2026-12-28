@@ -132,6 +132,16 @@ final class TimerSkyArrangementTests: XCTestCase {
         }
     }
 
+    func testTextGrowsWithoutLimitExceptWhereTheSkyIsScarce() {
+        for phone in [self.zoomed] + self.phones {
+            // When
+            let largest = TimerSkyArrangement.largestTextSize(screenHeight: phone.size.height)
+
+            // Then - begrenzt nur dort, wo auch Mond und Ring kleiner sind
+            XCTAssertEqual(largest, self.hasScarceSky(phone) ? .accessibility2 : .accessibility5, "\(phone)")
+        }
+    }
+
     // MARK: - Helpers
 
     private func arrange(

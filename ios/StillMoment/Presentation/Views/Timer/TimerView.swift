@@ -285,6 +285,10 @@ struct TimerView: View {
 
                 Text("guided_meditations.player.preroll.label")
                     .textStyle(.micro, color: \.backdropTextSmall)
+                    // One word: at the largest text sizes it would otherwise break or touch the ring.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, 16)
             }
             .transition(.opacity)
         }

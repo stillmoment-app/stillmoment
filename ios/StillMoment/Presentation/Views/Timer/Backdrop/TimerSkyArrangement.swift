@@ -5,7 +5,7 @@
 //  Presentation Layer - Where text and moon of the running timer stand in the sky (ios-073).
 //
 
-import CoreGraphics
+import SwiftUI
 
 /// Places the text block and the round below it (moon or countdown ring) in the free sky.
 ///
@@ -57,6 +57,11 @@ struct TimerSkyArrangement: Equatable {
 
     static func countdownDiameter(screenHeight: CGFloat) -> CGFloat {
         self.isSmall(screenHeight) ? 240 : 280
+    }
+
+    /// Largest text size that still fits above the round. Limited only where the sky is scarce.
+    static func largestTextSize(screenHeight: CGFloat) -> DynamicTypeSize {
+        self.isSmall(screenHeight) ? .accessibility2 : .accessibility5
     }
 
     // MARK: Private

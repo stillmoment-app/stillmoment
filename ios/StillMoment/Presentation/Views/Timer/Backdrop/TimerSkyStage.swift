@@ -34,10 +34,8 @@ struct TimerSkyStage<TextBlock: View, Round: View>: View {
                 VStack(spacing: 0) { self.text(diameter) }
                 ZStack { self.round(diameter) }
             }
+            .dynamicTypeSize(...TimerSkyArrangement.largestTextSize(screenHeight: screen.height))
         }
-        // Even larger text would not fit above the moon on small iPhones. `DisplayNumeral` stops
-        // growing at the same size.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     // MARK: Private
