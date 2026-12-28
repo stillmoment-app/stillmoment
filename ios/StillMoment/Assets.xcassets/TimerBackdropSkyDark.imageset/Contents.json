@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "sky_dark.jpeg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
