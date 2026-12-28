@@ -79,12 +79,16 @@ struct ThemeColors: Equatable, Hashable {
         self.playheadAccent.opacity(0.18)
     }
 
-    // MARK: - Player Backdrop Tokens (ios-068)
+    // MARK: - Backdrop Tokens (ios-068, ios-073)
 
     /// Akzent vor der Kulisse: Lehrer, gespielter Teil von Fortschrittslinie und Wellenform.
     /// Hell dunkler, dunkel heller als `interactive`: Die Wand im Bild liegt naeher am Akzent
     /// als der Farbverlauf der App.
     let backdropAccent: Color
+
+    /// Kleine Schrift und Schliessen-Knopf vor dem Himmel des laufenden Timers. Hell so dunkel
+    /// wie `backdropAccent`, weil `textSecondary` vor dem hellen Himmel zu schwach ist.
+    let backdropTextSmall: Color
 
     /// Lichtpunkt, der in der Wellenform die Gegenwart markiert. Hell bewusst dunkel —
     /// ein heller Punkt verschwindet vor der hellen Wand.

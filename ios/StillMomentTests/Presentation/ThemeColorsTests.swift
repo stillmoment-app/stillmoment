@@ -161,6 +161,39 @@ final class ThemeColorsTests: XCTestCase {
         }
     }
 
+    // MARK: - Laufender Timer vor der Kulisse (ios-073)
+
+    func testTimerTextIsReadableInFrontOfTheSky() throws {
+        // Given - die unguenstigste Stelle im Himmel hinter der Schrift, am Bild gemessen
+        let picture = try XCTUnwrap(TimerBackdrop.openSky.picture)
+        let skies: [ColorScheme: Color] = [
+            .light: Color(red: 217 / 255, green: 204 / 255, blue: 186 / 255),
+            .dark: Color(red: 55 / 255, green: 35 / 255, blue: 28 / 255)
+        ]
+
+        for (appearance, sky) in skies {
+            // When - ohne Schleier und dort, wo er am staerksten ist
+            let theme = ThemeColors.resolve(colorScheme: appearance)
+            let strongest = try XCTUnwrap(picture.version(for: appearance).scrim.map(\.opacity).max())
+            let veiled = Self.blend(theme.backdropScrim.opacity(strongest), over: sky)
+
+            // Then - kleine Schrift, Schliessen-Knopf, Restzeit und die Akzentzeile der Vorbereitung
+            for background in [sky, veiled] {
+                XCTAssertGreaterThanOrEqual(Self.contrast(theme.backdropTextSmall, background), 4.5, "\(appearance)")
+                XCTAssertGreaterThanOrEqual(Self.contrast(theme.textPrimary, background), 4.5, "\(appearance)")
+                XCTAssertGreaterThanOrEqual(Self.contrast(theme.backdropAccent, background), 4.5, "\(appearance)")
+            }
+        }
+    }
+
+    func testTimerTextIsReadableOnTheGradientWithoutAPicture() {
+        for theme in [ThemeColors.light, .dark] {
+            for background in [theme.backgroundPrimary, theme.backgroundSecondary] {
+                XCTAssertGreaterThanOrEqual(Self.contrast(theme.backdropTextSmall, background), 4.5)
+            }
+        }
+    }
+
     /// Farbe, die entsteht, wenn `top` mit ihrer Deckkraft ueber `bottom` liegt
     private static func blend(_ top: Color, over bottom: Color) -> Color {
         var upper = (red: CGFloat(0), green: CGFloat(0), blue: CGFloat(0), alpha: CGFloat(0))
