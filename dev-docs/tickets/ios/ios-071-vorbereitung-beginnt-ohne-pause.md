@@ -9,8 +9,6 @@ depends_on: []
 
 # Ticket ios-071: Geführte Meditation: Vorbereitung beginnt ohne Pause nach dem Raumbild
 
-**Plan**: `dev-docs/tickets/plans/ios-071.md`
-
 ## Was
 
 **Beobachtet:** Nach dem Öffnen einer geführten Meditation steht zuerst nur die Kulisse (das Raumbild). Der Ring mit der Vorbereitungszeit erscheint erst spürbar später und blendet dann noch ein.
