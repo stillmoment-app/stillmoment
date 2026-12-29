@@ -94,8 +94,7 @@ final class BackdropFramingTests: XCTestCase {
             aspectRatio: aspectRatio,
             essentialWidth: 0.2...0.6,
             essentialHeight: 0.4...0.8,
-            accessories: [],
-            floorEdge: 0.75
+            accessories: []
         )
     }
 

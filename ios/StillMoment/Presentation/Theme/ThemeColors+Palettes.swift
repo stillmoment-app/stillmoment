@@ -52,6 +52,8 @@ extension ThemeColors {
         playheadAccentHi: Color(red: 0.498, green: 0.627, blue: 0.557),
         // backdropAccent #7E3A2D (= playGradientBot) — traegt kleine Schrift vor der hellen Wand
         backdropAccent: Color(red: 0.494, green: 0.227, blue: 0.176),
+        // backdropTextSmall #7E3A2D (= backdropAccent)
+        backdropTextSmall: Color(red: 0.494, green: 0.227, blue: 0.176),
         // nowPoint #5A2519 — dunkles Kupferrot, dunkler als die gespielten Balken
         nowPoint: Color(red: 0.353, green: 0.145, blue: 0.098),
         // nowPointGlow rgba(184, 95, 70, 0.40)
@@ -97,6 +99,8 @@ extension ThemeColors {
         playheadAccentHi: Color(red: 0.655, green: 0.761, blue: 0.694),
         // backdropAccent #D68A6E (= playGradientTop)
         backdropAccent: Color(red: 0.839, green: 0.541, blue: 0.431),
+        // backdropTextSmall #A68A80 (= textSecondary)
+        backdropTextSmall: Color(red: 0.651, green: 0.541, blue: 0.502),
         // nowPoint #FFE3C2 — warmes Kerzenlicht
         nowPoint: Color(red: 1.000, green: 0.890, blue: 0.761),
         // nowPointGlow rgba(255, 214, 170, 0.60)

@@ -36,7 +36,7 @@ struct GuidedMeditationPlayerView: View {
     var body: some View {
         ZStack {
             // Die Abschlussansicht steht auf dem Farbverlauf — das Bild blendet dabei aus.
-            PlayerBackdropView(backdrop: self.viewModel.isCompleted ? .plain : self.backdrop)
+            BackdropView(picture: self.viewModel.isCompleted ? nil : self.backdrop.picture)
 
             if self.viewModel.isCompleted {
                 MeditationCompletionView { self.leave() }

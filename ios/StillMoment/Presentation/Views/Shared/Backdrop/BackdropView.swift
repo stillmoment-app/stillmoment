@@ -1,27 +1,27 @@
 //
-//  PlayerBackdropView.swift
+//  BackdropView.swift
 //  Still Moment
 //
-//  Presentation Layer - Draws the backdrop of the player (ios-068).
+//  Presentation Layer - Draws the backdrop of a screen (ios-068).
 //
 
 import SwiftUI
 
-/// Fills the whole screen with the backdrop: the background gradient of the app and, if the
-/// backdrop has one, its picture with the scrim on top.
+/// Fills the whole screen with the backdrop: the background gradient of the app and, if there
+/// is one, the picture with its scrim on top.
 ///
-/// Depends on nothing but the backdrop, so the crop is not recalculated with every position tick.
+/// Depends on nothing but the picture, so the crop is not recalculated with every position tick.
 /// Purely decorative — hidden from VoiceOver.
-struct PlayerBackdropView: View {
+struct BackdropView: View {
     // MARK: Internal
 
-    let backdrop: PlayerBackdrop
+    let picture: BackdropPicture?
 
     var body: some View {
         ZStack {
             self.theme.backgroundGradient
 
-            if let picture = self.backdrop.picture {
+            if let picture = self.picture {
                 GeometryReader { proxy in
                     self.pictureLayer(picture, screen: proxy.size)
                 }

@@ -8,13 +8,11 @@
 
 import SwiftUI
 
-/// Layout-Komponente fuer die laufende Sitzung: Zeit-Block oben,
-/// Mondphase unten — vertikal nach dem Goldenen Schnitt verteilt
-/// (Text-Mitte ~30 %, Mond-Mitte ~62 % der verfuegbaren Hoehe).
+/// Layout-Komponente fuer die laufende Sitzung: Zeit-Block oben, Mondphase darunter — beide im
+/// Himmel der Kulisse, siehe `TimerSkyStage`.
 ///
 /// Die Komponente liest die Anzeige-Werte vom uebergeordneten View und
-/// ist rein praesentational. Mond-Durchmesser skaliert proportional
-/// (220 pt Standard, 180 pt auf kompakten Geraeten).
+/// ist rein praesentational.
 struct RunningTimerDisplay: View {
     // MARK: Internal
 
@@ -23,51 +21,31 @@ struct RunningTimerDisplay: View {
     let durationLabel: String
     let accessibilityTimeValue: String
     let reduceMotion: Bool
-    var isCompactHeight: Bool = false
-
-    @Environment(\.themeColors)
-    private var theme
 
     var body: some View {
-        GeometryReader { proxy in
-            ZStack {
-                self.textColumn
-                    .position(
-                        x: proxy.size.width / 2,
-                        y: proxy.size.height * Self.textCenterRatio
-                    )
-
-                MoonPhaseView(
-                    progress: self.progress,
-                    reduceMotion: self.reduceMotion,
-                    outerSize: self.moonSize
-                )
-                .position(
-                    x: proxy.size.width / 2,
-                    y: proxy.size.height * Self.moonCenterRatio
-                )
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
+        TimerSkyStage(diameter: TimerSkyArrangement.moonDiameter(screenHeight:)) { moonDiameter in
+            self.textColumn(moonDiameter: moonDiameter)
+        } round: { moonDiameter in
+            MoonPhaseView(
+                progress: self.progress,
+                reduceMotion: self.reduceMotion,
+                outerSize: moonDiameter
+            )
         }
     }
 
     // MARK: Private
 
-    /// Goldener Schnitt: 1/Phi ≈ 0.382. Komplementaer dazu 0.618.
-    private static let textCenterRatio: CGFloat = 0.30
-    private static let moonCenterRatio: CGFloat = 0.62
+    @Environment(\.themeColors)
+    private var theme
 
-    private var moonSize: CGFloat {
-        self.isCompactHeight ? 180 : 220
-    }
-
-    private var textColumn: some View {
+    private func textColumn(moonDiameter: CGFloat) -> some View {
         VStack(spacing: 0) {
             Text("timer.running.remaining", bundle: .main)
-                .textStyle(.eyebrow, color: \.textSecondary)
+                .textStyle(.eyebrow, color: \.backdropTextSmall)
                 .accessibilityHidden(true)
 
-            DisplayNumeral(text: self.remainingTimeText, containerDiameter: self.moonSize)
+            DisplayNumeral(text: self.remainingTimeText, containerDiameter: moonDiameter)
                 .foregroundColor(self.theme.textPrimary)
                 .padding(.top, 6)
                 .accessibilityIdentifier("timer.display.time")
@@ -75,75 +53,43 @@ struct RunningTimerDisplay: View {
                 .accessibilityValue(self.accessibilityTimeValue)
 
             Text(self.durationLabel)
-                .textStyle(.caption, color: \.textSecondary)
+                .textStyle(.caption, color: \.backdropTextSmall)
                 .padding(.top, 12)
                 .accessibilityHidden(true)
         }
         .multilineTextAlignment(.center)
+        .padding(.horizontal, 24)
     }
 }
 
 // MARK: - Previews
 
 #if DEBUG
-@available(iOS 17.0, *)
-#Preview("Running — Start (Dark)") {
-    ZStack {
-        Color(red: 0.10, green: 0.06, blue: 0.04).ignoresSafeArea()
-        RunningTimerDisplay(
-            progress: 0.0,
-            remainingTimeText: "10:00",
-            durationLabel: "von 10 Minuten",
-            accessibilityTimeValue: "10 Minuten verbleibend",
-            reduceMotion: false
-        )
-    }
-    .preferredColorScheme(.dark)
+private func previewDisplay(progress: Double, remaining: String, colorScheme: ColorScheme) -> some View {
+    RunningTimerDisplay(
+        progress: progress,
+        remainingTimeText: remaining,
+        durationLabel: "von 10 Minuten",
+        accessibilityTimeValue: remaining,
+        reduceMotion: false
+    )
+    .background(BackdropView(picture: TimerBackdrop.standard.picture))
+    .environment(\.themeColors, .resolve(colorScheme: colorScheme))
+    .preferredColorScheme(colorScheme)
 }
 
 @available(iOS 17.0, *)
-#Preview("Running — Halbzeit (Dark)") {
-    ZStack {
-        Color(red: 0.10, green: 0.06, blue: 0.04).ignoresSafeArea()
-        RunningTimerDisplay(
-            progress: 0.5,
-            remainingTimeText: "05:00",
-            durationLabel: "von 10 Minuten",
-            accessibilityTimeValue: "5 Minuten verbleibend",
-            reduceMotion: false
-        )
-    }
-    .preferredColorScheme(.dark)
+#Preview("Running — Start (Dark)") {
+    previewDisplay(progress: 0, remaining: "10:00", colorScheme: .dark)
+}
+
+@available(iOS 17.0, *)
+#Preview("Running — Halbzeit (Light)") {
+    previewDisplay(progress: 0.5, remaining: "05:00", colorScheme: .light)
 }
 
 @available(iOS 17.0, *)
 #Preview("Running — Ende (Light)") {
-    ZStack {
-        Color(red: 1.00, green: 0.89, blue: 0.84).ignoresSafeArea()
-        RunningTimerDisplay(
-            progress: 1.0,
-            remainingTimeText: "00:00",
-            durationLabel: "von 10 Minuten",
-            accessibilityTimeValue: "Sitzung beendet",
-            reduceMotion: false
-        )
-    }
-    .preferredColorScheme(.light)
-}
-
-@available(iOS 17.0, *)
-#Preview("Running — kompakt (SE, Dark)") {
-    ZStack {
-        Color(red: 0.10, green: 0.06, blue: 0.04).ignoresSafeArea()
-        RunningTimerDisplay(
-            progress: 0.3,
-            remainingTimeText: "07:00",
-            durationLabel: "von 10 Minuten",
-            accessibilityTimeValue: "7 Minuten verbleibend",
-            reduceMotion: false,
-            isCompactHeight: true
-        )
-    }
-    .preferredColorScheme(.dark)
+    previewDisplay(progress: 1, remaining: "00:00", colorScheme: .light)
 }
 #endif

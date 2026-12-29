@@ -1,13 +1,15 @@
 ---
 id: ios-073
 title: "Raumbild im laufenden Timer"
-status: todo
+status: done
 phase: 4-Polish
 priority: niedrig
 depends_on: []
 ---
 
 # Ticket ios-073: Raumbild im laufenden Timer
+
+**Plan**: `dev-docs/tickets/plans/ios-073.md`
 
 ## Was
 

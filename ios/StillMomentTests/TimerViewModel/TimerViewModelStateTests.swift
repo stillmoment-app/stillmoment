@@ -42,6 +42,21 @@ final class TimerViewModelStateTests: XCTestCase {
         super.tearDown()
     }
 
+    // MARK: - Laufende Sitzung (Bild und Schliessen-Knopf)
+
+    func testSessionIsActiveUntilTheCloseButtonEndsIt() {
+        // Given
+        XCTAssertFalse(self.sut.isSessionActive)
+        self.sut.timer = .stub(state: .running)
+        XCTAssertTrue(self.sut.isSessionActive)
+
+        // When
+        self.sut.resetTimer()
+
+        // Then
+        XCTAssertFalse(self.sut.isSessionActive)
+    }
+
     // MARK: - State Updates
 
     func testTimerStateUpdatesFromService() {

@@ -29,7 +29,7 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `ImportPrefill` | Value Object | Bibliothek | Vorschlagswerte für Lehrer und Titel beim Import |
 | `IntervalMode` | Enum | Timer | Wie Intervallklänge ausgelöst werden |
 | `IntervalSettings` | Value Object | Timer | Intervall-Konfiguration für `tick()` |
-| Kulisse (`PlayerBackdrop`) | Value Object | Bibliothek | Das Raumbild hinter dem Player samt Ausschnitt, Schleier und Bodenkante (nur iOS) |
+| Kulisse (`PlayerBackdrop`, `TimerBackdrop`) | Value Object | Bibliothek, Timer | Das Bild hinter Player und laufendem Timer samt Ausschnitt und Schleier: Raumbild mit Bodenkante, Himmelsbild mit dem Ende des freien Himmels (nur iOS) |
 | `LibrarySearchEngine` | Domain Service | Bibliothek | Die Regeln der Volltextsuche und ihrer Rangfolge |
 | `LibrarySearchHit` | Value Object | Bibliothek | Ein Suchtreffer mit Ausschnitt aus dem gesprochenen Text (nur iOS, siehe `LibrarySearchEngine`) |
 | `LibrarySearchState` | Enum | Bibliothek | Welche Ansicht die Bibliothek gerade zeigt |
@@ -712,62 +712,85 @@ Lese-Schlüssel für Altdaten, nicht mehr als Eigenschaft.
 
 ---
 
-#### Kulisse (`PlayerBackdrop`)
+#### Kulisse (`PlayerBackdrop`, `TimerBackdrop`)
 
 **Typ:** Value Object
 **Muster:** Mitgelieferte Darstellung — nur iOS
 
 **Beschreibung:**
-Was im Player einer geführten Meditation hinter der Oberfläche liegt. Die mitgelieferte Kulisse
-ist ein **Raumbild**: ein stiller Raum mit Sitzkissen, Matte und Kerzen vor einer schlichten
-Wand, in einer hellen und einer dunklen Fassung derselben Szene. Die Darstellung (`AppearanceMode`)
-wählt die Fassung.
+Was hinter der Oberfläche liegt, während eine Meditation läuft. Jede Kulisse zeigt ein Bild in
+einer hellen und einer dunklen Fassung derselben Szene; die Darstellung (`AppearanceMode`) wählt
+die Fassung.
 
-Eine Kulisse ist mehr als ihr Bild. Zu ihr gehört alles, was nur für dieses eine Bild stimmt:
+| Bildschirm | Kulisse | Bild |
+|------------|---------|------|
+| Player einer geführten Meditation | `PlayerBackdrop` | **Raumbild**: ein stiller Raum mit Sitzkissen, Matte und Kerzen vor einer schlichten Wand |
+| Laufender Timer | `TimerBackdrop` | **Himmelsbild**: Sitzkissen, Matte und Kerze auf einem Holzboden unter freiem Himmel — nachts brennt die Kerze, am Morgen ist sie aus |
+
+Eine Kulisse ist mehr als ihr Bild. Zu ihr gehört alles, was nur für dieses eine Bild stimmt.
+Für jedes Bild gilt (`BackdropPicture`):
 
 | Angabe | Bedeutung |
 |--------|-----------|
-| **Wesentlicher Bereich** | Der Teil des Bildes, der nie angeschnitten sein darf — beim Raumbild die Gruppe aus Kerzen, Kissen und Matte |
-| **Beiwerk** | Einzelne Dinge am Rand, die ganz zu sehen oder ganz außerhalb sein sollen, nie halb — beim Raumbild die einzelne Kerze rechts |
-| **Bodenkante** | Die Höhe, auf der die Wand den Boden trifft. Darüber schwebt die Wellenform, darunter liegt der Pause/Play-Knopf |
+| **Wesentlicher Bereich** | Der Teil des Bildes, der nie angeschnitten sein darf — beim Raumbild die Gruppe aus Kerzen, Kissen und Matte, beim Himmelsbild Kissen, Matte und Kerze samt Boden bis zum unteren Bildrand |
+| **Beiwerk** | Einzelne Dinge am Rand, die ganz zu sehen oder ganz außerhalb sein sollen, nie halb — beim Raumbild die einzelne Kerze rechts; das Himmelsbild hat keines |
 | **Schleier** | Der Verlauf in der Hintergrundfarbe, der Text vor dem Bild lesbar hält; je Fassung eigen |
 
-Aus Bildschirmformat und wesentlichem Bereich ergibt sich der **Ausschnitt**: Das Bild füllt den
-Bildschirm, und wo es dafür beschnitten wird, rückt es so, dass der wesentliche Bereich sichtbar
-bleibt und kein Beiwerk halb zu sehen ist — so nah an der Bildmitte wie möglich.
+Dazu kommt, wonach der jeweilige Bildschirm seine Oberfläche ausrichtet:
 
-Eine Kulisse **ohne Bild** zeigt den Farbverlauf der App. Die Abschlussansicht steht immer auf
-dem Farbverlauf.
+| Angabe | Kulisse | Bedeutung |
+|--------|---------|-----------|
+| **Bodenkante** | Player | Die Höhe, auf der die Wand den Boden trifft. Darüber schwebt die Wellenform, darunter liegt der Pause/Play-Knopf |
+| **Ende des freien Himmels** | Timer | Die Höhe des höchsten Punkts von Kissen und Kerze. Darüber stehen der Text und das Rund darunter — der Mond, in der Vorbereitung der Countdown-Ring. Wo genau, rechnet `TimerSkyArrangement`; beide Runde teilen dieselbe Unterkante, solange der Platz reicht, damit am Ende der Vorbereitung nichts springt |
 
-Aus der Kulisse stammt auch das **Cover** (`LockScreenCover`), das iOS während einer geführten
-Meditation auf dem Sperrbildschirm, im Kontrollzentrum und überall sonst zeigt, wo die laufende
-Wiedergabe erscheint. Es ist meist nur daumennagelgroß und zeigt deshalb nicht den ganzen Raum,
-sondern ein Quadrat um den wesentlichen Bereich, mit etwas Rand. Auch hier ist kein Beiwerk halb zu
-sehen; die Regel ist dieselbe wie für den Bildschirm (`PictureWindow`), nur strebt das Cover zur
-Mitte des wesentlichen Bereichs statt zur Bildmitte. Welche Fassung es zeigt, entscheidet die
-Darstellung beim Öffnen des Players; danach bleibt es bis zum Schließen dasselbe. Ohne Bild oder
-wenn das Bild fehlt, steht dort das Cover der App.
+Aus Bildschirmformat und wesentlichem Bereich ergibt sich der **Ausschnitt** (`BackdropFraming`):
+Das Bild füllt den Bildschirm, und wo es dafür beschnitten wird, rückt es so, dass der wesentliche
+Bereich sichtbar bleibt und kein Beiwerk halb zu sehen ist — so nah an der Bildmitte wie möglich.
+Das Himmelsbild verliert deshalb nur oben Himmel.
 
-Wer das Bild tauscht, tauscht die Kulisse — Bild und Angaben zusammen, an einer Stelle. Die
-Angaben müssen am neuen Bild nachgemessen werden: Die Tests bemerken ein fehlendes Bild oder ein
-anderes Seitenverhältnis, aber keine andere Szene. Nutzer können die Kulisse nicht wählen.
+Der Player zeigt seine Kulisse von der Vorbereitung bis zum Ende der Wiedergabe, der Timer,
+solange eine Sitzung läuft: in der Vorbereitung und in der Meditation dasselbe Bild. Der Bildschirm
+zum Einstellen des Timers und die Abschlussansicht stehen immer auf dem Farbverlauf der App. Eine
+Kulisse **ohne Bild** zeigt ebenfalls den Farbverlauf; die Anordnung der Oberfläche bleibt gleich.
 
-Tauschbar ohne weitere Änderung sind nur Bilder, die zur Oberfläche passen: eine ruhige Wand, hell
-in der hellen und dunkel in der dunklen Fassung (Text, Lichtpunkt und Wellenform rechnen damit), und
-in beiden Fassungen ein dunkler Boden (darauf liegt der dunkle Glas-Knopf).
+Aus der Kulisse des Players stammt auch das **Cover** (`LockScreenCover`), das iOS während einer
+geführten Meditation auf dem Sperrbildschirm, im Kontrollzentrum und überall sonst zeigt, wo die
+laufende Wiedergabe erscheint. Es ist meist nur daumennagelgroß und zeigt deshalb nicht den ganzen
+Raum, sondern ein Quadrat um den wesentlichen Bereich, mit etwas Rand. Auch hier ist kein Beiwerk
+halb zu sehen; die Regel ist dieselbe wie für den Bildschirm (`PictureWindow`), nur strebt das
+Cover zur Mitte des wesentlichen Bereichs statt zur Bildmitte. Welche Fassung es zeigt, entscheidet
+die Darstellung beim Öffnen des Players; danach bleibt es bis zum Schließen dasselbe. Ohne Bild
+oder wenn das Bild fehlt, steht dort das Cover der App.
+
+Wer das Bild tauscht, tauscht die Kulisse — Bild und Angaben zusammen, an einer Stelle je
+Bildschirm. Die Angaben müssen am neuen Bild nachgemessen werden: Die Tests bemerken ein fehlendes
+Bild oder ein anderes Seitenverhältnis, aber keine andere Szene. Nutzer können die Kulisse nicht
+wählen.
+
+Tauschbar ohne weitere Änderung sind nur Bilder, die zur Oberfläche passen:
+
+- **Player:** eine ruhige Wand, hell in der hellen und dunkel in der dunklen Fassung (Text,
+  Lichtpunkt und Wellenform rechnen damit), und in beiden Fassungen ein dunkler Boden (darauf liegt
+  der dunkle Glas-Knopf).
+- **Timer:** ein ruhiger oberer Teil, hell in der hellen und dunkel in der dunklen Fassung (Text
+  und Mond rechnen damit).
 
 **Dateireferenzen:**
-- iOS: `ios/StillMoment/Presentation/Views/GuidedMeditations/Player/PlayerBackdrop.swift`
-- iOS Ausschnitt: `ios/StillMoment/Presentation/Views/GuidedMeditations/Player/BackdropFraming.swift`
+- iOS Bild und Angaben: `ios/StillMoment/Presentation/Views/Shared/Backdrop/BackdropPicture.swift`
+- iOS Ausschnitt: `ios/StillMoment/Presentation/Views/Shared/Backdrop/BackdropFraming.swift`
+- iOS Darstellung (Bild und Schleier über dem Farbverlauf): `ios/StillMoment/Presentation/Views/Shared/Backdrop/BackdropView.swift`
+- iOS Player: `ios/StillMoment/Presentation/Views/GuidedMeditations/Player/PlayerBackdrop.swift`
+- iOS Timer: `ios/StillMoment/Presentation/Views/Timer/Backdrop/TimerBackdrop.swift`
+- iOS Anordnung im Himmel: `ios/StillMoment/Presentation/Views/Timer/Backdrop/TimerSkyArrangement.swift` (Regel), `TimerSkyStage.swift` (setzt sie)
 - iOS Ausschnitt-Regel: `ios/StillMoment/Domain/Models/PictureWindow.swift`
 - iOS Cover: `ios/StillMoment/Domain/Models/LockScreenCover.swift`
 - Android: noch nicht vorhanden
 
 Die Kulisse liegt in der Präsentationsschicht: Sie beschreibt, wie ein Bild gezeigt wird, und kennt
-keine Regel der Wiedergabe. Das Cover liegt in der Domäne, weil der Audio-Dienst es bekommt, ohne
-die Kulisse zu kennen.
+keine Regel der Wiedergabe oder des Timers. Das Cover liegt in der Domäne, weil der Audio-Dienst es
+bekommt, ohne die Kulisse zu kennen.
 
-**Siehe auch:** `AppearanceMode`, Wellenform, `MeditationPhase`
+**Siehe auch:** `AppearanceMode`, Wellenform, `MeditationPhase`, `TimerState`
 
 ---
 

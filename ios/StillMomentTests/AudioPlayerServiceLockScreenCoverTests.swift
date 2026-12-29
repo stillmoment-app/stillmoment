@@ -180,15 +180,18 @@ final class AudioPlayerServiceLockScreenCoverTests: XCTestCase {
     func testBackdropWithAnEmptyEssentialPartFallsBackToTheAppCover() async throws {
         // Given - ein vorhandenes Bild, dessen wesentlicher Bereich keine Ausdehnung hat
         let room = try XCTUnwrap(PlayerBackdrop.room.picture)
-        let backdrop = PlayerBackdrop(id: "empty", picture: BackdropPicture(
-            light: room.light,
-            dark: room.dark,
-            aspectRatio: room.aspectRatio,
-            essentialWidth: 0.5...0.5,
-            essentialHeight: 0.5...0.5,
-            accessories: [],
-            floorEdge: room.floorEdge
-        ))
+        let backdrop = PlayerBackdrop(
+            id: "empty",
+            picture: BackdropPicture(
+                light: room.light,
+                dark: room.dark,
+                aspectRatio: room.aspectRatio,
+                essentialWidth: 0.5...0.5,
+                essentialHeight: 0.5...0.5,
+                accessories: []
+            ),
+            floorEdge: PlayerBackdrop.room.floorEdge
+        )
         try await self.loadMeditation()
         try self.sut.configureLockScreenCover(XCTUnwrap(backdrop.lockScreenCover(for: .light)))
 

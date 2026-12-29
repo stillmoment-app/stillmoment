@@ -56,7 +56,7 @@ Screenshots in `screens/` (iPhone 17 Pro Max, de-DE, Dark Mode) — 15 Screens.
 | Screen | Datei | Rolle |
 |--------|-------|-------|
 | Timer | `timer-idle.png` | 1–60 Min, Atemkreis, Konfig-Zeilen |
-| Timer läuft | `timer-running.png` | Großer Countdown + Mondphasen-Fortschritt |
+| Timer läuft | `timer-running.png` | Restzeit und Mondphasen-Fortschritt im Himmel des Himmelsbilds (iOS), darunter Sitzkissen und Kerze |
 | Vorbereitungszeit | `preparation.png` | Einstimm-Zeit vor dem Start |
 | Gong-Auswahl | `gong-selection.png` | Start-/End-Gong: Klang-Karten + Lautstärke |
 | Intervall-Gongs | `interval-gongs.png` | Wiederkehrende Gongs während der Sitzung |

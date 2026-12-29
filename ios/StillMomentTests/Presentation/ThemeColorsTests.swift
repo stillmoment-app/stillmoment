@@ -161,6 +161,41 @@ final class ThemeColorsTests: XCTestCase {
         }
     }
 
+    // MARK: - Laufender Timer vor der Kulisse (ios-073)
+
+    func testTimerTextIsReadableInFrontOfTheSky() throws {
+        // Given
+        let picture = try XCTUnwrap(TimerBackdrop.openSky.picture)
+
+        for (appearance, sky) in SkyMeasurements.skyBehindText {
+            // When - ohne Schleier und dort, wo er am staerksten ist
+            let theme = ThemeColors.resolve(colorScheme: appearance)
+            let strongest = try XCTUnwrap(picture.version(for: appearance).scrim.map(\.opacity).max())
+            let veiled = Self.blend(theme.backdropScrim.opacity(strongest), over: sky)
+
+            // Then - kleine Schrift, Schliessen-Knopf, Restzeit und die Akzentzeile der Vorbereitung
+            for background in [sky, veiled] {
+                XCTAssertGreaterThanOrEqual(Self.contrast(theme.backdropTextSmall, background), 4.5, "\(appearance)")
+                XCTAssertGreaterThanOrEqual(Self.contrast(theme.textPrimary, background), 4.5, "\(appearance)")
+                XCTAssertGreaterThanOrEqual(Self.contrast(theme.backdropAccent, background), 4.5, "\(appearance)")
+            }
+        }
+    }
+
+    func testTimerTextIsReadableOnTheGradientWithoutAPicture() {
+        for theme in [ThemeColors.light, .dark] {
+            for background in [theme.backgroundPrimary, theme.backgroundSecondary] {
+                XCTAssertGreaterThanOrEqual(Self.contrast(theme.backdropTextSmall, background), 4.5)
+            }
+        }
+    }
+
+    func testErrorMessageIsReadableOnItsCardDuringTheSession() {
+        for theme in [ThemeColors.light, .dark] {
+            XCTAssertGreaterThanOrEqual(Self.contrast(theme.error, theme.backgroundPrimary), 4.5)
+        }
+    }
+
     /// Farbe, die entsteht, wenn `top` mit ihrer Deckkraft ueber `bottom` liegt
     private static func blend(_ top: Color, over bottom: Color) -> Color {
         var upper = (red: CGFloat(0), green: CGFloat(0), blue: CGFloat(0), alpha: CGFloat(0))
