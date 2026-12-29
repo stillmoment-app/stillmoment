@@ -9,6 +9,8 @@ depends_on: []
 
 # Ticket ios-073: Raumbild im laufenden Timer
 
+**Plan**: `dev-docs/tickets/plans/ios-073.md`
+
 ## Was
 
 Während einer stillen Meditation liegt hinter Restzeit und Mond ein Bild: ein Sitzkissen auf einer
