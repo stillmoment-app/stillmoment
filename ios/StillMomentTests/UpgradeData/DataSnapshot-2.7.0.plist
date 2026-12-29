@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>appearanceMode</key>
+	<string>light</string>
+	<key>currentPraxis</key>
+	<data>
+	eyJnb25nVm9sdW1lIjowLjgsInN0YXJ0R29uZ1NvdW5kSWQiOiJkZWVwLXJlc29uYW5j
+	ZSIsInByZXBhcmF0aW9uVGltZUVuYWJsZWQiOnRydWUsImJhY2tncm91bmRTb3VuZFZv
+	bHVtZSI6MC4zLCJiYWNrZ3JvdW5kU291bmRJZCI6ImZvcmVzdCIsImR1cmF0aW9uTWlu
+	dXRlcyI6MjAsImlkIjoiMkE2QjNDOEQtNEU1Ri00MDYxLTkyNzMtQTRCNUM2RDdFOEY5
+	IiwiaW50ZXJ2YWxNaW51dGVzIjo3LCJpbnRlcnZhbFNvdW5kSWQiOiJ0ZW1wbGUtYmVs
+	bCIsInByZXBhcmF0aW9uVGltZVNlY29uZHMiOjE1LCJpbnRlcnZhbEdvbmdzRW5hYmxl
+	ZCI6dHJ1ZSwiaW50ZXJ2YWxNb2RlIjoiYmVmb3JlRW5kIiwiaW50ZXJ2YWxHb25nVm9s
+	dW1lIjowLjV9
+	</data>
+	<key>customAudioFiles_soundscape</key>
+	<data>
+	W3siaWQiOiJFNTA4NzE3Qy01Q0IyLTQ3RkEtQTFBNy1BRDc0NTU3NEJDNjIiLCJmaWxl
+	bmFtZSI6IkU1MDg3MTdDLTVDQjItNDdGQS1BMUE3LUFENzQ1NTc0QkM2Mi5tcDMiLCJu
+	YW1lIjoiUmFpbiBVcGdyYWRlIFRlc3QiLCJkYXRlQWRkZWQiOjgyMDI0MTYzNy4wMzE2
+	OTR9XQ==
+	</data>
+	<key>guidedMeditation.preparationTimeSeconds</key>
+	<integer>10</integer>
+	<key>guidedMeditationsLibrary</key>
+	<data>
+	W3sidHJpbUVuZCI6NjAwLCJpZCI6IjFFNUYyQjlBLTNDNEQtNEU2Ri04QTdCLTlDMEQx
+	RTJGM0E0QiIsImR1cmF0aW9uIjo5MDAsImxvY2FsRmlsZVBhdGgiOiIxRTVGMkI5QS0z
+	QzRELTRFNkYtOEE3Qi05QzBEMUUyRjNBNEIubXAzIiwibmFtZSI6IlVwZ3JhZGUgVGVz
+	dCBNZWRpdGF0aW9uIiwiZ29uZ1NvdW5kSWQiOiJjbGVhci1zdHJpa2UiLCJ0ZWFjaGVy
+	IjoiVGFyYSBCcmFjaCIsImZpbGVOYW1lIjoidXBncmFkZS10ZXN0Lm1wMyIsImVuZEdv
+	bmdFbmFibGVkIjp0cnVlLCJkYXRlQWRkZWQiOjgwMDAwMDAwMCwidHJpbVN0YXJ0Ijoz
+	MCwic3RhcnRHb25nRW5hYmxlZCI6dHJ1ZX1d
+	</data>
+	<key>guidedMeditationsOverrideMigratedV1</key>
+	<true/>
+</dict>
+</plist>

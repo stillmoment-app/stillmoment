@@ -1,1 +1,2 @@
-- Wartungs-Update
+- Neues App-Design mit Hintergrundbildern in Player und Timer
+- Verbesserte Suche: Gesprochene Inhalte werden mit durchsucht (ab iOS 26)

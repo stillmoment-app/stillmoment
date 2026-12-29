@@ -1,1 +1,2 @@
-- Maintenance update
+- New app design with background images in the player and timer
+- Improved search: spoken content is now searched too (iOS 26 or later)
