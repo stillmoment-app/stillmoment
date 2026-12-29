@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-29
+
 ### Added (iOS)
 - **Suche findet Meditationen über das, was in ihnen gesprochen wird** - Wer sich an den Inhalt einer Meditation erinnert, aber nicht an ihren Titel („die mit dem Felsen am Meer“), findet sie jetzt über die Suche in der Bibliothek. Die App erkennt den gesprochenen Text dazu einmal pro Meditation direkt auf dem Gerät und merkt ihn sich; die Aufnahme verlässt das Gerät dabei nie. Neue Meditationen werden nach dem Import von selbst erkannt, die bestehende Bibliothek nach und nach, solange die App geöffnet ist oder eine Meditation läuft, auch bei gesperrtem Bildschirm. Treffer im gesprochenen Text stehen unter den Treffern in Titel und Lehrer:in und zeigen ein paar Wörter rund um die Fundstelle. Deutsch und Englisch werden von selbst erkannt. Das funktioniert auf iPhones mit iOS 26 oder neuer, die Spracherkennung auf dem Gerät unterstützen; auf allen anderen Geräten bleibt die Suche, wie sie war. (Ticket: ios-067)
 
