@@ -1,7 +1,7 @@
 ---
 id: ios-073
 title: "Raumbild im laufenden Timer"
-status: todo
+status: done
 phase: 4-Polish
 priority: niedrig
 depends_on: []
