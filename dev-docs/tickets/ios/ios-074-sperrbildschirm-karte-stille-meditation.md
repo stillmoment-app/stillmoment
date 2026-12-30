@@ -91,6 +91,11 @@ Zusätzlich einmal eine Meditation von 30 Minuten oder länger bei gesperrtem Te
   wäre eine zweite Variante, die sich auf den alten Versionen nicht testen lässt.
 - Die Karte zeigt den Soll-Zustand. Sie beweist nicht, dass die App noch arbeitet; das ist bekannt und
   akzeptiert.
+- Arbeitet die App zur Endzeit nicht mehr, schaltet die Karte auf „Beendet“, kann aber länger als
+  30 Minuten stehen bleiben, bis zum nächsten Öffnen der App oder bis das System sie entfernt;
+  hingenommener Randfall.
+- Die kompakte und die minimale Dynamic Island zeigen statt des Titels ein Symbol, die minimale nur das
+  Symbol.
 
 **Was der Gerätetest ergeben hat** (gesperrtes iPhone, iOS 27.3.1, App nur über Hintergrund-Audio aktiv)
 

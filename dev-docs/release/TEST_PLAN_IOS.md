@@ -34,6 +34,7 @@ App vom Home-Bildschirm starten, nicht aus Xcode. Dauer 3 Min, starten und **sof
 - [ ] Mit dem End-Gong steht dort „Beendet“; App öffnen und wieder sperren: Karte ist weg
 - [ ] Neue Meditation starten, sperren, entsperren, abbrechen: Karte ist weg
 - [ ] Geführte Meditation: keine Karte, nur die Wiedergabe
+- [ ] Live-Aktivitäten für die App ausgeschaltet: Meditation läuft ohne Karte und ohne Hinweis
 
 ## 2. Geführte Meditation bei gesperrtem Bildschirm
 

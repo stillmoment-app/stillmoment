@@ -11,8 +11,8 @@ Dynamic Island, zählt Minuten und schaltet zum `staleDate` um, auch bei beendet
 - **`staleDate` unter Start + 120 s greift erst bei Start + 120 s** (Log von `liveactivitiesd`:
   "Marking activities stale"). Tests mit beendeter App deshalb mit mindestens 2-3 Minuten Dauer, sonst
   sieht "0 Minuten" wie ein Fehler der Karte aus.
-- Die Dynamic Island erscheint erst sicher, wenn die Abfrage „Live-Aktivitäten erlauben?“ beantwortet ist
-  (iOS 18.4) — sie steht auf der Karte, `tap.sh` trifft die Knöpfe.
+- Die Dynamic Island blendet nach `home` langsam ein: vor dem Screenshot rund 7 s warten, sonst ist sie leer
+  oder fehlt. Zu breite kompakte Ansichten verdrängen Statussymbole (WLAN zuerst).
 - Die Karte folgt der Gerätesprache, nicht `-AppleLanguages`: `simctl spawn <udid> defaults write -g
   AppleLanguages -array en-US`, dann Neustart des Simulators.
 - Sperren und wieder aufwecken: zweimal `button.sh lock` mit 2 s Abstand.
