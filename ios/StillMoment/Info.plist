@@ -46,8 +46,6 @@
 	<array>
 		<string>audio</string>
 	</array>
-	<key>NSUserNotificationsUsageDescription</key>
-	<string>Still Moment needs permission to notify you when your meditation session is complete.</string>
 	<key>NSPrivacyPolicyURL</key>
 	<string>https://stillmoment.app/privacy.html</string>
 	<key>NSHumanReadableContactURL</key>
