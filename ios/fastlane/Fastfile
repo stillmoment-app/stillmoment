@@ -33,7 +33,7 @@ end
 
 RELEASE_IPA_PATH = "./build/StillMoment.ipa"
 
-# Build and export the App Store IPA (app + Share Extension) to RELEASE_IPA_PATH.
+# Build and export the App Store IPA (app + both extensions) to RELEASE_IPA_PATH.
 # Shared by the `release` and `testflight_upload` lanes so both sign identically.
 def build_release_ipa
   build_app(
@@ -44,7 +44,8 @@ def build_release_ipa
     export_options: {
       provisioningProfiles: {
         "com.stillmoment.StillMoment" => "StillMoment AppStore Distribution",
-        "com.stillmoment.StillMoment.StillMomentShareExtension" => "StillMoment ShareExtension AppStore Distribution"
+        "com.stillmoment.StillMoment.StillMomentShareExtension" => "StillMoment ShareExtension AppStore Distribution",
+        "com.stillmoment.StillMoment.StillMomentTimerActivity" => "StillMoment TimerActivity AppStore Distribution"
       }
     }
   )

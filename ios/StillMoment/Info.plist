@@ -46,6 +46,8 @@
 	<array>
 		<string>audio</string>
 	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSPrivacyPolicyURL</key>
 	<string>https://stillmoment.app/privacy.html</string>
 	<key>NSHumanReadableContactURL</key>

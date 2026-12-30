@@ -1,0 +1,10 @@
+/*
+  Localizable.strings (German)
+  StillMomentTimerActivity
+*/
+
+// Titel der Karte auf dem Sperrbildschirm
+"lockScreenCard.title" = "Stille Meditation";
+
+// Ersetzt die Restzeit, wenn die Meditation zu Ende ist
+"lockScreenCard.finished" = "Beendet";
