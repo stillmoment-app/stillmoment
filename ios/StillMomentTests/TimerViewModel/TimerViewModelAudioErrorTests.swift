@@ -28,7 +28,9 @@ final class TimerViewModelAudioErrorTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: MockPraxisRepository(),
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
     }
 

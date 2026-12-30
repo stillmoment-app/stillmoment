@@ -36,9 +36,14 @@ final class TimerReducerTests: XCTestCase {
         )
 
         // Then - Background audio is NOT started here; it starts in startGongFinished
-        XCTAssertEqual(effects.count, 2)
-        XCTAssertEqual(effects[0], .activateTimerSession)
-        XCTAssertEqual(effects[1], .startTimer(durationMinutes: 10))
+        XCTAssertEqual(
+            effects,
+            [
+                .activateTimerSession,
+                .startTimer(durationMinutes: 10),
+                .showLockScreenCard(sessionSeconds: 610) // 10 s preparation (default) + 10 min
+            ]
+        )
     }
 
     func testStartPressed_producesStartTimerEffect() {
@@ -123,7 +128,7 @@ final class TimerReducerTests: XCTestCase {
         )
 
         // Then
-        XCTAssertEqual(effects, [.playCompletionSound, .stopBackgroundAudio])
+        XCTAssertEqual(effects, [.playCompletionSound, .stopBackgroundAudio, .finishLockScreenCard])
     }
 
     // MARK: - IntervalGong Tests

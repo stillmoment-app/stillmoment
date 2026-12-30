@@ -48,6 +48,17 @@ enum TimerEffect: Equatable {
     /// Transition timer to running state (startGong → running)
     case beginRunningPhase
 
+    // MARK: - Lock Screen Card Effects
+
+    /// Show the Lock Screen card for a session of this length, preparation included
+    case showLockScreenCard(sessionSeconds: Int)
+
+    /// Let the Lock Screen card say that the meditation is over
+    case finishLockScreenCard
+
+    /// Take the Lock Screen card away
+    case removeLockScreenCard
+
     // MARK: - State Transition Effects
 
     /// Transition timer to completed state (endGong → completed)

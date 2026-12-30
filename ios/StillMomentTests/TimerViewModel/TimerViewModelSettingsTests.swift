@@ -33,7 +33,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: self.mockPraxisRepository,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
     }
 
@@ -65,7 +67,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: praxisRepo,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: ViewModel should have the praxis's settings
@@ -94,7 +98,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: praxisRepo,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then
@@ -118,7 +124,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: praxisRepo,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: selectedMinutes reflects stored duration
@@ -137,7 +145,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: praxisRepo,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: Duration should be restored
@@ -158,7 +168,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: self.mockPraxisRepository,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: Should still have default (10) from stored praxis, not the changed value
@@ -176,7 +188,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: freshPraxisRepo,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: Should use default of 10 minutes
@@ -197,7 +211,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: praxisRepo,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: Should still use the invalid ID (AudioService will handle the error)
@@ -225,7 +241,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: freshPraxisRepo,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: Should use default "silent"
@@ -246,7 +264,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: praxisRepo,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: Volume should be restored
@@ -264,7 +284,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: freshPraxisRepo,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: Should use default (0.15)
@@ -311,7 +333,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: praxisRepo,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: Volume should be restored
@@ -329,7 +353,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: freshPraxisRepo,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: Should use default (1.0 = 100%)
@@ -371,7 +397,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: freshPraxisRepo,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: Should use defaults: enabled with 10 seconds
@@ -391,7 +419,9 @@ final class TimerViewModelSettingsTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: praxisRepo,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: Settings should be restored

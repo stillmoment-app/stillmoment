@@ -184,7 +184,7 @@ struct StillMomentApp: App {
             // iOS 16 signature — update to (oldValue, newValue) when dropping iOS 16
             .onChange(of: self.scenePhase) { newPhase in
                 if newPhase == .active {
-                    self.checkInbox()
+                    self.appBecameActive()
                 }
             }
             // shared-138: A share that arrived while the editor was open has waited — it starts now.
@@ -208,7 +208,7 @@ struct StillMomentApp: App {
                 NotificationCenter.default
                     .publisher(for: UIApplication.didBecomeActiveNotification)
             ) { _ in
-                self.checkInbox()
+                self.appBecameActive()
             }
             .overlay {
                 Group {
@@ -297,6 +297,13 @@ struct StillMomentApp: App {
         } else {
             self.handleFileOpen(url: url)
         }
+    }
+
+    /// The user opened the app or came back to it. Can be called twice for one opening
+    /// (scene phase and its fallback); both steps allow for that.
+    private func appBecameActive() {
+        self.checkInbox()
+        self.timerViewModel.dispatch(.appBecameActive)
     }
 
     /// Checks the Share Extension inbox for new entries

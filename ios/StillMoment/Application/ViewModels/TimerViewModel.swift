@@ -26,7 +26,9 @@ final class TimerViewModel: ObservableObject {
         soundRepository: BackgroundSoundRepositoryProtocol,
         praxisRepository: PraxisRepository,
         customAudioRepository: CustomAudioRepositoryProtocol,
-        soundscapeResolver: SoundscapeResolverProtocol
+        soundscapeResolver: SoundscapeResolverProtocol,
+        lockScreenCardService: LockScreenCardServiceProtocol,
+        clock: ClockProtocol
     ) {
         self.timerService = timerService
         self.audioService = audioService
@@ -34,6 +36,8 @@ final class TimerViewModel: ObservableObject {
         self.praxisRepository = praxisRepository
         self.customAudioRepository = customAudioRepository
         self.soundscapeResolver = soundscapeResolver
+        self.lockScreenCardService = lockScreenCardService
+        self.clock = clock
 
         let praxis = praxisRepository.load()
         self.currentPraxis = praxis
@@ -256,6 +260,8 @@ final class TimerViewModel: ObservableObject {
     private let praxisRepository: PraxisRepository
     let customAudioRepository: CustomAudioRepositoryProtocol
     let soundscapeResolver: SoundscapeResolverProtocol
+    private let lockScreenCardService: LockScreenCardServiceProtocol
+    private let clock: ClockProtocol
     private var cancellables = Set<AnyCancellable>()
 
     // MARK: - Effect Execution
@@ -276,6 +282,9 @@ final class TimerViewModel: ObservableObject {
             return
         }
         if self.executeTimerEffect(effect) {
+            return
+        }
+        if self.executeLockScreenCardEffect(effect) {
             return
         }
     }
@@ -322,6 +331,22 @@ final class TimerViewModel: ObservableObject {
             self.timer = self.timer?.withState(.completed)
         case .clearTimer:
             self.timer = nil
+        default:
+            return false
+        }
+        return true
+    }
+
+    private func executeLockScreenCardEffect(_ effect: TimerEffect) -> Bool {
+        switch effect {
+        case let .showLockScreenCard(sessionSeconds):
+            self.lockScreenCardService.show(
+                LockScreenCard(startDate: self.clock.now(), sessionSeconds: sessionSeconds)
+            )
+        case .finishLockScreenCard:
+            self.lockScreenCardService.markFinished()
+        case .removeLockScreenCard:
+            self.lockScreenCardService.remove()
         default:
             return false
         }

@@ -145,6 +145,42 @@ final class AppDependenciesTests: XCTestCase {
         engine.cancelAllRuns()
     }
 
+    // MARK: - Lock Screen card (ios-074)
+
+    func testLockScreenCardExistsOnlyFromIOS18() {
+        // Given
+        let service = AppDependencies.live(storage: self.storage.location).lockScreenCardService
+
+        // Then
+        if #available(iOS 18.0, *) {
+            XCTAssertTrue(service is LiveActivityLockScreenCardService)
+        } else {
+            XCTAssertTrue(service is UnavailableLockScreenCardService)
+        }
+    }
+
+    func testStartingTheTimerShowsTheLockScreenCard() {
+        // Given
+        let mocked = MockedAppDependencies()
+
+        // When
+        mocked.dependencies.makeTimerViewModel().startTimer()
+
+        // Then
+        XCTAssertEqual(mocked.lockScreenCardService.calls.count, 1)
+    }
+
+    func testLaunchRemovesACardLeftFromAnEarlierRun() {
+        // Given — the app was ended during a meditation, its card is still there
+        let mocked = MockedAppDependencies()
+
+        // When — the app launches; no screen is ever built (it opens in the library)
+        mocked.dependencies.startLaunchWork()
+
+        // Then
+        XCTAssertEqual(mocked.lockScreenCardService.calls, [.remove])
+    }
+
     func testLibraryAndPlayerReadTheSameLibrary() async {
         // Given — the library holds one meditation
         let mocked = MockedAppDependencies()

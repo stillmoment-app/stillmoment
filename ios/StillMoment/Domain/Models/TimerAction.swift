@@ -37,4 +37,7 @@ enum TimerAction: Equatable {
 
     /// Interval gong should be played (emitted by tick() via TimerEvent.intervalGongDue)
     case intervalGongTriggered
+
+    /// The user opened the app, or came back to it
+    case appBecameActive
 }

@@ -25,7 +25,10 @@ final class TimerReducerStateTransitionTests: XCTestCase {
             settings: self.defaultSettings
         )
 
-        XCTAssertEqual(effects, [.stopBackgroundAudio, .resetTimer, .clearTimer, .deactivateTimerSession])
+        XCTAssertEqual(
+            effects,
+            [.stopBackgroundAudio, .resetTimer, .clearTimer, .deactivateTimerSession, .removeLockScreenCard]
+        )
     }
 
     func testResetPressed_fromCompleted_producesResetEffects() {

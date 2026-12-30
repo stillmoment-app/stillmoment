@@ -30,7 +30,9 @@ final class TimerViewModelStateTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: self.mockPraxisRepository,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
     }
 

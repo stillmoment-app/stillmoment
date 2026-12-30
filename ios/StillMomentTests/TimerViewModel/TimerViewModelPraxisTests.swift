@@ -31,7 +31,9 @@ final class TimerViewModelPraxisTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: self.mockPraxisRepository,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
     }
 
@@ -57,7 +59,9 @@ final class TimerViewModelPraxisTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: self.mockPraxisRepository,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: currentPraxis matches what was in repository
@@ -81,7 +85,9 @@ final class TimerViewModelPraxisTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: self.mockPraxisRepository,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: settings reflect the stored praxis
@@ -101,7 +107,9 @@ final class TimerViewModelPraxisTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: self.mockPraxisRepository,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then
@@ -264,7 +272,9 @@ final class TimerViewModelPraxisTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: self.mockPraxisRepository,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: sessionEditor starts with the same values
@@ -302,7 +312,9 @@ final class TimerViewModelPraxisTests: XCTestCase {
             soundRepository: MockBackgroundSoundRepository(),
             praxisRepository: self.mockPraxisRepository,
             customAudioRepository: MockCustomAudioRepository(),
-            soundscapeResolver: MockSoundscapeResolver()
+            soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: MockLockScreenCardService(),
+            clock: MockClock()
         )
 
         // Then: wheel shows 30 minutes
