@@ -64,6 +64,7 @@
 - [View in Type+Topic.swift aufteilen](feedback_view_extension_file_split.md) — verschachtelter `ViewModifier` mit Bindings, statt `private` zu lockern.
 - [Echte Server-Antworten als Fixtures](feedback_real_world_fixtures_hooks.md) — Fixture-Ordner von Whitespace-Hooks ausnehmen; `// pragma: allowlist secret` in derselben Zeile.
 - [Worktree-Build + UI-Test-Simulatorzustand](feedback_ios_worktree_and_ui_test_state.md) — Local.xcconfig in Worktree kopieren; LibraryFlowUITests-Empty-State-Fehler = alte Bibliothek auf Test-Simulator.
+- [Live-Aktivität im Simulator](project_live_activity_simulator.md) — staleDate greift frühestens nach 120 s; Gerätesprache umstellen; Sperren per 2x lock.
 - [Share-Extension auf iOS 26](project_share_extension_ios26_presentation.md) — Vollbild-Key ignoriert, Sheet opak; App-Dateien per Exception-Set ins Extension-Target; Simulator-Testwege.
 - [Fastlane-Screenshot im Worktree](feedback_worktree_fastlane_screenshot.md) — Gemfile.lock, .bundle/config, vendor-Symlink aus Main; Symlink danach löschen.
 - [Test gegen alten Release-Tag laufen lassen](feedback_ios_old_tag_test_run.md) — Worktree auf Tag im Scratchpad, TEST_RUNNER_-Env erreicht Unit-Tests, Guard-Fallen.

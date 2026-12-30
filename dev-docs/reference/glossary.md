@@ -52,6 +52,7 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `ShareOutcome` | Enum | Bibliothek | Was nach dem Teilen an Still Moment erscheint (nur iOS) |
 | `Soundscape` | Konzept | Timer | Hintergrundklang während der stillen Meditation |
 | `SoundscapeResolver` | Protokoll | Timer | Löst Soundscape-Kennungen auf (eingebaut oder eigen) |
+| Sperrbildschirm-Karte (`LockScreenCard`) | Value Object | Timer | Die Karte mit der Restzeit einer stillen Meditation auf dem Sperrbildschirm (nur iOS, ab iOS 18) |
 | Start-/End-Gong | Konzept | Bibliothek | Ein Gong rahmt die Wiedergabe einer Meditation |
 | `SpokenText` | Value Object | Bibliothek | Gesprochener Text im Original und in der Suchfassung (nur iOS, siehe Gesprochener Text) |
 | Sprachwahl (`TranscriptLanguageChoice`) | Domain Service | Bibliothek | Welche Sprache für den gesprochenen Text gewinnt (nur iOS) |
@@ -977,12 +978,38 @@ Pfade:
 | `timerCompleted` | Timer bei 0 angekommen, wechselt in die endGong-Phase |
 | `endGongFinished` | Abschluss-Gong fertig gespielt (Audio-Rückruf), wechselt zu completed |
 | `intervalGongTriggered` | Intervall-Gong soll spielen (ausgelöst durch `TimerEvent.intervalGongDue`) |
+| `appBecameActive` | Nutzer hat die App geöffnet oder ist zurückgekehrt (nur iOS, für die Sperrbildschirm-Karte) |
 
 **Dateireferenzen:**
 - iOS: `ios/StillMoment/Domain/Models/TimerAction.swift`
 - Android: `android/app/src/main/kotlin/com/stillmoment/domain/models/TimerAction.kt`
 
 **Siehe auch:** `TimerReducer` (Muster in `../architecture/ddd.md`)
+
+---
+
+### Sperrbildschirm-Karte (`LockScreenCard`)
+
+**Typ:** Value Object (nur iOS, ab iOS 18)
+
+**Beschreibung:**
+Die Karte auf dem Sperrbildschirm während einer stillen Meditation: „Stille Meditation“ und die Restzeit
+in ganzen Minuten, aufgerundet; nach dem Ende „Beendet“. Technisch eine Live-Aktivität, dieselben Angaben
+stehen in der Dynamic Island. Sie zeigt den geplanten Ablauf, nicht den Zustand der App
+(siehe `../architecture/timer-state-machine.md`).
+
+| Zeitpunkt | Bedeutung |
+|-----------|-----------|
+| Soll-Ende | Start plus Vorbereitungszeit plus Dauer; ab hier zeigt die Karte „Beendet“ |
+| Zähl-Ende | Soll-Ende plus eine Minute. Das System rundet auf ganze Minuten ab; so liest sich die Restzeit aufgerundet und nie als „0“ |
+| Entfern-Zeitpunkt | 30 Minuten nach dem Soll-Ende, falls der Nutzer die App vorher nicht öffnet |
+
+**Dateireferenzen:**
+- iOS Zeitregeln: `ios/StillMoment/Domain/Models/LockScreenCard.swift`
+- iOS Port: `ios/StillMoment/Domain/Services/LockScreenCardServiceProtocol.swift`
+- iOS Ansicht: `ios/StillMomentTimerActivity/TimerLiveActivity.swift`
+
+**Nicht verwechseln mit:** Cover (`LockScreenCover`), dem Bild neben der Wiedergabe einer geführten Meditation
 
 ---
 
@@ -1022,6 +1049,7 @@ vorherigen Zustand zu erschließen.
 | Klänge | `playStartGong`, `playIntervalGong(soundId:volume:)`, `playCompletionSound` |
 | Timer-Dienst | `startTimer(durationMinutes:)`, `resetTimer`, `beginRunningPhase` |
 | Zustandsübergänge | `transitionToCompleted`, `clearTimer` |
+| Sperrbildschirm-Karte (nur iOS) | `showLockScreenCard(sessionSeconds:)`, `finishLockScreenCard`, `removeLockScreenCard` |
 | Persistenz | `saveSettings(MeditationSettings)` |
 
 **Dateireferenzen:**

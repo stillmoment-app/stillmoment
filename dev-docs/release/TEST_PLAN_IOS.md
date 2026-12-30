@@ -25,6 +25,16 @@ Start drücken, **sofort** sperren, Telefon weglegen.
 - [ ] Nach 2 Min End-Gong, klingt vollständig aus; Hintergrundklang verstummt
 - [ ] „Start & Ende“ auf „Vibration“, 1 Min, starten und sperren: Vibration am Anfang und am Ende spürbar
 
+### Karte auf dem Sperrbildschirm (ab iOS 18)
+
+App vom Home-Bildschirm starten, nicht aus Xcode. Dauer 3 Min, starten und **sofort** sperren.
+
+- [ ] Karte zeigt „Stille Meditation“ und die Restzeit in Minuten, zählt herunter, in der letzten Minute
+      „1 Minute“; keine Sekunden, keine Uhrzeit
+- [ ] Mit dem End-Gong steht dort „Beendet“; App öffnen und wieder sperren: Karte ist weg
+- [ ] Neue Meditation starten, sperren, entsperren, abbrechen: Karte ist weg
+- [ ] Geführte Meditation: keine Karte, nur die Wiedergabe
+
 ## 2. Geführte Meditation bei gesperrtem Bildschirm
 
 Meditation mit Wiedergabe-Bereich und eingeschalteten Gongs abspielen, **sofort** sperren.

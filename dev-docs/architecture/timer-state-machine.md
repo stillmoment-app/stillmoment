@@ -52,14 +52,17 @@ stateDiagram-v2
 
 | Von | Nach | Auslöser | Effekte |
 |-----|------|----------|---------|
-| `idle` | `preparation` | `startPressed` (preparationTime > 0) | `activateTimerSession`, `startTimer` |
-| `idle` | `startGong` | `startPressed` (preparationTime = 0) | `activateTimerSession`, `startTimer`, `playStartGong` |
+| `idle` | `preparation` | `startPressed` (preparationTime > 0) | `activateTimerSession`, `startTimer`, `showLockScreenCard`¹ |
+| `idle` | `startGong` | `startPressed` (preparationTime = 0) | `activateTimerSession`, `startTimer`, `showLockScreenCard`¹, `playStartGong` |
 | `preparation` | `startGong` | `preparationCompleted` (Domain-Event) | `playStartGong` |
 | `startGong` | `running` | `startGongFinished` (Audio-Callback) | `beginRunningPhase`, `startBackgroundAudio` |
 | `running` | `running` | `intervalGongDue` (Domain-Event) | `playIntervalGong` |
-| `running` | `endGong` | `meditationCompleted` (Domain-Event) | `playCompletionSound`, `stopBackgroundAudio` |
+| `running` | `endGong` | `meditationCompleted` (Domain-Event) | `playCompletionSound`, `stopBackgroundAudio`, `finishLockScreenCard`¹ |
 | `endGong` | `completed` | `endGongFinished` (Audio-Callback) | `transitionToCompleted`, `deactivateTimerSession` |
-| beliebig | `idle` | `resetPressed` | `stopBackgroundAudio`, `resetTimer`, `clearTimer`, `deactivateTimerSession` |
+| beliebig | `idle` | `resetPressed` | `stopBackgroundAudio`, `resetTimer`, `clearTimer`, `deactivateTimerSession`, `removeLockScreenCard`¹ |
+| `endGong`, `completed`, `idle` | unverändert | `appBecameActive`¹ | `removeLockScreenCard`¹ |
+
+¹ nur iOS, siehe „Sperrbildschirm-Karte“ unten
 
 ---
 
@@ -76,3 +79,5 @@ stateDiagram-v2
 **Audio-Callbacks als Transitionen.** `startGongFinished` und `endGongFinished` kommen von `AudioService.gongCompletionPublisher`. Die State Machine wartet auf den Callback — nicht auf einen Timeout. Der Callback kommt auch, wenn der Gong unterbrochen wird (Anruf, Siri) oder nicht starten kann, genau einmal pro Gong (`AudioService` auf beiden Plattformen, shared-147). Die State Machine hängt deshalb nie in `startGong` oder `endGong`.
 
 **Restzeit nach der Uhr (iOS).** `TimerService` zählt bei jedem Tick die seit dem letzten Tick vergangenen Sekunden (gerundet, normal genau eine). Gemessen wird mit einer monotonen Uhr (`ClockProtocol.monotonicNow()`, `ContinuousClock`): Sie zählt auch im Gerätschlaf weiter, und eine geänderte Uhrzeit des Geräts verschiebt die Restzeit nicht. Hat iOS die App z. B. während eines Anrufs suspendiert, holt der nächste Tick die ausgefallenen Sekunden nach — über Phasengrenzen hinweg, spätestens bis `endGong`. Intervall-Gongs, die in die Lücke fallen, entfallen. Endet die Meditation innerhalb der Lücke, entfällt auch `preparationCompleted`, damit kein Start-Gong mehr den End-Gong stört (shared-147).
+
+**Sperrbildschirm-Karte (iOS).** Die Karte (`LockScreenCard`) zeigt den Soll-Zustand, nicht den Zustand der App. Solange das Telefon gesperrt ist und die App nur über Hintergrund-Audio läuft, kommen Änderungen der App an der Karte nicht an, nur das Beenden wirkt sofort. Deshalb bekommt sie beim Start alles mit, was sie bis zum Ende braucht: Das System zählt die Minuten selbst und schaltet zum Soll-Ende selbst auf „Beendet“. Die App beendet die Karte beim Eintritt in `endGong` und entfernt sie bei Abbruch, beim Öffnen nach dem Ende und beim App-Start (`AppDependencies.startLaunchWork()`, für Karten eines früheren Laufs). Läuft die App zur Endzeit nicht mehr, bleibt „Beendet“ stehen, bis das System die Karte beendet oder die App wieder startet.
