@@ -83,7 +83,7 @@ Set your meditation duration from 1 to 60 minutes with our easy-to-use picker. P
 Lock your screen and meditate worry-free. Still Moment continues running in the background, playing interval gongs and completion sounds even when your device is locked.
 
 ▶️ Full Control
-Start, pause, resume, or reset your timer at any time. Complete flexibility for your practice.
+Start your timer with one tap and end your session at any time. Complete flexibility for your practice.
 
 ⚙️ Customizable Settings
 Configure your meditation experience:
@@ -149,7 +149,7 @@ Ein sanfter Klang einer tibetischen Klangschale signalisiert das Ende deiner Sit
 Sperre deinen Bildschirm und meditiere sorgenfrei. Still Moment läuft im Hintergrund weiter und spielt Intervall- und Abschlussklänge auch bei gesperrtem Gerät.
 
 ▶️ Volle Kontrolle
-Starte, pausiere, setze fort oder setze deinen Timer jederzeit zurück. Vollständige Flexibilität für deine Praxis.
+Starte deinen Timer mit einem Tipp und beende deine Sitzung jederzeit. Vollständige Flexibilität für deine Praxis.
 
 ♿ Barrierefreiheit zuerst
 Volle VoiceOver-Unterstützung stellt sicher, dass Still Moment für jeden zugänglich ist.
@@ -235,7 +235,7 @@ TESTING INSTRUCTIONS:
 4. For quick testing, select 1 minute
 5. Lock the device screen to test background mode
 6. The timer will continue running and play a closing gong when complete. On iOS 18 and later, a Live Activity on the Lock Screen shows the remaining minutes
-7. Test pause/resume and reset functionality
+7. Start another session and end it early with the close button (X)
 
 BACKGROUND MODE:
 The app uses background audio mode to keep the timer running when the device is locked. This is essential for meditation sessions where users lock their screens.

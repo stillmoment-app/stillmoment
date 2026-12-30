@@ -994,9 +994,11 @@ Pfade:
 
 **Beschreibung:**
 Die Karte auf dem Sperrbildschirm während einer stillen Meditation: „Stille Meditation“ und die Restzeit
-in ganzen Minuten, aufgerundet; nach dem Ende „Beendet“. Technisch eine Live-Aktivität, dieselben Angaben
-stehen in der Dynamic Island. Sie zeigt den geplanten Ablauf, nicht den Zustand der App
-(siehe `../architecture/timer-state-machine.md`).
+in ganzen Minuten, aufgerundet; nach dem Ende „Beendet“. Technisch eine Live-Aktivität. Sie zeigt den
+geplanten Ablauf, nicht den Zustand der App (siehe `../architecture/timer-state-machine.md`).
+
+In der Dynamic Island steht ausgeklappt dasselbe wie auf der Karte, kompakt ein Symbol und die Restzeit,
+minimal nur das Symbol.
 
 | Zeitpunkt | Bedeutung |
 |-----------|-----------|

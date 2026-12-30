@@ -94,8 +94,8 @@ Zusätzlich einmal eine Meditation von 30 Minuten oder länger bei gesperrtem Te
 - Arbeitet die App zur Endzeit nicht mehr, schaltet die Karte auf „Beendet“, kann aber länger als
   30 Minuten stehen bleiben, bis zum nächsten Öffnen der App oder bis das System sie entfernt;
   hingenommener Randfall.
-- Die kompakte und die minimale Dynamic Island zeigen statt des Titels ein Symbol, die minimale nur das
-  Symbol.
+- Nur die ausgeklappte Dynamic Island zeigt Titel und Restzeit wie die Karte. Die kompakte zeigt ein Symbol
+  und die Restzeit, die minimale nur das Symbol.
 
 **Was der Gerätetest ergeben hat** (gesperrtes iPhone, iOS 27.3.1, App nur über Hintergrund-Audio aktiv)
 
@@ -113,7 +113,7 @@ Zusätzlich einmal eine Meditation von 30 Minuten oder länger bei gesperrtem Te
 - Ob sich eine bereits beendete Karte beim Öffnen der App nachträglich entfernen lässt. Geht das nicht,
   Rückfrage an den Nutzer statt einer Ersatzlösung.
 - Always-On-Display, Dynamic Island, StandBy und Apple Watch. iOS verlangt für die Dynamic Island eigene
-  Ansichten; sie zeigen dasselbe wie die Karte.
+  Ansichten; was sie zeigen, steht unter „Entscheidungen“.
 - Meditationen über 5 Minuten sowie iOS 18 und 26.
 
 **Rahmenbedingungen**
