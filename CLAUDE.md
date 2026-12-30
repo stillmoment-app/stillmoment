@@ -15,6 +15,8 @@ This is a meditation app for guided meditations (from user's own MP3s) and silen
 
 **Standard use case:** User starts a meditation (timer or guided), puts the phone down — the lock screen activates. Nothing else happens during the meditation: switching tabs ends the active session. Features that only work in the foreground are **not sufficient** for the core use case.
 
+The user does not use the phone for anything else during a meditation — no other apps, no calls, no Siri. Such mid-session interruptions are edge cases: the app must survive them, but they are not a reason for a feature and not an argument when weighing solutions.
+
 **When in doubt:** Would a monk approve? Less is more.
 
 ---
