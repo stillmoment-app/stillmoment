@@ -18,10 +18,16 @@ struct StillMomentTimerActivityBundle: WidgetBundle {
 }
 
 struct TimerLiveActivity: Widget {
+    /// Standard margin of a Live Activity (Human Interface Guidelines)
+    private static let cardMargin: CGFloat = 14
+
+    /// Room for the minutes in the compact Dynamic Island: fits "61 Minuten", wider hides status icons
+    private static let compactMinutesWidth: CGFloat = 54
+
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TimerActivityAttributes.self) { context in
             CardText(context: context)
-                .padding()
+                .padding(Self.cardMargin)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
@@ -31,8 +37,8 @@ struct TimerLiveActivity: Widget {
                 MeditationSymbol()
             } compactTrailing: {
                 RemainingTime(context: context)
-                    .minimumScaleFactor(0.7)
-                    .frame(maxWidth: 72)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: Self.compactMinutesWidth)
             } minimal: {
                 MeditationSymbol()
             }
@@ -48,6 +54,8 @@ private struct CardText: View {
         VStack(spacing: 4) {
             Text("lockScreenCard.title")
                 .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
             RemainingTime(context: self.context)
                 .font(.title2)
         }
