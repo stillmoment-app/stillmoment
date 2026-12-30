@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Der Sperrbildschirm zeigt die Restzeit der stillen Meditation** - Während einer stillen Meditation steht auf dem Sperrbildschirm eine Karte mit „Stille Meditation“ und der Restzeit in ganzen Minuten. Ein Blick genügt, um zu sehen, ob der Timer noch läuft. Mit dem End-Gong zeigt sie „Beendet“ und bleibt, bis man die App wieder öffnet, längstens 30 Minuten. Bricht man die Meditation ab, verschwindet sie sofort. Es gibt keinen Ton und keine Mitteilung dazu. iOS fragt beim ersten Mal auf der Karte, ob sie erscheinen darf; wer Live-Aktivitäten ausschaltet, meditiert wie bisher ohne Karte. Ab iOS 18. (Ticket: ios-074)
 
 ### Fixed (iOS)
-- **Keine Berechtigung für Mitteilungen mehr angegeben** - Die App und die Hilfe-Seite nannten eine Berechtigung für Mitteilungen, obwohl Still Moment nie welche sendet. Beides ist entfernt. (Ticket: ios-074)
+- **Keine Berechtigung für Mitteilungen mehr angegeben** - Die App, die Hilfe-Seite und die Vorlage für die Store-Texte nannten Mitteilungen oder eine Berechtigung dafür, obwohl Still Moment nie welche sendet. Die Angaben sind entfernt. (Ticket: ios-074)
 
 ## [2.7.0] - 2026-12-29
 

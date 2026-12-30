@@ -146,7 +146,7 @@ Stelle deine Meditationsdauer von 1 bis 60 Minuten ein. Perfekt für kurze Atem�
 Ein sanfter Klang einer tibetischen Klangschale signalisiert das Ende deiner Sitzung und bringt dich achtsam zurück, ohne störende Unterbrechungen.
 
 🔒 Hintergrund-Unterstützung
-Sperre deinen Bildschirm und meditiere sorgenfrei. Still Moment läuft im Hintergrund weiter und benachrichtigt dich, wenn deine Sitzung beendet ist.
+Sperre deinen Bildschirm und meditiere sorgenfrei. Still Moment läuft im Hintergrund weiter und spielt Intervall- und Abschlussklänge auch bei gesperrtem Gerät.
 
 ▶️ Volle Kontrolle
 Starte, pausiere, setze fort oder setze deinen Timer jederzeit zurück. Vollständige Flexibilität für deine Praxis.
@@ -229,19 +229,19 @@ Thank you for reviewing Still Moment!
 
 TESTING INSTRUCTIONS:
 
-1. Launch the app - notification permission will be requested
+1. Launch the app and open the Timer tab
 2. Select a meditation duration (1-60 minutes)
 3. Tap "Start" to begin the timer
 4. For quick testing, select 1 minute
 5. Lock the device screen to test background mode
-6. The timer will continue running and display a notification when complete
+6. The timer will continue running and play a closing gong when complete. On iOS 18 and later, a Live Activity on the Lock Screen shows the remaining minutes
 7. Test pause/resume and reset functionality
 
 BACKGROUND MODE:
 The app uses background audio mode to keep the timer running when the device is locked. This is essential for meditation sessions where users lock their screens.
 
 NOTIFICATIONS:
-Local notifications are used to alert users when their meditation session completes. They are scheduled on the device; nothing is sent to any server.
+The app does not send notifications and does not ask for notification permission. The Live Activity is updated on the device only, without push.
 
 PRIVACY:
 Still Moment needs no internet connection for meditating (timer and playback of the library). The only network access happens when the user explicitly imports a recording from a link: the app then downloads the audio file directly from the publishing server (for shared Apple Podcasts episodes it first queries Apple to locate the episode). No device or user identifiers are sent, there is no developer-operated server, no data collection, no analytics, no tracking. All data stays on the device.
@@ -395,7 +395,7 @@ Questions or feedback? stillMoment@posteo.de
 - [ ] All critical code fixes applied (from APP_STORE_REVIEW.md)
 - [ ] App builds successfully in Release configuration
 - [ ] Tested on physical device (iPhone)
-- [ ] All features working (timer, audio, notifications, background mode)
+- [ ] All features working (timer, audio, Lock Screen card, background mode)
 - [ ] VoiceOver tested and working
 - [ ] Screenshots created (3-5 for 6.7" and 6.5" displays)
 - [ ] Privacy Policy uploaded and URL ready
