@@ -60,7 +60,7 @@ stateDiagram-v2
 | `running` | `endGong` | `meditationCompleted` (Domain-Event) | `playCompletionSound`, `stopBackgroundAudio`, `finishLockScreenCard`¹ |
 | `endGong` | `completed` | `endGongFinished` (Audio-Callback) | `transitionToCompleted`, `deactivateTimerSession` |
 | beliebig | `idle` | `resetPressed` | `stopBackgroundAudio`, `resetTimer`, `clearTimer`, `deactivateTimerSession`, `removeLockScreenCard`¹ |
-| `endGong`, `completed`, `idle` | unverändert | `appBecameActive`¹ | `removeLockScreenCard`¹ |
+| `endGong`, `completed` | unverändert | `appBecameActive`¹ | `removeLockScreenCard`¹ |
 
 ¹ nur iOS, siehe „Sperrbildschirm-Karte“ unten
 
@@ -80,4 +80,4 @@ stateDiagram-v2
 
 **Restzeit nach der Uhr (iOS).** `TimerService` zählt bei jedem Tick die seit dem letzten Tick vergangenen Sekunden (gerundet, normal genau eine). Gemessen wird mit einer monotonen Uhr (`ClockProtocol.monotonicNow()`, `ContinuousClock`): Sie zählt auch im Gerätschlaf weiter, und eine geänderte Uhrzeit des Geräts verschiebt die Restzeit nicht. Hat iOS die App z. B. während eines Anrufs suspendiert, holt der nächste Tick die ausgefallenen Sekunden nach — über Phasengrenzen hinweg, spätestens bis `endGong`. Intervall-Gongs, die in die Lücke fallen, entfallen. Endet die Meditation innerhalb der Lücke, entfällt auch `preparationCompleted`, damit kein Start-Gong mehr den End-Gong stört (shared-147).
 
-**Sperrbildschirm-Karte (iOS).** Die Karte (`LockScreenCard`) zeigt den Soll-Zustand, nicht den Zustand der App. Solange das Telefon gesperrt ist und die App nur über Hintergrund-Audio läuft, kommen Änderungen der App an der Karte nicht an, nur das Beenden wirkt sofort. Deshalb bekommt sie beim Start alles mit, was sie bis zum Ende braucht: Das System zählt die Minuten selbst und schaltet zum Soll-Ende selbst auf „Beendet“. Die App beendet die Karte beim Eintritt in `endGong` und entfernt sie bei Abbruch, beim Öffnen nach dem Ende und beim App-Start (`AppDependencies.startLaunchWork()`, für Karten eines früheren Laufs). Läuft die App zur Endzeit nicht mehr, bleibt „Beendet“ stehen, bis das System die Karte beendet oder die App wieder startet.
+**Sperrbildschirm-Karte (iOS).** Die Karte (`LockScreenCard`) zeigt den Soll-Zustand, nicht den Zustand der App. Solange das Telefon gesperrt ist und die App nur über Hintergrund-Audio läuft, kommen Änderungen der App an der Karte nicht an, nur das Beenden wirkt sofort. Deshalb bekommt sie beim Start alles mit, was sie bis zum Ende braucht: Das System zählt die Minuten selbst und schaltet zum Soll-Ende selbst auf „Beendet“. Die App beendet die Karte beim Eintritt in `endGong` und entfernt sie bei Abbruch und beim Öffnen nach dem Ende. Karten eines früheren App-Laufs entfernt allein der App-Start (`AppDependencies.startLaunchWork()`); im Zustand `idle` bewirkt `appBecameActive` deshalb nichts. Läuft die App zur Endzeit nicht mehr, bleibt „Beendet“ stehen, bis das System die Karte beendet oder die App wieder startet.

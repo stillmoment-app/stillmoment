@@ -54,7 +54,7 @@ final class TimerReducerLockScreenCardTests: XCTestCase {
     // MARK: - Opening the app
 
     func testOpeningTheAppRemovesTheCardOnceTheMeditationIsOver() {
-        for state in [TimerState.endGong, .completed, .idle] {
+        for state in [TimerState.endGong, .completed] {
             XCTAssertEqual(self.cardEffects(of: .appBecameActive, in: state), [.removeLockScreenCard], "\(state)")
         }
     }
@@ -63,6 +63,11 @@ final class TimerReducerLockScreenCardTests: XCTestCase {
         for state in [TimerState.preparation, .startGong, .running] {
             XCTAssertEqual(self.cardEffects(of: .appBecameActive, in: state), [], "\(state)")
         }
+    }
+
+    /// Without a meditation there can only be a card of an earlier run, and the launch removes that one.
+    func testOpeningTheAppWithoutAMeditationLeavesTheCardToTheLaunch() {
+        XCTAssertEqual(self.cardEffects(of: .appBecameActive, in: .idle), [])
     }
 
     // MARK: - Helpers

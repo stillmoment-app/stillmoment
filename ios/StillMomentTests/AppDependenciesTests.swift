@@ -171,7 +171,8 @@ final class AppDependenciesTests: XCTestCase {
     }
 
     func testLaunchRemovesACardLeftFromAnEarlierRun() {
-        // Given — the app was ended during a meditation, its card is still there
+        // Given — the app was ended during a meditation, its card is still there. Only the launch
+        // removes it: becoming active does nothing while no meditation exists.
         let mocked = MockedAppDependencies()
 
         // When — the app launches; no screen is ever built (it opens in the library)

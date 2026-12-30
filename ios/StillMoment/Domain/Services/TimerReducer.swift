@@ -109,17 +109,18 @@ enum TimerReducer {
     // MARK: - App Lifecycle Actions
 
     /// Whoever opens the app after the end has seen the card. While the meditation still counts
-    /// down, the card stays: the user will lock the phone again.
+    /// down, the card stays: the user will lock the phone again. Without a meditation there can
+    /// only be a card of an earlier run, and the launch removes that one.
     private static func reduceAppBecameActive(timerState: TimerState) -> [TimerEffect] {
         switch timerState {
-        case .preparation,
+        case .endGong,
+             .completed:
+            [.removeLockScreenCard]
+        case .idle,
+             .preparation,
              .startGong,
              .running:
             []
-        case .endGong,
-             .completed,
-             .idle:
-            [.removeLockScreenCard]
         }
     }
 
