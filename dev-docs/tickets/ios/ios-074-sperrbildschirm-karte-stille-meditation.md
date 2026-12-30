@@ -1,13 +1,15 @@
 ---
 id: ios-074
 title: "Sperrbildschirm zeigt die Restzeit der stillen Meditation"
-status: todo
+status: in-progress
 phase: 3-Feature
 priority: mittel
 depends_on: []
 ---
 
 # Ticket ios-074: Sperrbildschirm zeigt die Restzeit der stillen Meditation
+
+**Plan**: `dev-docs/tickets/plans/ios-074.md`
 
 ## Was
 
