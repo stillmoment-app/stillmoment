@@ -487,10 +487,6 @@ private extension TimerViewModel {
         let updatedPraxis = self.currentPraxis.withDurationMinutes(durationMinutes)
         self.currentPraxis = updatedPraxis
         self.praxisRepository.save(updatedPraxis)
-        // Use preparation time from settings, or 0 if disabled
-        let preparationTime = self.settings.preparationTimeEnabled
-            ? self.settings.preparationTimeSeconds
-            : 0
 
         // Build interval settings from current meditation settings (nil when disabled)
         let intervalSettings: IntervalSettings? = self.settings.intervalGongsEnabled
@@ -502,7 +498,7 @@ private extension TimerViewModel {
 
         self.timerService.start(
             durationMinutes: durationMinutes,
-            preparationTimeSeconds: preparationTime,
+            preparationTimeSeconds: self.settings.effectivePreparationSeconds,
             intervalSettings: intervalSettings
         )
     }
