@@ -25,6 +25,7 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 | Nr | Ticket | Phase | Status | Abhaengigkeit |
 |----|--------|-------|--------|---------------|
 | [ios-072](ios/ios-072-cover-vorab-erzeugen.md) | Cover der Kulisse vorab erzeugen statt bei jedem Öffnen schneiden | 2-Architektur | [ ] | - |
+| [ios-074](ios/ios-074-sperrbildschirm-karte-stille-meditation.md) | Sperrbildschirm zeigt die Restzeit der stillen Meditation | 3-Feature | [ ] | - |
 
 ### Android
 
