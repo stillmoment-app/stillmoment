@@ -165,22 +165,22 @@ Pfade relativ zu `android/app/src/main/kotlin/com/stillmoment/presentation/` bzw
 | Datei | Layer | Aktion | Beschreibung |
 |-------|-------|--------|--------------|
 | `ui/theme/Color.kt` | Presentation | Anpassen | helle Rohwerte = iOS; dunkle unverändert |
-| `ui/theme/Theme.kt` | Presentation | Erweitern | Feld `inactiveRowAlpha` (hell 0,78, dunkel 0,45) – an beiden Stellen, die die helle Palette bauen (Default des CompositionLocal und `resolveStillMomentColors`) |
+| `ui/theme/Theme.kt` | Presentation | Erweitern | Feld `inactiveRowAlpha` (hell 0,78, dunkel 0,45); der Default des CompositionLocal nutzt `resolveStillMomentColors(false)` |
 | `ui/timer/components/IdleSettingsList.kt` | Presentation | Anpassen | `DIMMED_ALPHA` entfällt, Wert aus dem Theme |
 | `ui/theme/TextStyle.kt`, `TextStyleModifier.kt` | Presentation | Refactoring | `effectiveWeight(boldTextEnabled, isDark)`; Medium in eigener Familie (`effectiveFamily`), damit nur helle Abschnittsüberschriften ihn bekommen |
 | `res/font/newsreader_medium.ttf` | Ressource | Neu | Kopie von `ios/StillMoment/Resources/Fonts/Newsreader16pt-Medium.ttf` (gleiche Lizenz, Schrift-Nachweise decken sie ab) |
 | `ui/theme/Typography.kt` | Presentation | Prüfen | `title*`-Slots auf `section` sind statisch; nur anfassen, wenn eine Abschnittsüberschrift darüber statt über den Token gerendert wird |
-| `ui/debug/DebugTypographyReferenceScreen.kt` | Presentation | Erweitern | `specDescription` und Beispiel nutzen dieselbe Abfrage mit der Darstellung der jeweiligen Zelle |
+| `ui/debug/DebugTypographyReferenceScreen.kt` | Presentation | Erweitern | `cutDescription` und Beispiel nutzen dieselbe Abfrage mit der Darstellung der jeweiligen Zelle |
 | `ui/theme/BottomFadeMask.kt` | Presentation | Löschen | ersetzt durch `ScrollEndGap` (neue Datei `ui/theme/ScrollEnd.kt`) |
 | `ui/meditations/GuidedMeditationsListScreen.kt`, `SearchResultsList.kt`, `SearchHistoryList.kt`, `MeditationEditSheet.kt` | Presentation | Anpassen | Maske weg; Scroll-Inhalt endet mit `ScrollEndGap` |
 | `ui/settings/AppSettingsScreen.kt`, `SoundAttributionsScreen.kt`, `FontAttributionsScreen.kt` | Presentation | Anpassen | Ende des Scroll-Inhalts mit `ScrollEndGap`; oberes Padding in den Scroll-Inhalt |
 | `ui/timer/SelectGongScreen.kt`, `SelectBackgroundSoundScreen.kt`, `PreparationTimeSelectionScreen.kt`, `IntervalGongsEditorScreen.kt` | Presentation | Anpassen | äußeres `padding(bottom = 28.dp)` wird `contentPadding`; oberes Padding ebenso |
-| `navigation/NavGraph.kt` (`StillMomentBottomBar`) | Presentation | Prüfen/Anpassen | Trennlinie liegt in der `Box` unter der deckenden Leiste und ist vermutlich verdeckt; für die klare Kante über der Leiste sichtbar machen |
-| `ui/timer/components/MoonPhase.kt` | Presentation | Anpassen | helle Mondfarben wie iOS; Preview-Hintergrund |
+| `navigation/NavGraph.kt` (`StillMomentBottomBar`) | Presentation | Prüfen/Anpassen | Trennlinie liegt in der `Box` unter der deckenden Leiste und ist verdeckt; hell für die klare Kante sichtbar machen, dunkel bleibt es wie zuvor |
+| `ui/timer/components/MoonPhase.kt` | Presentation | Anpassen | helle Mondfarben nach Design-Entscheidung 4; Preview-Hintergrund |
 | `ui/meditations/components/PlayerCenterDisc.kt` | Presentation | Anpassen | `DiscWarmLight` ist der alte Akzent `#A2503E`; aus dem Theme lesen |
 | Previews mit `0xFFFFE3D6` / `0xFFFAEDD9`: `MoonPhase.kt`, `PlayerCenterDisc.kt`, `PlayerRing.kt`, `ui/common/DankeLotusMandala.kt` | Presentation | Anpassen | `WarmGradientBackground` der hellen Palette |
 | `test/.../ui/theme/WCAGContrastTest.kt` | Test | Erweitern | dritter Verlaufsstopp, Akzent gegen mittleren Stopp; Test zur Kartenrand-Tönung an neue Werte |
-| `test/.../ui/theme/ThemeResolutionTest.kt` | Test | Erweitern | `inactiveRowAlpha`, Karte gegen Grund, dunkle Werte festgehalten |
+| `test/.../ui/theme/ThemeResolutionTest.kt` | Test | Erweitern | `inactiveRowAlpha`, Karte gegen Grund |
 | `test/.../ui/theme/TextStyleTest.kt` | Test | Anpassen/Erweitern | Gewicht je Darstellung und „Fetter Text" |
 | `androidTest/.../meditations/LibraryWindowInsetsTest.kt` | Test | Erweitern | Listen reichen weiter bis an die Kante; letzte Zeile frei mit `ScrollEndGap` |
 | `androidTest/.../settings/` bzw. `timer/` (neu) | Test | Neu | Listenende auf Einstellungen und einer Timer-Unterseite |
@@ -189,7 +189,7 @@ Pfade relativ zu `android/app/src/main/kotlin/com/stillmoment/presentation/` bzw
 ### Schritte
 
 **B1 – Palette (AK-1, AK-2, AK-9)**
-1. Rot: `WCAGContrastTest` um den untersten Verlaufsstopp erweitern (Haupt-/Nebentext 4,5:1, Akzent 3:1); `ThemeResolutionTest`: Karte heller als alle drei Stopps, dunkle Werte festgehalten.
+1. Rot: `WCAGContrastTest` um den untersten Verlaufsstopp erweitern (Haupt-/Nebentext 4,5:1, Akzent 3:1); `ThemeResolutionTest`: Karte heller als alle drei Stopps.
 2. Grün: helle Rohwerte aus `ThemeColors+Palettes.swift` übernehmen (inkl. `ControlTrack` – iOS `#947D6F`, Android heute `#94806F`; angleichen). Test zur Kartenrand-Tönung an Alpha 0,10 und Ton `rgb(70, 40, 25)` anpassen.
 3. `PlayerCenterDisc` auf den Theme-Akzent.
 
@@ -210,7 +210,7 @@ Am Emulator (API 31+) mit eingeschaltetem „Fetter Text" die Debug-Übersicht a
 3. Manuell: alle Screens hell und dunkel am Emulator.
 
 **B6 – Mond und Previews (AK-8)**
-Helle Mondfarben wie in A5 abgenommen; Test wie iOS (dunkel unverändert, Scheibe gegen Schatten 3:1). Preview-Hintergründe.
+Helle Mondfarben nach Design-Entscheidung 4, dunkle unverändert; Test: Scheibe gegen Schatten 3:1. Preview-Hintergründe.
 
 **B7 – Abschluss**
 Doku-Spalten für Android, CHANGELOG „Changed (Android)", `make check`, `make test-unit-agent`, `make test-ui-agent` (Emulator). Store-Screenshots (Bibliothek, Suche) ändern sich durch den Wegfall des Ausblendens; sie entstehen beim nächsten Release neu.
