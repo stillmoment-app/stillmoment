@@ -24,12 +24,12 @@ import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
  * Plastic round play button (shared-094).
  *
  * Used in the Library row to start preview / stop a running preview. Renders
- * the warm Kerzenschein 2.0 vocabulary:
+ * the warm vocabulary:
  *
  * - Vertical gradient (`playGradientTop` -> `playGradientBot`).
  * - Soft warm drop shadow (`playGradientBot` @ alpha 0.35 as spot).
  * - Top inner highlight rim (~22 % alpha white, fades over the upper half).
- * - Icon in `textOnInteractive` (warm cream in light, near-black in dark).
+ * - Icon in `textOnInteractive` (near-white in light, near-black in dark).
  *
  * The container is non-interactive — callers wrap it in `Modifier.clickable`
  * or `Modifier.combinedClickable` to keep click semantics in one place.

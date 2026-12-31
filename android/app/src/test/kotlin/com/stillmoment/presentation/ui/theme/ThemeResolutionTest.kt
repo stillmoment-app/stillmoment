@@ -1,6 +1,7 @@
 package com.stillmoment.presentation.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -59,12 +60,10 @@ class ThemeResolutionTest {
         @Test
         fun `light has visible warm cardBorder`() {
             val colors = resolveStillMomentColors(darkTheme = false)
-            // shared-094: light cardBorder is no longer Transparent; it carries a warm
-            // copper hint (alpha 0.11 in the 78371C accent family).
             assertNotEquals(
                 Color.Transparent,
                 colors.cardBorder,
-                "Light should have a visible warm cardBorder after shared-094"
+                "Light should have a visible warm cardBorder"
             )
         }
 
@@ -133,6 +132,47 @@ class ThemeResolutionTest {
             }
         }
     }
+
+    // region shared-149 — light background and switched-off rows
+
+    @Nested
+    inner class LightBackground {
+        private val gradientStops = listOf(SmLightBgPrimary, SmLightBgSecondary, SmLightAccentBg)
+
+        @Test
+        fun `card is brighter than every part of the background`() {
+            val card = resolveStillMomentColors(darkTheme = false).cardBackground
+            gradientStops.forEach { stop -> assertTrue(card.luminance() > stop.luminance(), "Card on $stop") }
+        }
+
+        @Test
+        fun `background gets darker towards the bottom`() {
+            val luminances = gradientStops.map { it.luminance() }
+            assertEquals(luminances.sortedDescending(), luminances)
+        }
+
+        @Test
+        fun `text on the accent has the tone of the card`() {
+            val colors = resolveStillMomentColors(darkTheme = false)
+            assertEquals(colors.cardBackground, colors.textOnInteractive)
+        }
+    }
+
+    @Nested
+    inner class SwitchedOffTimerRow {
+        @Test
+        fun `is dimmed less on light than on dark`() {
+            // Dimmed text becomes unreadable faster on a light background than on a dark one.
+            val light = resolveStillMomentColors(darkTheme = false).inactiveRowAlpha
+            val dark = resolveStillMomentColors(darkTheme = true).inactiveRowAlpha
+
+            assertEquals(0.45f, dark)
+            assertTrue(light > dark, "Light rows are dimmed less than dark ones")
+            assertTrue(light < 1f, "Switched-off rows stay recognisably weaker")
+        }
+    }
+
+    // endregion
 
     // region shared-094 — Refinement tokens
 

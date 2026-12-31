@@ -43,7 +43,8 @@ import com.stillmoment.presentation.ui.theme.toComposeTextStyle
  * Eine Zeile pro Setting: Label links, akzentuierter Wert rechts mit dezentem
  * Chevron als Affordance. Trennlinien zwischen den Zeilen, Top-Trenner als oberer
  * Abschluss, kein Bottom-Strich (die Liste leitet visuell zum runden
- * Start-Knopf hinueber). Inaktive Zeilen werden auf Zeilen-Ebene gedimmt (alpha 0.45).
+ * Start-Knopf hinueber). Inaktive Zeilen werden auf Zeilen-Ebene gedimmt
+ * (`inactiveRowAlpha` im Theme).
  *
  * Pendant zu iOS IdleSettingsList.swift.
  */
@@ -93,7 +94,7 @@ private fun IdleSettingsDivider() {
 
 @Composable
 private fun IdleSettingsListRow(item: IdleSettingsListItem, isCompactHeight: Boolean) {
-    val targetAlpha = if (item.isOff) DIMMED_ALPHA else 1f
+    val targetAlpha = if (item.isOff) LocalStillMomentColors.current.inactiveRowAlpha else 1f
     val animatedAlpha by animateFloatAsState(
         targetValue = targetAlpha,
         animationSpec = tween(durationMillis = 200, easing = EaseInOut),
@@ -148,5 +149,3 @@ private fun valueSizeFor(isCompact: Boolean): Float = if (isCompact) 14f else 15
 private fun rowPaddingFor(isCompact: Boolean): Dp = if (isCompact) 11.dp else 14.dp
 
 // endregion
-
-private const val DIMMED_ALPHA = 0.45f

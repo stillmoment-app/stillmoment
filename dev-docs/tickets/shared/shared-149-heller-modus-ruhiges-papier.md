@@ -3,7 +3,7 @@ id: shared-149
 title: "Heller Modus: ruhiger Grund, klare Kanten, lesbare Abschnittsüberschriften"
 status:
   ios: in-progress
-  android: todo
+  android: in-progress
 phase: 4-Polish
 priority: niedrig
 depends_on: []

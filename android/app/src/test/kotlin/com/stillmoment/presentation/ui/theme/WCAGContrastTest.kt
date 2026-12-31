@@ -1,6 +1,7 @@
 package com.stillmoment.presentation.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -74,75 +75,57 @@ class WCAGContrastTest {
         val interactive: Color,
         val backgroundPrimary: Color,
         val backgroundSecondary: Color,
+        val accentBackground: Color,
+        val cardBackground: Color,
         val error: Color
     )
 
     private fun assertAllCombinations(palette: PaletteColors) {
-        // textPrimary on backgrounds (normal text → 4.5:1)
-        assertContrast(
-            palette.textPrimary,
-            palette.backgroundPrimary,
-            NORMAL_TEXT_MIN_CONTRAST,
-            "textPrimary",
-            "backgroundPrimary",
-            palette.name
+        val backgroundPrimary = "backgroundPrimary" to palette.backgroundPrimary
+        val backgroundSecondary = "backgroundSecondary" to palette.backgroundSecondary
+        val accentBackground = "accentBackground" to palette.accentBackground
+        val cardBackground = "cardBackground" to palette.cardBackground
+        val textPrimary = "textPrimary" to palette.textPrimary
+        val textSecondary = "textSecondary" to palette.textSecondary
+        val interactive = "interactive" to palette.interactive
+
+        // Normal text; interactive as text is a link or the teacher name on a card
+        val textChecks = listOf(
+            textPrimary to backgroundPrimary,
+            textPrimary to backgroundSecondary,
+            textSecondary to backgroundPrimary,
+            textSecondary to backgroundSecondary,
+            ("textOnInteractive" to palette.textOnInteractive) to interactive,
+            interactive to backgroundPrimary,
+            interactive to cardBackground,
+            ("error" to palette.error) to backgroundPrimary
         )
-        assertContrast(
-            palette.textPrimary,
-            palette.backgroundSecondary,
-            NORMAL_TEXT_MIN_CONTRAST,
-            "textPrimary",
-            "backgroundSecondary",
-            palette.name
+        // interactive as accent further down the gradient: ring arc, value of a timer setting
+        val accentChecks = listOf(
+            interactive to backgroundSecondary,
+            interactive to accentBackground
         )
 
-        // textSecondary on backgrounds (normal text → 4.5:1)
-        assertContrast(
-            palette.textSecondary,
-            palette.backgroundPrimary,
-            NORMAL_TEXT_MIN_CONTRAST,
-            "textSecondary",
-            "backgroundPrimary",
-            palette.name
-        )
-        assertContrast(
-            palette.textSecondary,
-            palette.backgroundSecondary,
-            NORMAL_TEXT_MIN_CONTRAST,
-            "textSecondary",
-            "backgroundSecondary",
-            palette.name
-        )
-
-        // textOnInteractive on interactive (normal text → 4.5:1)
-        assertContrast(
-            palette.textOnInteractive,
-            palette.interactive,
-            NORMAL_TEXT_MIN_CONTRAST,
-            "textOnInteractive",
-            "interactive",
-            palette.name
-        )
-
-        // interactive as text on backgroundPrimary (link color → 4.5:1)
-        assertContrast(
-            palette.interactive,
-            palette.backgroundPrimary,
-            NORMAL_TEXT_MIN_CONTRAST,
-            "interactive",
-            "backgroundPrimary",
-            palette.name
-        )
-
-        // error on backgroundPrimary (normal text → 4.5:1)
-        assertContrast(
-            palette.error,
-            palette.backgroundPrimary,
-            NORMAL_TEXT_MIN_CONTRAST,
-            "error",
-            "backgroundPrimary",
-            palette.name
-        )
+        textChecks.forEach { (text, background) ->
+            assertContrast(
+                text.second,
+                background.second,
+                NORMAL_TEXT_MIN_CONTRAST,
+                text.first,
+                background.first,
+                palette.name
+            )
+        }
+        accentChecks.forEach { (accent, background) ->
+            assertContrast(
+                accent.second,
+                background.second,
+                NON_TEXT_MIN_CONTRAST,
+                accent.first,
+                background.first,
+                palette.name
+            )
+        }
     }
 
     // endregion
@@ -153,11 +136,12 @@ class WCAGContrastTest {
         name = "Light",
         textPrimary = SmLightTextPrimary,
         textSecondary = SmLightTextSecondary,
-        // shared-094: warm cream cup (#FFF6E6) on the play gradient — not pure white.
         textOnInteractive = SmLightTextOnInteractive,
         interactive = SmLightInteractive,
         backgroundPrimary = SmLightBgPrimary,
         backgroundSecondary = SmLightBgSecondary,
+        accentBackground = SmLightAccentBg,
+        cardBackground = SmLightCardBackground,
         error = SmLightError
     )
 
@@ -169,6 +153,8 @@ class WCAGContrastTest {
         interactive = SmDarkInteractive,
         backgroundPrimary = SmDarkBgPrimary,
         backgroundSecondary = SmDarkBgSecondary,
+        accentBackground = SmDarkAccentBg,
+        cardBackground = SmDarkCardBackground,
         error = SmDarkError
     )
 
@@ -181,6 +167,40 @@ class WCAGContrastTest {
         @Test
         fun `all combinations meet WCAG AA`() {
             assertAllCombinations(light)
+        }
+
+        @Test
+        fun `text is readable at the bottom of the gradient`() {
+            // The lower end is the darkest part of the light background.
+            listOf("textPrimary" to light.textPrimary, "textSecondary" to light.textSecondary)
+                .forEach { (name, text) ->
+                    assertContrast(
+                        text,
+                        light.accentBackground,
+                        NORMAL_TEXT_MIN_CONTRAST,
+                        name,
+                        "accentBackground",
+                        light.name
+                    )
+                }
+        }
+
+        @Test
+        fun `label of a switched-off timer row is readable but weaker than an active one`() {
+            val alpha = resolveStillMomentColors(darkTheme = false).inactiveRowAlpha
+            listOf(light.backgroundPrimary, light.backgroundSecondary, light.accentBackground)
+                .forEach { background ->
+                    val dimmed = light.textPrimary.copy(alpha = alpha).compositeOver(background)
+                    assertContrast(
+                        dimmed,
+                        background,
+                        NORMAL_TEXT_MIN_CONTRAST,
+                        "switched-off label",
+                        "gradient",
+                        light.name
+                    )
+                    assertTrue(contrastRatio(dimmed, background) < contrastRatio(light.textPrimary, background))
+                }
         }
     }
 
@@ -225,7 +245,7 @@ class WCAGContrastTest {
 
     // endregion
 
-    // region shared-094 — Play Gradient + Card Border
+    // region Play Gradient + Card Border
 
     private fun lerpChannel(a: Float, b: Float, t: Float): Float = a + (b - a) * t
 
@@ -269,8 +289,7 @@ class WCAGContrastTest {
     inner class CardBorderTint {
         @Test
         fun `light cardBorder is warm tinted with low alpha`() {
-            // shared-094: cardBorder is rgba(120, 55, 28, 0.11) in the warm copper family.
-            // Red dominates, blue stays clearly below green and red, alpha in [0.08, 0.16].
+            // A warm earth tone at low alpha: it traces the edge of the near-white card without looking hard.
             val border = SmLightCardBorder
             assertTrue(border.red > border.blue) {
                 "cardBorder red (${border.red}) should dominate blue (${border.blue})"

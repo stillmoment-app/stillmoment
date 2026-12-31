@@ -1,6 +1,7 @@
 package com.stillmoment.presentation.ui.meditations.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,14 +12,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
 import com.stillmoment.presentation.ui.theme.StillMomentTheme
+import com.stillmoment.presentation.ui.theme.WarmGradientBackground
 
 private val DEFAULT_SIZE = 220.dp
 
-// Hex-Werte 1:1 aus iOS' PlayerCenterDisc.swift (KS-2.0-Player-Handoff).
-// Im Dark Mode leicht waermer und sichtbarer, im Light Mode dezenter.
+// Dunkel eigene, waermere Toene; hell glueht die Scheibe im Akzent des Themes.
 private val DiscWarmDark = Color(0xFFD68A6E) // rgb(214, 138, 110)
 private val DiscWarmDarkMid = Color(0xFFC77D63) // rgb(199, 125, 99)
-private val DiscWarmLight = Color(0xFFA2503E) // rgb(162, 80, 62)
 
 private const val DARK_ALPHA_INNER = 0.10f
 private const val DARK_ALPHA_MID = 0.04f
@@ -30,17 +30,16 @@ private const val LIGHT_ALPHA_MID = 0.03f
  *
  * Kein Skalieren, kein Pulsieren, kein Opazitaets-Wechsel — reine visuelle
  * Ruhezone, die den zentralen Bereich des Rings warm anhebt. Im Dark Mode
- * leicht waermer und sichtbarer, im Light Mode dezenter. Hex-Werte und
- * Opacities folgen dem KS-2.0-Player-Handoff, 1:1 vom iOS-Pendant.
+ * leicht waermer und sichtbarer, im Light Mode dezenter und im Akzent des Themes.
  *
  * Dekoration — kein `contentDescription`/`semantics`-Block (Compose-Default:
  * `Box`/`Canvas` ohne Semantics-Modifier sind nicht im a11y-Tree).
  */
 @Composable
 fun PlayerCenterDisc(modifier: Modifier = Modifier, size: Dp = DEFAULT_SIZE) {
-    val isDark = LocalStillMomentColors.current.isDark
+    val theme = LocalStillMomentColors.current
 
-    val stops = if (isDark) {
+    val stops = if (theme.isDark) {
         arrayOf(
             0.0f to DiscWarmDark.copy(alpha = DARK_ALPHA_INNER),
             0.5f to DiscWarmDarkMid.copy(alpha = DARK_ALPHA_MID),
@@ -49,8 +48,8 @@ fun PlayerCenterDisc(modifier: Modifier = Modifier, size: Dp = DEFAULT_SIZE) {
         )
     } else {
         arrayOf(
-            0.0f to DiscWarmLight.copy(alpha = LIGHT_ALPHA_INNER),
-            0.5f to DiscWarmLight.copy(alpha = LIGHT_ALPHA_MID),
+            0.0f to theme.interactive.copy(alpha = LIGHT_ALPHA_INNER),
+            0.5f to theme.interactive.copy(alpha = LIGHT_ALPHA_MID),
             0.8f to Color.Transparent,
             1.0f to Color.Transparent,
         )
@@ -80,10 +79,13 @@ private fun PlayerCenterDiscDarkPreview() {
     }
 }
 
-@Preview(name = "Disc - Light", showBackground = true, backgroundColor = 0xFFFFE3D6)
+@Preview(name = "Disc - Light")
 @Composable
 private fun PlayerCenterDiscLightPreview() {
     StillMomentTheme {
-        PlayerCenterDisc()
+        Box {
+            WarmGradientBackground(modifier = Modifier.matchParentSize())
+            PlayerCenterDisc()
+        }
     }
 }
