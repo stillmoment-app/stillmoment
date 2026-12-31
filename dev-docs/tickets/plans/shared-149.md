@@ -29,11 +29,11 @@ AK-Nummern in diesem Plan (Reihenfolge wie im Ticket):
 - **„Lesbar" bei abgeschalteten Zeilen (AK-3) heißt: die Bezeichnung der Zeile erreicht abgeschwächt noch 4,5:1 auf allen drei Verlaufsstopps** (gemessen 6,06:1 am ungünstigsten). Der Wert rechts („Aus") liegt abgeschwächt bei rund 3:1 und wird nicht auf 4,5:1 gezogen – der Stand ist vom Nutzer im Simulator abgenommen.
 - **Einheitlicher Abstand am Listenende (AK-7): 28 pt/dp** zwischen Unterkante der letzten Zeile und der Kante. Das ist der Wert der Timer-Unterseiten auf beiden Plattformen; die 80 pt der Bibliothek waren auf die entfallene Ausblendzone abgestimmt. Siehe offene Frage 2.
 - **Mond (AK-8):** Auf iOS steht der Mond im laufenden Timer vor dem Himmelsbild, nicht auf dem Verlauf (`TimerBackdrop.standard = .openSky`); auf Android steht er auf dem Verlauf. Die hellen Mondfarben werden auf beiden Plattformen gleich neu gesetzt (Startwerte in Design-Entscheidung 4) und am Bildschirm geprüft. Siehe offene Frage 3.
-- **Kräftigerer Schnitt für „Fetter Text" ist Newsreader Medium.** Auf iOS liegt die Datei im Bundle und ist in `UIAppFonts` der App eingetragen; der Share-Extension und Android fehlt sie.
+- **Kräftigerer Schnitt für „Fetter Text" ist Newsreader Medium.** Auf iOS liegt die Datei im Bundle und ist in `UIAppFonts` der App eingetragen; Android fehlt sie. Die Share-Extension braucht sie nicht: Sie ist immer dunkel und nutzt höchstens Regular.
 - **Android-Abschnittsüberschriften behalten ihre Farbe.** Sie stehen dort in beiden Darstellungen schon in der Farbe des Haupttexts; AK-9 verbietet, die dunkle Darstellung anzugleichen. Android bekommt deshalb kein Farbfeld `sectionHeading`, nur die Schriftstärke.
 - **AK-10 betrifft nur iOS** (Android hat keine Kulisse). `backdropAccent`, `backdropTextSmall`, `nowPoint`, `nowPointGlow` bleiben unverändert.
 - **AK-11 braucht auf Android keinen neuen Test:** Der Wechsel in der App ist dort reine Recomposition über den Darstellungs-Flow in `MainActivity`; diesen Weg berührt das Ticket nicht. Auf iOS belegen `ThemeRootViewTests` das Kriterium.
-- **Dialog- und Sheet-Titel mit demselben Token** (`.section` im Editor, Trim-Editor, Download-Overlay, Share-Extension) bekommen im Hellen dieselbe Schriftstärke wie die Abschnittsüberschriften („weitere Stellen mit derselben Überschriftenart").
+- **Dialog- und Sheet-Titel mit demselben Token** (`.section` im Editor, Trim-Editor, Download-Overlay) bekommen im Hellen dieselbe Schriftstärke wie die Abschnittsüberschriften („weitere Stellen mit derselben Überschriftenart").
 - **Ein gemeinsamer Plan statt je einer Datei pro Plattform** – Vorgabe des Auftraggebers; die Skill-Konvention sähe `shared-149-ios.md` und `shared-149-android.md` vor.
 - CHANGELOG: ein Eintrag je Plattform unter „Changed". Glossar: keine neuen Fachbegriffe. CLAUDE.md: keine Änderung.
 
@@ -49,7 +49,7 @@ Begriffe nach `codebase-design`: Modul, Schnittstelle, Naht, Tiefe.
 
 **Android:** dasselbe Modul mit kleinerer Aufgabe, weil dort nichts unter Leisten durchläuft: eine Konstante `ScrollEndGap` in `ui/theme` als unteres `contentPadding` aller genannten Listen; `BottomFadeMask.kt` entfällt. Scroll-Container reichen bis an die Kante (kein äußeres Padding, das den Inhalt mitten auf dem Grund abschneidet).
 
-**Verworfen:** Die drei Modifier einzeln an allen elf Stellen nachtragen – erfüllt die Kriterien, lässt aber die Ursache der Abweichungen bestehen.
+**Verworfen:** Die drei Modifier einzeln an allen zwölf Stellen nachtragen – erfüllt die Kriterien, lässt aber die Ursache der Abweichungen bestehen.
 
 ### 2. Eine Funktion für den Schnitt einer Rolle
 
@@ -88,7 +88,7 @@ Dunkle Werte unverändert.
 |-----|--------------|--------|---------|
 | `View.scrollEdgeEffectHidden(_:for:)` | iOS 26.0 | Apple Docs (JSON der Doku-Seite, geprüft) | Signatur `(_ hidden: Bool = true, for edges: Edge.Set = .all)`. Hinter `#available`; der `else`-Zweig gibt die View unverändert zurück. |
 | `View.safeAreaInset(edge:alignment:spacing:content:)` | iOS 15 | im Projekt in Gebrauch | Für die Luft am Ende; wirkt auf `List` und `ScrollView`. |
-| `Font.custom(_:size:relativeTo:)` mit `Newsreader16pt-Medium` | iOS 14 | im Projekt in Gebrauch | Lädt nur, wenn die Datei im Target liegt **und** in dessen `UIAppFonts` steht. App: beides erfüllt. Share-Extension: beides fehlt. |
+| `Font.custom(_:size:relativeTo:)` mit `Newsreader16pt-Medium` | iOS 14 | im Projekt in Gebrauch | Lädt nur, wenn die Datei im Target liegt **und** in dessen `UIAppFonts` steht. In der App ist beides erfüllt. |
 | `Configuration.fontWeightAdjustment` | API 31 | Android Docs, in `isBoldTextEnabled()` verlinkt | Darunter gibt es „Fetter Text" nicht; AK-5 gilt auf Android ab API 31. |
 | Compose-Schriftauflösung bei „Fetter Text" | – | nicht belegt | Compose addiert die Systemanpassung vermutlich selbst auf das angeforderte Gewicht und fettet künstlich, wenn der Schnitt fehlt. Vor B4 am Emulator prüfen (siehe Risiken). |
 
@@ -103,10 +103,9 @@ Pfade relativ zu `ios/StillMoment/` bzw. `ios/StillMomentTests/`.
 | `Presentation/Views/Shared/TextStyle.swift` | Presentation | Refactoring | Eine Abfrage für den Schnitt (Entscheidung 2); Doc-Kommentare von `.section` und des Bold-Mappings nennen die helle Ausnahme |
 | `Presentation/Views/Shared/View+TextStyle.swift` | Presentation | – | nutzt die eine Abfrage bereits |
 | `Presentation/Views/Debug/DebugTypographyReferenceView.swift` | Presentation | Erweitern | Beispielzelle je Palette setzt die passende Darstellung in die Umgebung; Beschriftung nennt den Schnitt je Darstellung |
-| `StillMoment.xcodeproj/project.pbxproj`, `StillMomentShareExtension/Info.plist` | Projekt | Erweitern | `Newsreader16pt-Medium.ttf` in die Mitgliedschaftsliste der Share-Extension und in deren `UIAppFonts` |
 | `Presentation/Views/Shared/View+ScrollEdge.swift` | Presentation | Refactoring | `scrollsBetweenBars()` (Entscheidung 1) |
 | `Presentation/Views/Shared/BottomFadeMask.swift` | Presentation | Löschen | Konstante wandert ins Scroll-Modul |
-| `Presentation/Views/GuidedMeditations/GuidedMeditationsListView.swift`, `SearchResultsListView.swift`, `SearchHistoryListView.swift` | Presentation | Anpassen | je Liste `scrollsBetweenBars()`; äußeres `clipped()` und Einzelaufrufe entfallen |
+| `Presentation/Views/GuidedMeditations/GuidedMeditationsListView.swift`, `SearchResultsListView.swift`, `SearchHistoryListView.swift`, `GuidedMeditationEditSheet.swift` | Presentation | Anpassen | je Liste bzw. Formular `scrollsBetweenBars()`; äußeres `clipped()` und Einzelaufrufe entfallen |
 | `Presentation/Views/AppSettings/AppSettingsView.swift`, `SoundAttributionsView.swift`, `FontAttributionsView.swift` | Presentation | Anpassen | Umbenennung |
 | `Presentation/Views/Timer/GongSelectionView.swift`, `BackgroundSoundSelectionView.swift`, `PreparationTimeSelectionView.swift`, `IntervalGongsEditorView.swift` | Presentation | Erweitern | `scrollsBetweenBars()` auf der `ScrollView`; eigenes `padding(.bottom, 28)` entfällt |
 | `Presentation/Theme/ThemeRootView.swift` | Presentation | Anpassen | Kommentar nennt den neuen Modifier-Namen |
@@ -126,9 +125,8 @@ Pfade relativ zu `ios/StillMoment/` bzw. `ios/StillMomentTests/`.
 **A1 – Schriftstärke der Abschnittsüberschriften (AK-4, AK-5, AK-9, AK-12)**
 1. Rot: Tests in `TextStyleTests` – `.section` hell ohne „Fetter Text" = Regular, hell mit = Medium, dunkel ohne = Light, dunkel mit = Regular; alle anderen Rollen in beiden Darstellungen wie bisher; jeder gelieferte Schnitt lässt sich laden (`UIFont(name:size:) != nil` für alle Rollen × Darstellung × „Fetter Text").
 2. Grün: `TextStyle` nach Entscheidung 2 umbauen, alte Variante und ihre Aufrufe entfernen.
-3. Share-Extension: Medium-Datei in Mitgliedschaft und `UIAppFonts`. Prüfen: Extension bauen, Bestätigungsansicht hell mit „Fetter Text" im Simulator.
-4. Debug-Übersicht: Beispiel und Beschriftung je Darstellung über dieselbe Abfrage.
-5. Doc-Kommentare in `TextStyle.swift` berichtigen.
+3. Debug-Übersicht: Beispiel und Beschriftung je Darstellung über dieselbe Abfrage.
+4. Doc-Kommentare in `TextStyle.swift` berichtigen.
 
 **A2 – Palette absichern (AK-1, AK-2, AK-3, AK-9, AK-10)**
 1. `WCAGContrastTests`: Haupt- und Nebentext gegen `accentBackground` 4,5:1; Akzent gegen `accentBackground` 3:1; für beide Paletten.
@@ -141,9 +139,9 @@ Pfade relativ zu `ios/StillMoment/` bzw. `ios/StillMomentTests/`.
 
 **A4 – Klare Kante und Listenende (AK-6, AK-7)**
 1. Rot: `ScrollEndUITests` – Bibliothek (mit Testdaten gefüllt), Einstellungen, Klang-Nachweise und Gong-Auswahl ans Ende scrollen; die Unterkante des letzten Elements liegt über der Oberkante der Tab-Leiste, und der Abstand ist auf allen vier Screens gleich (Toleranz 1 pt).
-2. Grün: `scrollsBetweenBars()` nach Entscheidung 1, alle elf Stellen umstellen.
+2. Grün: `scrollsBetweenBars()` nach Entscheidung 1, alle zwölf Stellen umstellen.
 3. Messen: `List` (Bibliothek, Suchergebnisse, drei Einstellungs-Screens) bringt eigenen Abstand unter der letzten Gruppe mit, `ScrollView` (Suchverlauf, vier Unterseiten) nicht. Weicht der sichtbare Abstand ab, gleicht das Modul das intern aus (eine Konstante je Container-Art, Aufrufer merken nichts).
-4. Manuell (AK-6 lässt sich nicht automatisch prüfen): iOS 26 und iOS 17.5 im Simulator, hell und dunkel, alle elf Screens nach „Manueller Test" im Ticket.
+4. Manuell (AK-6 lässt sich nicht automatisch prüfen): iOS 26 und iOS 17.5 im Simulator, hell und dunkel, alle zwölf Screens nach „Manueller Test" im Ticket.
 
 **A5 – Mond (AK-8)**
 1. `MoonColors` herausziehen; Test: dunkle Mondfarben unverändert, helle Scheibe und Schatten unterscheiden sich mit mindestens 3:1 (die Phase bleibt ablesbar).
@@ -256,8 +254,6 @@ Nicht Teil des Tickets: ein eigener Baustein für Abschnittsüberschriften, der 
   Dann: sie stehen einen Schnitt kräftiger als ohne
 - Gegeben: „Dunkel"
   Dann: Farbe und Schriftstärke wie vor der Änderung, mit und ohne „Fetter Text"
-- Gegeben: Share-Extension (iOS), „Hell", „Fetter Text" ein
-  Dann: der Titel der Bestätigung erscheint in der App-Schrift, nicht in der Systemschrift
 
 ### AK-6 / AK-7: Kante und Listenende
 
@@ -311,7 +307,6 @@ Android: B1 → B2 → B3 → B4 → B5 → B6 → B7 (gleiche Logik; B3 vor B4,
 | Nebentext auf dem untersten Verlaufsstopp liegt mit 4,54:1 knapp über der Schwelle | Test in A2/B1 hält die Grenze fest; Werte nicht „nachrunden" |
 | Schleier vor Himmel und Raum nutzt die neue Grundfarbe – Kulissen-Tests könnten kippen | A2.4 zuerst laufen lassen; bei Rot melden statt Kulissenfarben ändern |
 | iOS 16 nicht prüfbar | nur dokumentierte APIs (`safeAreaInset`, `clipped`), `#available`-else gibt die View unverändert zurück |
-| Share-Extension lädt Medium nicht → Systemschrift | Lade-Test deckt nur das App-Bundle; Extension von Hand im Simulator prüfen |
 | `List` und `ScrollView` haben unterschiedlichen Eigenabstand am Ende (iOS), je iOS-Version verschieden | UI-Test misst; Ausgleich im Modul; auf iOS 17.5 und 26 prüfen |
 | Compose fettet bei „Fetter Text" eventuell selbst zusätzlich | B3 vor B4 |
 | Neuer iOS-UI-Test braucht eine gefüllte Bibliothek | vorhandene Testdaten der `LibraryFlowUITests` nutzen; fehlt genug Inhalt zum Scrollen, Bibliothek aus dem Vergleich nehmen und manuell prüfen |

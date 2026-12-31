@@ -124,6 +124,7 @@ struct GuidedMeditationEditSheet: View {
                     }
                 }
             }
+            .scrollsBetweenBars()
             .scrollContentBackground(.hidden)
             .modifier(CompactSectionSpacingModifier())
         }

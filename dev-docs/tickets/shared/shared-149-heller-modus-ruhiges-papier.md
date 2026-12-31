@@ -34,7 +34,7 @@ iOS ist auf dem Branch `experiment/heller-modus-ruhiges-papier` als Experiment u
 - [ ] Hell: Abgeschaltete Zeilen der Timer-Einstellungen („Intervall – Aus") sind lesbar und trotzdem erkennbar schwächer als eingeschaltete.
 - [ ] Hell: Abschnittsüberschriften (Einstellungen, Klang- und Schrift-Nachweise, weitere Stellen mit derselben Überschriftenart) stehen in der Farbe des Haupttexts und in normaler statt dünner Schriftstärke.
 - [ ] Hell, „Fetter Text" in den Bedienungshilfen eingeschaltet: Abschnittsüberschriften sind kräftiger als ohne diese Einstellung.
-- [ ] Bibliothek (Liste, Suchergebnisse, Suchverlauf), Einstellungen samt Unterseiten und die Unterseiten der Timer-Einstellungen (Gong, Hintergrund, Vorbereitung, Intervall): Scrollender Inhalt endet mit klarer Kante unter dem Kopfbereich und über der Tab-Leiste – kein Verschwimmen, kein Schleier, kein Text hinter Titel oder Tab-Leiste. Alle diese Screens verhalten sich gleich.
+- [ ] Bibliothek (Liste, Suchergebnisse, Suchverlauf), das Bearbeiten einer Meditation, Einstellungen samt Unterseiten und die Unterseiten der Timer-Einstellungen (Gong, Hintergrund, Vorbereitung, Intervall): Scrollender Inhalt endet mit klarer Kante unter dem Kopfbereich und über der Tab-Leiste – kein Verschwimmen, kein Schleier, kein Text hinter Titel oder Tab-Leiste. Alle diese Screens verhalten sich gleich.
 - [ ] Am Ende einer Liste steht die letzte Zeile vollständig sichtbar über der Tab-Leiste, auf allen genannten Screens mit gleichem Abstand.
 - [ ] Hell: Der Mond im Timer passt zum neuen Grund (kein gelblich-pfirsichfarbener Fleck auf Sand).
 - [ ] Erhalt: Die dunkle Darstellung sieht aus wie vorher – Farben, Schriftstärken und die Abschwächung abgeschalteter Timer-Zeilen.
