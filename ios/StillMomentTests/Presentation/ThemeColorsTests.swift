@@ -118,11 +118,53 @@ final class ThemeColorsTests: XCTestCase {
         XCTAssertNotEqual(ThemeColors.light.divider, ThemeColors.dark.divider)
     }
 
-    func testTextOnInteractiveLightIsWarmCream() {
-        // textOnInteractive im Light Mode ist warmes Cream (= cardBackground),
-        // nicht reines Weiss — visueller Zusammenhalt mit dem Akzent-Gradient.
+    func testTextOnInteractiveLightMatchesTheCard() {
+        // Hell traegt Text auf dem Akzent den Ton der Karte, nicht reines Weiss.
         let theme = ThemeColors.light
         XCTAssertEqual(theme.textOnInteractive, theme.cardBackground)
+    }
+
+    // MARK: - Heller Grund (shared-149)
+
+    func testLightCardIsBrighterThanEveryPartOfTheBackground() {
+        let theme = ThemeColors.light
+        for background in Self.gradientStops(of: theme) {
+            XCTAssertGreaterThan(Self.luminance(of: theme.cardBackground), Self.luminance(of: background))
+        }
+    }
+
+    func testLightBackgroundGetsDarkerTowardsTheBottom() {
+        let luminances = Self.gradientStops(of: .light).map { Self.luminance(of: $0) }
+        XCTAssertEqual(luminances, luminances.sorted(by: >))
+    }
+
+    func testLightCardCastsAShadow() {
+        var alpha: CGFloat = 0
+        UIColor(ThemeColors.light.cardShadow).getRed(nil, green: nil, blue: nil, alpha: &alpha)
+        XCTAssertGreaterThan(alpha, 0)
+    }
+
+    func testSectionHeadingHasTheMainTextColorOnlyOnLight() {
+        XCTAssertEqual(ThemeColors.light.sectionHeading, ThemeColors.light.textPrimary)
+        XCTAssertEqual(ThemeColors.dark.sectionHeading, ThemeColors.dark.textSecondary)
+    }
+
+    func testSwitchedOffTimerRowIsReadableOnLightButWeakerThanAnActiveOne() {
+        // Given
+        let theme = ThemeColors.light
+
+        for background in Self.gradientStops(of: theme) {
+            // When
+            let label = Self.blend(theme.textPrimary.opacity(theme.inactiveRowOpacity), over: background)
+
+            // Then
+            XCTAssertGreaterThanOrEqual(Self.contrast(label, background), 4.5)
+            XCTAssertLessThan(Self.contrast(label, background), Self.contrast(theme.textPrimary, background))
+        }
+    }
+
+    func testSwitchedOffTimerRowIsDimmedAsBeforeOnDark() {
+        XCTAssertEqual(ThemeColors.dark.inactiveRowOpacity, 0.45)
     }
 
     // MARK: - Player vor der Kulisse (ios-068)
@@ -194,6 +236,11 @@ final class ThemeColorsTests: XCTestCase {
         for theme in [ThemeColors.light, .dark] {
             XCTAssertGreaterThanOrEqual(Self.contrast(theme.error, theme.backgroundPrimary), 4.5)
         }
+    }
+
+    /// Der Verlauf hinter den Screens, von oben nach unten
+    private static func gradientStops(of theme: ThemeColors) -> [Color] {
+        [theme.backgroundPrimary, theme.backgroundSecondary, theme.accentBackground]
     }
 
     /// Farbe, die entsteht, wenn `top` mit ihrer Deckkraft ueber `bottom` liegt
