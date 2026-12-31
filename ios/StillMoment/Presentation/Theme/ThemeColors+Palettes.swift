@@ -26,18 +26,18 @@ extension ThemeColors {
         // progress = interactive
         progress: Color(red: 0.659, green: 0.247, blue: 0.153),
         controlTrack: Color(red: 0.580, green: 0.490, blue: 0.435),
-        // backgroundPrimary #F8F2E9 — helles Papier
-        backgroundPrimary: Color(red: 0.973, green: 0.949, blue: 0.914),
-        // backgroundSecondary #F3E9DA
-        backgroundSecondary: Color(red: 0.953, green: 0.914, blue: 0.855),
+        // backgroundPrimary #F9F1E4 — helles Papier
+        backgroundPrimary: Color(red: 0.976, green: 0.945, blue: 0.894),
+        // backgroundSecondary #F5E3CC
+        backgroundSecondary: Color(red: 0.961, green: 0.890, blue: 0.800),
         // cardBackground #FFFDF9 — fast weiss, traegt den Lift
         cardBackground: Color(red: 1.000, green: 0.992, blue: 0.976),
         // cardBorder rgba(70, 40, 25, 0.10)
         cardBorder: Color(red: 70 / 255, green: 40 / 255, blue: 25 / 255, opacity: 0.10),
         // ringTrack #DCCBB8
         ringTrack: Color(red: 0.863, green: 0.796, blue: 0.722),
-        // accentBackground #E2CFB8 — Sand, unterer Stop des Verlaufs
-        accentBackground: Color(red: 0.886, green: 0.812, blue: 0.722),
+        // accentBackground #EBC6A0 — warmer Sand, unterer Stop des Verlaufs
+        accentBackground: Color(red: 0.922, green: 0.776, blue: 0.627),
         // divider rgba(70, 40, 25, 0.14)
         divider: Color(red: 70 / 255, green: 40 / 255, blue: 25 / 255, opacity: 0.14),
         // playGradientTop #C2553A

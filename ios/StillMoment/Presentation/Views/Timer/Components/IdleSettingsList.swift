@@ -89,7 +89,7 @@ private struct IdleSettingsListRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .opacity(self.item.isOff ? Self.dimmedOpacity : 1.0)
+        .opacity(self.item.isOff ? self.theme.inactiveRowOpacity : 1.0)
         .animation(.easeInOut(duration: 0.2), value: self.item.isOff)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(self.item.accessibilityLabel))
@@ -108,8 +108,6 @@ private struct IdleSettingsListRow: View {
     private var verticalPadding: CGFloat {
         self.isCompactHeight ? 11 : 14
     }
-
-    private static let dimmedOpacity: Double = 0.45
 }
 
 #if DEBUG

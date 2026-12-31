@@ -137,6 +137,13 @@ struct ThemeColors: Equatable, Hashable {
         Self.dark.textPrimary
     }
 
+    // MARK: - Dimming
+
+    /// Deckkraft abgeschalteter Zeilen der Timer-Einstellungen.
+    var inactiveRowOpacity: Double {
+        self == .light ? 0.78 : 0.45
+    }
+
     // MARK: - Gradient
 
     var backgroundGradient: LinearGradient {
