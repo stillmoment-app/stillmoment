@@ -42,12 +42,14 @@ final class ScrollEndUITests: XCTestCase {
         )
 
         // Then
-        XCTAssertGreaterThan(settingsGap, 0, "The last settings row is hidden behind the tab bar")
-        XCTAssertGreaterThan(gongGap, 0, "The volume card is hidden behind the tab bar")
-        XCTAssertEqual(settingsGap, gongGap, accuracy: 1, "Both screens end at the same distance")
+        XCTAssertEqual(settingsGap, Self.endGap, accuracy: 1, "Distance below the last settings row")
+        XCTAssertEqual(gongGap, Self.endGap, accuracy: 1, "Distance below the volume card")
     }
 
     // MARK: - Helper Methods
+
+    /// Free space between the last row and the tab bar
+    private static let endGap: CGFloat = 28
 
     private func gapBelowLastSettingsRow() -> CGFloat {
         self.app.tabBars.buttons["Settings"].tap()

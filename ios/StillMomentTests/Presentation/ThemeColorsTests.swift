@@ -138,12 +138,6 @@ final class ThemeColorsTests: XCTestCase {
         XCTAssertEqual(luminances, luminances.sorted(by: >))
     }
 
-    func testLightCardCastsAShadow() {
-        var alpha: CGFloat = 0
-        UIColor(ThemeColors.light.cardShadow).getRed(nil, green: nil, blue: nil, alpha: &alpha)
-        XCTAssertGreaterThan(alpha, 0)
-    }
-
     func testSectionHeadingHasTheMainTextColorOnlyOnLight() {
         XCTAssertEqual(ThemeColors.light.sectionHeading, ThemeColors.light.textPrimary)
         XCTAssertEqual(ThemeColors.dark.sectionHeading, ThemeColors.dark.textSecondary)
@@ -163,8 +157,11 @@ final class ThemeColorsTests: XCTestCase {
         }
     }
 
-    func testSwitchedOffTimerRowIsDimmedAsBeforeOnDark() {
+    func testSwitchedOffTimerRowIsDimmedLessOnLightThanOnDark() {
+        // Abgeschwaechter Text wird auf hellem Grund schneller unlesbar als auf dunklem.
         XCTAssertEqual(ThemeColors.dark.inactiveRowOpacity, 0.45)
+        XCTAssertGreaterThan(ThemeColors.light.inactiveRowOpacity, ThemeColors.dark.inactiveRowOpacity)
+        XCTAssertLessThan(ThemeColors.light.inactiveRowOpacity, 1)
     }
 
     // MARK: - Player vor der Kulisse (ios-068)

@@ -132,8 +132,8 @@ final class WCAGContrastTests: XCTestCase {
     }
 
     /// Body-Text-relevante interactive/error-Kombinationen mit 4.5:1.
-    /// `interactive` als Settings-Wert rechts oder als Button-Label braucht
-    /// volle Body-Text-Lesbarkeit.
+    /// `interactive` als Text auf einer Karte und Text auf einem `interactive`-Knopf
+    /// brauchen volle Body-Text-Lesbarkeit.
     private func bodyTextInteractiveChecks(_ palette: ThemeColors) -> [ContrastCheck] {
         [
             ContrastCheck(
