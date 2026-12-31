@@ -2,7 +2,7 @@
 id: shared-149
 title: "Heller Modus: ruhiger Grund, klare Kanten, lesbare Abschnittsüberschriften"
 status:
-  ios: todo
+  ios: in-progress
   android: todo
 phase: 4-Polish
 priority: niedrig
@@ -10,6 +10,8 @@ depends_on: []
 ---
 
 # Ticket shared-149: Heller Modus: ruhiger Grund, klare Kanten, lesbare Abschnittsüberschriften
+
+**Plan**: `dev-docs/tickets/plans/shared-149.md`
 
 ## Was
 
