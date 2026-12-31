@@ -111,25 +111,7 @@ private const val DARK_INACTIVE_ROW_ALPHA = 0.45f
  * CompositionLocal providing the current StillMomentColors.
  * Access via `LocalStillMomentColors.current` in Composables.
  */
-val LocalStillMomentColors = staticCompositionLocalOf {
-    buildStillMomentColors(
-        progress = SmLightProgress,
-        controlTrack = SmLightControlTrack,
-        cardBackground = SmLightCardBackground,
-        cardBorder = SmLightCardBorder,
-        interactive = SmLightInteractive,
-        textPrimary = SmLightTextPrimary,
-        divider = SmLightDivider,
-        playGradientTop = SmLightPlayGradientTop,
-        playGradientBot = SmLightPlayGradientBot,
-        cardShadow = SmLightCardShadow,
-        textOnInteractive = SmLightTextOnInteractive,
-        playheadAccent = SmLightPlayheadAccent,
-        playheadAccentHi = SmLightPlayheadAccentHi,
-        inactiveRowAlpha = LIGHT_INACTIVE_ROW_ALPHA,
-        isDark = false
-    )
-}
+val LocalStillMomentColors = staticCompositionLocalOf { resolveStillMomentColors(darkTheme = false) }
 
 /**
  * Resolve StillMomentColors for the given dark mode state.

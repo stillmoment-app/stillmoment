@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.stillmoment.R
 import com.stillmoment.domain.models.GuidedMeditation
-import com.stillmoment.presentation.ui.theme.ScrollEndGap
 import com.stillmoment.presentation.ui.theme.TextStyle
 import com.stillmoment.presentation.ui.theme.toComposeTextStyle
 import kotlinx.collections.immutable.ImmutableList
@@ -85,7 +84,7 @@ fun SearchResultsList(
             start = 16.dp,
             end = 16.dp,
             top = 4.dp,
-            bottom = ScrollEndGap - MeditationCardMargin
+            bottom = MeditationListEndPadding
         )
     ) {
         item(key = "results-count") {

@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -49,6 +50,8 @@ private const val PRIVACY_URL = "https://stillmoment-app.github.io/stillmoment/p
 /**
  * App-wide settings screen displayed as a tab root.
  * Sections from top to bottom: Appearance, Guided Meditations, Feedback, Info & Legal.
+ *
+ * @param showDebugSection developer tools below the last section; never in a release build.
  */
 @Composable
 fun AppSettingsScreen(
@@ -59,6 +62,7 @@ fun AppSettingsScreen(
     onSoundAttributionsClick: () -> Unit,
     onFontAttributionsClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showDebugSection: Boolean = BuildConfig.DEBUG,
     onDebugTypographyClick: () -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -93,7 +97,7 @@ fun AppSettingsScreen(
                     onFontAttributionsClick = onFontAttributionsClick
                 )
 
-                if (BuildConfig.DEBUG) {
+                if (showDebugSection) {
                     DebugSection(onDebugTypographyClick = onDebugTypographyClick)
                 }
             }
@@ -167,7 +171,7 @@ private fun InfoLegalSection(
         )
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("appSettings.infoLegal"),
             colors = CardDefaults.cardColors(containerColor = colors.cardBackground),
             shape = RoundedCornerShape(12.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),

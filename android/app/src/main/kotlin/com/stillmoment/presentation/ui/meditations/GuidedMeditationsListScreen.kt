@@ -47,7 +47,6 @@ import com.stillmoment.domain.models.GuidedMeditation
 import com.stillmoment.domain.models.GuidedMeditationGroup
 import com.stillmoment.domain.models.LibrarySearchState
 import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
-import com.stillmoment.presentation.ui.theme.ScrollEndGap
 import com.stillmoment.presentation.ui.theme.StillMomentTheme
 import com.stillmoment.presentation.ui.theme.TextStyle
 import com.stillmoment.presentation.ui.theme.WarmGradientBackground
@@ -493,7 +492,7 @@ private fun MeditationsList(
             start = 16.dp,
             end = 16.dp,
             top = 8.dp,
-            bottom = ScrollEndGap - MeditationCardMargin
+            bottom = MeditationListEndPadding
         )
     ) {
         groups.forEach { group ->

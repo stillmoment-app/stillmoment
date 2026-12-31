@@ -37,13 +37,17 @@ import com.stillmoment.R
 import com.stillmoment.domain.models.GuidedMeditation
 import com.stillmoment.presentation.ui.components.PlayButtonCircle
 import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
+import com.stillmoment.presentation.ui.theme.ScrollEndGap
 import com.stillmoment.presentation.ui.theme.StillMomentTheme
 import com.stillmoment.presentation.ui.theme.TextStyle
 import com.stillmoment.presentation.ui.theme.liftedCardShadow
 import com.stillmoment.presentation.ui.theme.toComposeTextStyle
 
-/** Space every meditation card keeps above and below itself; lists subtract it from their end gap. */
-internal val MeditationCardMargin = 4.dp
+/** Space every meditation card keeps above and below itself. */
+private val MeditationCardMargin = 4.dp
+
+/** Bottom padding of lists ending with a meditation card: with its margin it adds up to [ScrollEndGap]. */
+internal val MeditationListEndPadding = ScrollEndGap - MeditationCardMargin
 
 /**
  * List item displaying a single guided meditation.

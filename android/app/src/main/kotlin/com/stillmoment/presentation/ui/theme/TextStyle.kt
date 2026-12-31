@@ -16,8 +16,10 @@ import com.stillmoment.R
  * Enthaelt zwei Cuts (Light + Regular). Italic ist eine eigene Familie
  * ([NewsreaderItalicFontFamily]), damit Compose nicht synthetisch schraegt.
  *
- * Bei aktivem System-Bold-Text wechselt der Cut innerhalb dieser Familie von
- * Light auf Regular — siehe [TextStyle.effectiveWeight].
+ * Bei aktivem System-Bold-Text wechselt der Cut von Light auf Regular. Ausnahme ist
+ * [TextStyle.section] auf hellem Grund: ohne Bold-Text schon Regular, mit Bold-Text
+ * [NewsreaderMediumFontFamily] — siehe [TextStyle.effectiveWeight] und
+ * [TextStyle.effectiveFamily].
  */
 val NewsreaderFontFamily = FontFamily(
     Font(resId = R.font.newsreader_light, weight = FontWeight.Light),
@@ -74,7 +76,8 @@ val GeistFontFamily = FontFamily(
  *
  * @property baseSize Basis-Groesse in sp bei System-Font-Scale 1.0. `sp` skaliert
  *   automatisch mit dem System-Font-Scale-Setting.
- * @property family Schriftfamilie (Newsreader / Newsreader-Italic / Geist).
+ * @property family Grundfamilie (Newsreader / Newsreader-Italic / Geist). Gerendert wird
+ *   [effectiveFamily]: helle Ueberschriften mit Bold-Text nutzen Newsreader Medium.
  * @property weight Grundgewicht. Gerendert wird [effectiveWeight]: Darstellung und
  *   Bold-Text-Setting koennen es anheben.
  * @property style Default-Style (Italic nur bei `.bodyItalic`).

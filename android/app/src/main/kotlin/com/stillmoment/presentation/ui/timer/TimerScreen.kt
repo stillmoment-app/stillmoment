@@ -139,7 +139,7 @@ private fun TimerScreenLayout(
 
         // android-084: Aufteilung wie iOS (`TimerView.idleLayout`) — Headline fix
         // oben, darunter vier gleich wachsende Abstaende zwischen Atemkreis, Liste,
-        // Start-Knopf und unterem Rand. Kein Scrollen, keine Fade-Maske: der
+        // Start-Knopf und unterem Rand. Kein Scrollen: der
         // Knopf ist Teil des Layouts und muss immer ganz sichtbar sein.
         Column(
             modifier = Modifier

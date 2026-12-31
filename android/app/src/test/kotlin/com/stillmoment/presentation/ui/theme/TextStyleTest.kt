@@ -219,7 +219,7 @@ class TextStyleTest {
         fun `Medium cut is reserved for light section headings with bold text`() {
             // Compose rechnet bei "Fetter Text" selbst noch Gewicht dazu und nimmt den
             // schwersten Schnitt der Familie. Laege Medium in der gemeinsamen Familie,
-            // wuerden auch dunkle Ueberschriften und Titel fetter als bisher.
+            // wuerden auch dunkle Ueberschriften und Titel in Medium gerendert.
             TextStyle.entries.forEach { token ->
                 forEachAppearance { bold, isDark ->
                     val family = token.effectiveFamily(bold, isDark) as FontListFontFamily

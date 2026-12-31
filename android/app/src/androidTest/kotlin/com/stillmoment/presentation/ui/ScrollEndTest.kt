@@ -12,7 +12,6 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
@@ -50,11 +49,12 @@ class ScrollEndTest {
                 guidedSettings = GuidedMeditationSettings(),
                 onGuidedSettingsChange = {},
                 onSoundAttributionsClick = {},
-                onFontAttributionsClick = {}
+                onFontAttributionsClick = {},
+                showDebugSection = false
             )
         }
 
-        assertEndGap(composeRule.onNode(hasScrollAction())) { composeRule.onNodeWithText("Typography Reference") }
+        assertEndGap(composeRule.onNode(hasScrollAction())) { composeRule.onNodeWithTag("appSettings.infoLegal") }
     }
 
     @Test
