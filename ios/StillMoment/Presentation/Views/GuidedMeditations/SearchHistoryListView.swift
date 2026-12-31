@@ -57,6 +57,7 @@ struct SearchHistoryListView: View {
                 }
             }
         }
+        .withoutBottomScrollEdgeEffect()
     }
 
     private func historyRow(term: String) -> some View {

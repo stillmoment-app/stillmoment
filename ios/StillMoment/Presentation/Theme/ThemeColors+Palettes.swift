@@ -58,7 +58,10 @@ extension ThemeColors {
         // nowPoint #5A2519 — dunkles Kupferrot, dunkler als die gespielten Balken
         nowPoint: Color(red: 0.353, green: 0.145, blue: 0.098),
         // nowPointGlow rgba(184, 95, 70, 0.40)
-        nowPointGlow: Color(red: 184 / 255, green: 95 / 255, blue: 70 / 255, opacity: 0.40)
+        nowPointGlow: Color(red: 184 / 255, green: 95 / 255, blue: 70 / 255, opacity: 0.40),
+        // sectionHeading #4A2F22 — zwischen textPrimary und textSecondary
+        sectionHeading: Color(red: 0.290, green: 0.184, blue: 0.133),
+        inactiveRowOpacity: 0.78
     )
 
     /// Lifted Warm — Karten heben sich gegen alle drei Gradient-Stops,
@@ -105,6 +108,9 @@ extension ThemeColors {
         // nowPoint #FFE3C2 — warmes Kerzenlicht
         nowPoint: Color(red: 1.000, green: 0.890, blue: 0.761),
         // nowPointGlow rgba(255, 214, 170, 0.60)
-        nowPointGlow: Color(red: 255 / 255, green: 214 / 255, blue: 170 / 255, opacity: 0.60)
+        nowPointGlow: Color(red: 255 / 255, green: 214 / 255, blue: 170 / 255, opacity: 0.60),
+        // sectionHeading #A68A80 (= textSecondary)
+        sectionHeading: Color(red: 0.651, green: 0.541, blue: 0.502),
+        inactiveRowOpacity: 0.45
     )
 }

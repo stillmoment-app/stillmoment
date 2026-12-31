@@ -98,6 +98,16 @@ struct ThemeColors: Equatable, Hashable {
     /// Weicher Schein um den Lichtpunkt; enthaelt schon seine staerkste Deckkraft.
     let nowPointGlow: Color
 
+    // MARK: - Abstufung
+
+    /// Ueberschriften der Abschnitte in Einstellungen und Nachweisen. Hell dunkler als
+    /// `textSecondary`: Die leichte Serifenschrift wirkt auf hellem Grund sonst blass.
+    let sectionHeading: Color
+
+    /// Deckkraft abgeschalteter Zeilen der Timer-Einstellungen. Hell hoeher, weil
+    /// abgeschwaechter Text auf hellem Grund schneller unlesbar wird als auf dunklem.
+    let inactiveRowOpacity: Double
+
     /// Farbe des Schleiers. Stellen und Deckkraefte traegt die Kulisse (`BackdropPicture`).
     var backdropScrim: Color {
         self.backgroundPrimary
@@ -135,13 +145,6 @@ struct ThemeColors: Equatable, Hashable {
 
     var glassSymbol: Color {
         Self.dark.textPrimary
-    }
-
-    // MARK: - Dimming
-
-    /// Deckkraft abgeschalteter Zeilen der Timer-Einstellungen.
-    var inactiveRowOpacity: Double {
-        self == .light ? 0.78 : 0.45
     }
 
     // MARK: - Gradient

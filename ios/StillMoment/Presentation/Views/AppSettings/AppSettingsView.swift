@@ -48,6 +48,7 @@ struct AppSettingsView: View {
                 #endif
             }
             .scrollContentBackground(.hidden)
+            .clippedBetweenBars()
             .screenTitleBar("tab.settings")
         }
         .alert(
@@ -116,7 +117,7 @@ struct AppSettingsView: View {
             .cardRowBackground()
         } header: {
             Text("app.settings.info.header", bundle: .main)
-                .textStyle(.section, color: \.textSecondary)
+                .textStyle(.section, color: \.sectionHeading)
                 .textCase(nil)
         }
     }
@@ -129,7 +130,7 @@ struct AppSettingsView: View {
             self.writeToUsRow
         } header: {
             Text("app.settings.feedback.header", bundle: .main)
-                .textStyle(.section, color: \.textSecondary)
+                .textStyle(.section, color: \.sectionHeading)
                 .textCase(nil)
         }
     }
@@ -216,7 +217,7 @@ struct AppSettingsView: View {
             }
         } header: {
             Text("Debug")
-                .textStyle(.section, color: \.textSecondary)
+                .textStyle(.section, color: \.sectionHeading)
                 .textCase(nil)
         }
     }

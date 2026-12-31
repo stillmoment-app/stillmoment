@@ -60,6 +60,7 @@ struct SearchResultsListView: View {
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .bottomFadeContentInset()
+        .withoutBottomScrollEdgeEffect()
     }
 
     /// „2 von 7 Meditationen" — die Plural-Form richtet sich nach dem Gesamtbestand.
