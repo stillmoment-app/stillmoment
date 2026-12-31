@@ -797,11 +797,6 @@ private fun StillMomentBottomBar(
 ) {
     val theme = LocalStillMomentColors.current
     Box(modifier = modifier.fillMaxWidth()) {
-        HorizontalDivider(
-            color = theme.cardBorder,
-            thickness = 0.5.dp,
-            modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter)
-        )
         NavigationBar(
             containerColor = theme.tabBarBackground,
             contentColor = theme.settingsValueAccent
@@ -840,5 +835,11 @@ private fun StillMomentBottomBar(
                 )
             }
         }
+        // On top of the opaque bar: content the colour of the bar would otherwise merge with it.
+        HorizontalDivider(
+            color = theme.cardBorder,
+            thickness = 0.5.dp,
+            modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter)
+        )
     }
 }

@@ -69,6 +69,7 @@ import com.stillmoment.presentation.ui.components.AutocompleteTextField
 import com.stillmoment.presentation.ui.meditations.components.PlaybackRangeCard
 import com.stillmoment.presentation.ui.meditations.trimeditor.TrimEditorScreen
 import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
+import com.stillmoment.presentation.ui.theme.ScrollEndGap
 import com.stillmoment.presentation.ui.theme.StillMomentTheme
 import com.stillmoment.presentation.ui.theme.TextStyle
 import com.stillmoment.presentation.ui.theme.toComposeTextStyle
@@ -366,7 +367,7 @@ private fun MeditationEditContent(
             .testTag("editSheet.content")
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
-            .padding(bottom = 24.dp)
+            .padding(bottom = ScrollEndGap)
     ) {
         EditSheetSectionHeader(textRes = R.string.guided_meditations_edit_section_info)
         Spacer(modifier = Modifier.height(12.dp))
@@ -534,6 +535,7 @@ private fun GongSection(
                     preview(soundId)
                 },
                 onPreview = preview,
+                modifier = Modifier.testTag("editSheet.gongSounds"),
                 testTagPrefix = "editSheetGong"
             )
         }

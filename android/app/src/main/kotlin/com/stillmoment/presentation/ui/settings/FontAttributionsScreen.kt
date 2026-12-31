@@ -1,6 +1,7 @@
 package com.stillmoment.presentation.ui.settings
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.stillmoment.R
 import com.stillmoment.presentation.ui.components.StillMomentTopAppBar
 import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
+import com.stillmoment.presentation.ui.theme.ScrollEndGap
 import com.stillmoment.presentation.ui.theme.StillMomentTheme
 import com.stillmoment.presentation.ui.theme.TextStyle
 import com.stillmoment.presentation.ui.theme.WarmGradientBackground
@@ -51,10 +53,11 @@ fun FontAttributionsScreen(licenseText: String?, onBack: () -> Unit, modifier: M
             )
 
             Column(
+                verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 8.dp)
+                    .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = ScrollEndGap)
             ) {
                 FontsSection()
                 LicenseSection(licenseText = licenseText)
@@ -122,7 +125,7 @@ private data class FontEntry(val name: String, val maker: String)
 private fun AttributionCard(header: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val colors = LocalStillMomentColors.current
 
-    Column(modifier = modifier.padding(bottom = 16.dp)) {
+    Column(modifier = modifier) {
         Text(
             text = header,
             style = TextStyle.section.toComposeTextStyle(),

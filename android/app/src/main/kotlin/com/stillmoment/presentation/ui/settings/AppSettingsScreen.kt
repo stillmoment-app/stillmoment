@@ -4,13 +4,12 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,6 +38,7 @@ import com.stillmoment.domain.models.GuidedMeditationSettings
 import com.stillmoment.presentation.ui.components.GeneralSettingsSection
 import com.stillmoment.presentation.ui.components.StillMomentTopAppBar
 import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
+import com.stillmoment.presentation.ui.theme.ScrollEndGap
 import com.stillmoment.presentation.ui.theme.StillMomentTheme
 import com.stillmoment.presentation.ui.theme.TextStyle
 import com.stillmoment.presentation.ui.theme.WarmGradientBackground
@@ -70,24 +70,21 @@ fun AppSettingsScreen(
             )
 
             Column(
+                verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 8.dp)
+                    .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = ScrollEndGap)
             ) {
                 GeneralSettingsSection(
                     selectedAppearanceMode = selectedAppearanceMode,
                     onAppearanceModeChange = onAppearanceModeChange
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
-
                 GuidedMeditationSettingsSection(
                     settings = guidedSettings,
                     onSettingsChange = onGuidedSettingsChange
                 )
-
-                Spacer(modifier = Modifier.height(16.dp))
 
                 FeedbackSection()
 
@@ -97,7 +94,6 @@ fun AppSettingsScreen(
                 )
 
                 if (BuildConfig.DEBUG) {
-                    Spacer(modifier = Modifier.height(16.dp))
                     DebugSection(onDebugTypographyClick = onDebugTypographyClick)
                 }
             }
@@ -111,7 +107,7 @@ fun AppSettingsScreen(
 private fun DebugSection(onDebugTypographyClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = LocalStillMomentColors.current
 
-    Column(modifier = modifier.padding(bottom = 16.dp)) {
+    Column(modifier = modifier) {
         Text(
             text = "Debug",
             style = TextStyle.section.toComposeTextStyle(),
@@ -162,7 +158,7 @@ private fun InfoLegalSection(
     val colors = LocalStillMomentColors.current
     val context = LocalContext.current
 
-    Column(modifier = modifier.padding(bottom = 16.dp)) {
+    Column(modifier = modifier) {
         Text(
             text = stringResource(R.string.app_settings_info_header),
             style = TextStyle.section.toComposeTextStyle(),

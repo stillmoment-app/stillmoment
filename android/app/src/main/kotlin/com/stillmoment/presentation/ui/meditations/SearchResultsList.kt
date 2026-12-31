@@ -25,9 +25,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.stillmoment.R
 import com.stillmoment.domain.models.GuidedMeditation
-import com.stillmoment.presentation.ui.theme.BottomFadeContentInset
+import com.stillmoment.presentation.ui.theme.ScrollEndGap
 import com.stillmoment.presentation.ui.theme.TextStyle
-import com.stillmoment.presentation.ui.theme.bottomFadeMask
 import com.stillmoment.presentation.ui.theme.toComposeTextStyle
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -81,9 +80,13 @@ fun SearchResultsList(
         state = listState,
         modifier = modifier
             .fillMaxSize()
-            .testTag("library.searchResults")
-            .bottomFadeMask(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = BottomFadeContentInset)
+            .testTag("library.searchResults"),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 4.dp,
+            bottom = ScrollEndGap - MeditationCardMargin
+        )
     ) {
         item(key = "results-count") {
             ResultsHeader(count = results.size, totalCount = totalCount)

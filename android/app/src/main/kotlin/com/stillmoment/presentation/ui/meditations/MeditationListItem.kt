@@ -42,6 +42,9 @@ import com.stillmoment.presentation.ui.theme.TextStyle
 import com.stillmoment.presentation.ui.theme.liftedCardShadow
 import com.stillmoment.presentation.ui.theme.toComposeTextStyle
 
+/** Space every meditation card keeps above and below itself; lists subtract it from their end gap. */
+internal val MeditationCardMargin = 4.dp
+
 /**
  * List item displaying a single guided meditation.
  *
@@ -85,7 +88,7 @@ fun MeditationListItem(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = MeditationCardMargin)
             .liftedCardShadow(isDark = isDark, cardShadow = theme.cardShadow, shape = cardShape)
             .semantics { contentDescription = itemDescription },
         colors = CardDefaults.cardColors(

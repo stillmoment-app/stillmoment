@@ -59,7 +59,7 @@ internal fun FeedbackSection(modifier: Modifier = Modifier) {
     val colors = LocalStillMomentColors.current
     var showNoMailAppDialog by remember { mutableStateOf(false) }
 
-    Column(modifier = modifier.padding(bottom = 16.dp)) {
+    Column(modifier = modifier) {
         Text(
             text = stringResource(R.string.app_settings_feedback_header),
             style = TextStyle.section.toComposeTextStyle(),

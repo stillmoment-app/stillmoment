@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,6 +43,7 @@ import com.stillmoment.domain.models.Praxis
 import com.stillmoment.presentation.ui.components.StillMomentTopAppBar
 import com.stillmoment.presentation.ui.theme.DisplayNumeralText
 import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
+import com.stillmoment.presentation.ui.theme.ScrollEndGap
 import com.stillmoment.presentation.ui.theme.StillMomentTheme
 import com.stillmoment.presentation.ui.theme.TextStyle
 import com.stillmoment.presentation.ui.theme.WarmGradientBackground
@@ -91,7 +93,7 @@ fun PreparationTimeSelectionScreen(
 }
 
 @Composable
-private fun PreparationContent(
+internal fun PreparationContent(
     enabled: Boolean,
     seconds: Int,
     onToggle: (Boolean) -> Unit,
@@ -99,10 +101,8 @@ private fun PreparationContent(
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 18.dp)
-            .padding(top = 6.dp, bottom = 28.dp)
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 6.dp, bottom = ScrollEndGap)
     ) {
         item {
             GongCard {
@@ -239,7 +239,7 @@ private fun PreparationSliderCard(seconds: Int, onSecondsChange: (Int) -> Unit, 
     val sliderDescription = stringResource(R.string.accessibility_praxis_editor_preparation_duration)
     val sliderValueDescription = stringResource(R.string.accessibility_preparation_slider_value, seconds)
 
-    GongCard(modifier = modifier) {
+    GongCard(modifier = modifier.testTag("praxis.preparation.sliderCard")) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -295,7 +295,7 @@ private fun PreparationOffHelper(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp)
-            .padding(top = 12.dp, bottom = 4.dp)
+            .padding(top = 12.dp)
     )
 }
 

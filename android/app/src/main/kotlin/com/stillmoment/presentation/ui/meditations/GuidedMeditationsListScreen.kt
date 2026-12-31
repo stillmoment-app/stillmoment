@@ -46,12 +46,11 @@ import com.stillmoment.domain.models.DurationFilter
 import com.stillmoment.domain.models.GuidedMeditation
 import com.stillmoment.domain.models.GuidedMeditationGroup
 import com.stillmoment.domain.models.LibrarySearchState
-import com.stillmoment.presentation.ui.theme.BottomFadeContentInset
 import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
+import com.stillmoment.presentation.ui.theme.ScrollEndGap
 import com.stillmoment.presentation.ui.theme.StillMomentTheme
 import com.stillmoment.presentation.ui.theme.TextStyle
 import com.stillmoment.presentation.ui.theme.WarmGradientBackground
-import com.stillmoment.presentation.ui.theme.bottomFadeMask
 import com.stillmoment.presentation.ui.theme.toComposeTextStyle
 import com.stillmoment.presentation.viewmodel.GuidedMeditationsListUiState
 import com.stillmoment.presentation.viewmodel.GuidedMeditationsListViewModel
@@ -489,10 +488,13 @@ private fun MeditationsList(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .testTag("library.list")
-            .bottomFadeMask(),
-        // shared-094: keep the last card clear of the fade transition.
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = BottomFadeContentInset)
+            .testTag("library.list"),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 8.dp,
+            bottom = ScrollEndGap - MeditationCardMargin
+        )
     ) {
         groups.forEach { group ->
             // Section Header
