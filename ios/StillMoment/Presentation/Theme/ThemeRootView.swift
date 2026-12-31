@@ -41,7 +41,7 @@ struct ThemeRootView<Content: View>: View {
     ///
     /// Bis iOS 18 ist die Leiste damit durchgehend und deckend. Ab iOS 26 zeichnet das
     /// System sie als schwebende Glas-Leiste; scrollende Inhalte enden deshalb mit
-    /// `clippedBetweenBars()` ueber ihr, statt unter ihr durchzuscheinen.
+    /// `scrollsBetweenBars()` ueber ihr, statt unter ihr durchzuscheinen.
     private var tabBarTint: Color {
         self.resolvedColors.tabBarBackground
     }

@@ -47,8 +47,8 @@ struct AppSettingsView: View {
                 self.debugSection
                 #endif
             }
+            .scrollsBetweenBars()
             .scrollContentBackground(.hidden)
-            .clippedBetweenBars()
             .screenTitleBar("tab.settings")
         }
         .alert(

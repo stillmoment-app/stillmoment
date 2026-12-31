@@ -43,8 +43,8 @@ struct PreparationTimeSelectionView: View {
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 6)
-                .padding(.bottom, 28)
             }
+            .scrollsBetweenBars()
         }
         .screenTitleBar("settings.preparationTime.title")
     }
