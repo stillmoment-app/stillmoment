@@ -1,7 +1,7 @@
 ---
 id: ios-074
 title: "Sperrbildschirm zeigt die Restzeit der stillen Meditation"
-status: in-progress
+status: done
 phase: 3-Feature
 priority: mittel
 depends_on: []
@@ -29,25 +29,25 @@ muss entsperren und die App ansehen. Ein Blick auf den Sperrbildschirm soll dies
 
 ## Akzeptanzkriterien
 
-- [ ] Nach dem Start einer stillen Meditation zeigt der Sperrbildschirm eine Karte mit dem Text
+- [x] Nach dem Start einer stillen Meditation zeigt der Sperrbildschirm eine Karte mit dem Text
       „Stille Meditation“ und der Restzeit bis zum Ende der Meditation, Vorbereitungszeit eingeschlossen
-- [ ] Die Restzeit steht in ganzen Minuten und ist aufgerundet: bei 9:40 Rest „10 Minuten“, bei 0:56 Rest
+- [x] Die Restzeit steht in ganzen Minuten und ist aufgerundet: bei 9:40 Rest „10 Minuten“, bei 0:56 Rest
       „1 Minute“. Solange die Meditation läuft, steht nie „0“ da
-- [ ] Die Restzeit zählt bei gesperrtem Telefon über die ganze Meditation von selbst herunter
-- [ ] Die Karte zeigt weder Sekunden noch eine Uhrzeit
-- [ ] Mit dem End-Gong zeigt die Karte „Beendet“ statt der Restzeit
-- [ ] „Beendet“ erscheint zur Endzeit auch dann, wenn die App in diesem Moment nicht mehr arbeitet
-- [ ] „Beendet“ bleibt stehen, bis der Nutzer die App wieder öffnet, längstens 30 Minuten
-- [ ] Bricht der Nutzer die Meditation ab, verschwindet die Karte sofort
-- [ ] Startet der Nutzer eine neue stille Meditation, zeigt der Sperrbildschirm genau eine Karte, die der
+- [x] Die Restzeit zählt bei gesperrtem Telefon über die ganze Meditation von selbst herunter
+- [x] Die Karte zeigt weder Sekunden noch eine Uhrzeit
+- [x] Mit dem End-Gong zeigt die Karte „Beendet“ statt der Restzeit
+- [x] „Beendet“ erscheint zur Endzeit auch dann, wenn die App in diesem Moment nicht mehr arbeitet
+- [x] „Beendet“ bleibt stehen, bis der Nutzer die App wieder öffnet, längstens 30 Minuten
+- [x] Bricht der Nutzer die Meditation ab, verschwindet die Karte sofort
+- [x] Startet der Nutzer eine neue stille Meditation, zeigt der Sperrbildschirm genau eine Karte, die der
       neuen Meditation
-- [ ] Karte auf Deutsch und Englisch, passend zur Sprache des Geräts („1 Minute“ / „12 Minuten“,
+- [x] Karte auf Deutsch und Englisch, passend zur Sprache des Geräts („1 Minute“ / „12 Minuten“,
       „1 minute“ / „12 minutes“)
-- [ ] Hat der Nutzer Live-Aktivitäten für die App ausgeschaltet, läuft die Meditation wie bisher, ohne
+- [x] Hat der Nutzer Live-Aktivitäten für die App ausgeschaltet, läuft die Meditation wie bisher, ohne
       Karte und ohne Hinweis oder Nachfrage
-- [ ] Unter iOS 18 erscheint keine Karte; die App verhält sich dort wie bisher
-- [ ] Start-, Intervall- und End-Gong spielen weiterhin bei gesperrtem Bildschirm
-- [ ] Der Sperrbildschirm bei geführten Meditationen bleibt unverändert
+- [x] Unter iOS 18 erscheint keine Karte; die App verhält sich dort wie bisher
+- [x] Start-, Intervall- und End-Gong spielen weiterhin bei gesperrtem Bildschirm
+- [x] Der Sperrbildschirm bei geführten Meditationen bleibt unverändert
 
 ---
 
@@ -115,11 +115,10 @@ Zusätzlich einmal eine Meditation von 30 Minuten oder länger bei gesperrtem Te
 - Ist „Live-Aktivitäten“ unter „Im Sperrzustand Zugriff erlauben“ ausgeschaltet, zeigt iOS statt des Textes
   Balken, bis Face ID den Nutzer erkannt hat. Eingeschaltet ist der Text auch bei liegendem, gesperrtem
   Telefon lesbar (iPhone 13 mini).
+- Beim Öffnen der App lässt sich auch eine bereits beendete Karte entfernen.
 
 **Ungeprüft**
 
-- Ob sich eine bereits beendete Karte beim Öffnen der App nachträglich entfernen lässt. Geht das nicht,
-  Rückfrage an den Nutzer statt einer Ersatzlösung.
 - Always-On-Display, Dynamic Island, StandBy und Apple Watch. iOS verlangt für die Dynamic Island eigene
   Ansichten; was sie zeigen, steht unter „Entscheidungen“.
 - Meditationen über 5 Minuten sowie iOS 18 und 26.

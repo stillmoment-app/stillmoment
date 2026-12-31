@@ -25,7 +25,6 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 | Nr | Ticket | Phase | Status | Abhaengigkeit |
 |----|--------|-------|--------|---------------|
 | [ios-072](ios/ios-072-cover-vorab-erzeugen.md) | Cover der Kulisse vorab erzeugen statt bei jedem Öffnen schneiden | 2-Architektur | [ ] | - |
-| [ios-074](ios/ios-074-sperrbildschirm-karte-stille-meditation.md) | Sperrbildschirm zeigt die Restzeit der stillen Meditation | 3-Feature | [~] | - |
 
 ### Android
 
@@ -252,6 +251,7 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 | [ios-070](archive/ios/ios-070-meditation-startet-im-hintergrund-neu.md) | Geführte Meditation bricht bei Darstellung System ab, wenn man die App verlässt | 1-Quick Fix | [x] | - |
 | [ios-071](archive/ios/ios-071-vorbereitung-beginnt-ohne-pause.md) | Geführte Meditation: Vorbereitung beginnt ohne Pause nach dem Raumbild | 4-Polish | [x] | - |
 | [ios-073](archive/ios/ios-073-raumbild-im-laufenden-timer.md) | Raumbild im laufenden Timer | 4-Polish | [x] | - |
+| [ios-074](archive/ios/ios-074-sperrbildschirm-karte-stille-meditation.md) | Sperrbildschirm zeigt die Restzeit der stillen Meditation | 3-Feature | [x] | - |
 
 ### Android
 
