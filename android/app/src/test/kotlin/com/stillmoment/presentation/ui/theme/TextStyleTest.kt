@@ -1,10 +1,10 @@
 package com.stillmoment.presentation.ui.theme
 
+import androidx.compose.ui.text.font.FontListFontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Nested
@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test
  * Unit-Tests fuer das Typografie 2.1 Token-System (10 Tokens).
  *
  * Pendant zu iOS' `TextStyleTests.swift`. Friert die Acceptance-Kriterien
- * "Anzahl Tokens", "Family-Mapping", "Bold-Text-Bump" und
- * "Tracking / Uppercase" ein.
+ * "Anzahl Tokens", "Family-Mapping", "Schnitt je Darstellung und Fetter Text"
+ * und "Tracking / Uppercase" ein.
  */
 class TextStyleTest {
 
@@ -69,35 +69,6 @@ class TextStyleTest {
         @Test
         fun `bodyItalic uses Newsreader Italic family`() {
             assertSame(NewsreaderItalicFontFamily, TextStyle.bodyItalic.family)
-        }
-    }
-
-    @Nested
-    inner class WeightMapping {
-
-        @Test
-        fun `serif display tokens use Light weight`() {
-            assertEquals(FontWeight.Light, TextStyle.display.weight)
-            assertEquals(FontWeight.Light, TextStyle.title.weight)
-            assertEquals(FontWeight.Light, TextStyle.screenTitle.weight)
-            assertEquals(FontWeight.Light, TextStyle.section.weight)
-        }
-
-        @Test
-        fun `body uses Regular weight`() {
-            assertEquals(FontWeight.Normal, TextStyle.body.weight)
-        }
-
-        @Test
-        fun `bodyEmphasis uses Geist Medium`() {
-            assertEquals(FontWeight.Medium, TextStyle.bodyEmphasis.weight)
-        }
-
-        @Test
-        fun `caption micro eyebrow use Regular weight`() {
-            assertEquals(FontWeight.Normal, TextStyle.caption.weight)
-            assertEquals(FontWeight.Normal, TextStyle.micro.weight)
-            assertEquals(FontWeight.Normal, TextStyle.eyebrow.weight)
         }
     }
 
@@ -192,85 +163,76 @@ class TextStyleTest {
         }
     }
 
+    /** Schnitt = Familie + Gewicht, abhaengig von Darstellung und "Fetter Text". */
     @Nested
-    inner class BoldTextBump {
+    inner class CutPerAppearanceAndBoldText {
 
         @Test
-        fun `regular legibility returns default family`() {
+        fun `section heading is regular on light and light on dark`() {
+            assertEquals(FontWeight.Normal, TextStyle.section.effectiveWeight(boldTextEnabled = false, isDark = false))
+            assertEquals(FontWeight.Light, TextStyle.section.effectiveWeight(boldTextEnabled = false, isDark = true))
+        }
+
+        @Test
+        fun `bold text makes the section heading one step heavier in both appearances`() {
+            assertEquals(FontWeight.Medium, TextStyle.section.effectiveWeight(boldTextEnabled = true, isDark = false))
+            assertEquals(FontWeight.Normal, TextStyle.section.effectiveWeight(boldTextEnabled = true, isDark = true))
+        }
+
+        @Test
+        fun `other tokens look the same in both appearances`() {
+            // Token: Standard to "Fetter Text". Kursiv hat keinen fetteren Schnitt.
+            val expected = mapOf(
+                TextStyle.display to (FontWeight.Light to FontWeight.Normal),
+                TextStyle.title to (FontWeight.Light to FontWeight.Normal),
+                TextStyle.screenTitle to (FontWeight.Light to FontWeight.Normal),
+                TextStyle.body to (FontWeight.Normal to FontWeight.Medium),
+                TextStyle.bodyEmphasis to (FontWeight.Medium to FontWeight.SemiBold),
+                TextStyle.bodyItalic to (FontWeight.Normal to FontWeight.Normal),
+                TextStyle.caption to (FontWeight.Normal to FontWeight.Medium),
+                TextStyle.micro to (FontWeight.Normal to FontWeight.Medium),
+                TextStyle.eyebrow to (FontWeight.Normal to FontWeight.Medium),
+            )
+            (TextStyle.entries - TextStyle.section).forEach { token ->
+                listOf(false, true).forEach { isDark ->
+                    val (standard, bold) = expected.getValue(token)
+                    assertEquals(standard, token.effectiveWeight(boldTextEnabled = false, isDark = isDark), "$token")
+                    assertEquals(bold, token.effectiveWeight(boldTextEnabled = true, isDark = isDark), "$token bold")
+                    assertSame(token.family, token.effectiveFamily(boldTextEnabled = true, isDark = isDark), "$token")
+                }
+            }
+        }
+
+        @Test
+        fun `every cut comes from a bundled font instead of a stand-in`() {
+            // Fehlt der Schnitt in der Familie, nimmt Compose stillschweigend den naechsten.
             TextStyle.entries.forEach { token ->
-                assertSame(
-                    token.family,
-                    token.effectiveFamily(boldTextEnabled = false),
-                    "$token: default family should be returned without bold"
-                )
+                forEachAppearance { bold, isDark ->
+                    val family = token.effectiveFamily(bold, isDark) as FontListFontFamily
+                    val weight = token.effectiveWeight(bold, isDark)
+                    assertTrue(family.fonts.any { it.weight == weight }, "$token bold=$bold dark=$isDark: $weight")
+                }
             }
         }
 
         @Test
-        fun `regular legibility returns default weight`() {
+        fun `Medium cut is reserved for light section headings with bold text`() {
+            // Compose rechnet bei "Fetter Text" selbst noch Gewicht dazu und nimmt den
+            // schwersten Schnitt der Familie. Laege Medium in der gemeinsamen Familie,
+            // wuerden auch dunkle Ueberschriften und Titel fetter als bisher.
             TextStyle.entries.forEach { token ->
-                assertEquals(
-                    token.weight,
-                    token.effectiveWeight(boldTextEnabled = false),
-                    "$token: default weight should be returned without bold"
-                )
+                forEachAppearance { bold, isDark ->
+                    val family = token.effectiveFamily(bold, isDark) as FontListFontFamily
+                    val hasMediumSerif = family !== GeistFontFamily &&
+                        family.fonts.any { it.weight == FontWeight.Medium }
+                    val isLightBoldHeading = token == TextStyle.section && bold && !isDark
+                    assertEquals(isLightBoldHeading, hasMediumSerif, "$token bold=$bold dark=$isDark")
+                }
             }
         }
 
-        @Test
-        fun `bold bumps Geist Regular body to Medium`() {
-            assertEquals(FontWeight.Medium, TextStyle.body.effectiveWeight(boldTextEnabled = true))
-            assertEquals(FontWeight.Medium, TextStyle.caption.effectiveWeight(boldTextEnabled = true))
-            assertEquals(FontWeight.Medium, TextStyle.micro.effectiveWeight(boldTextEnabled = true))
-            assertEquals(FontWeight.Medium, TextStyle.eyebrow.effectiveWeight(boldTextEnabled = true))
-        }
-
-        @Test
-        fun `bold bumps Geist Medium bodyEmphasis to SemiBold`() {
-            assertEquals(
-                FontWeight.SemiBold,
-                TextStyle.bodyEmphasis.effectiveWeight(boldTextEnabled = true)
-            )
-        }
-
-        @Test
-        fun `bold bumps Newsreader Light to Regular`() {
-            assertEquals(FontWeight.Normal, TextStyle.display.effectiveWeight(boldTextEnabled = true))
-            assertEquals(FontWeight.Normal, TextStyle.title.effectiveWeight(boldTextEnabled = true))
-            assertEquals(FontWeight.Normal, TextStyle.screenTitle.effectiveWeight(boldTextEnabled = true))
-            assertEquals(FontWeight.Normal, TextStyle.section.effectiveWeight(boldTextEnabled = true))
-        }
-
-        @Test
-        fun `bold keeps Italic Italic`() {
-            assertEquals(FontStyle.Italic, TextStyle.bodyItalic.style)
-            // Italic-Cut wechselt nicht das Style-Flag — die Familie bleibt Italic.
-            assertSame(
-                NewsreaderItalicFontFamily,
-                TextStyle.bodyItalic.effectiveFamily(boldTextEnabled = true)
-            )
-        }
-
-        @Test
-        fun `bold differs from regular weight for affected tokens`() {
-            val affected = listOf(
-                TextStyle.body,
-                TextStyle.bodyEmphasis,
-                TextStyle.caption,
-                TextStyle.micro,
-                TextStyle.eyebrow,
-                TextStyle.display,
-                TextStyle.title,
-                TextStyle.screenTitle,
-                TextStyle.section,
-            )
-            affected.forEach { token ->
-                assertNotEquals(
-                    token.weight,
-                    token.effectiveWeight(boldTextEnabled = true),
-                    "$token weight should change with bold text"
-                )
-            }
+        private fun forEachAppearance(check: (bold: Boolean, isDark: Boolean) -> Unit) {
+            listOf(false, true).forEach { bold -> listOf(false, true).forEach { isDark -> check(bold, isDark) } }
         }
     }
 }

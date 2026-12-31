@@ -25,6 +25,17 @@ val NewsreaderFontFamily = FontFamily(
 )
 
 /**
+ * Newsreader Medium — nur fuer [TextStyle.section] auf hellem Grund bei „Fetter Text".
+ *
+ * Eigene Familie, weil Compose bei „Fetter Text" selbst 300 auf das angeforderte Gewicht
+ * rechnet und dann den schwersten Schnitt der Familie nimmt: In [NewsreaderFontFamily]
+ * wuerde Medium auch Titel und dunkle Ueberschriften fetter machen.
+ */
+val NewsreaderMediumFontFamily = FontFamily(
+    Font(resId = R.font.newsreader_medium, weight = FontWeight.Medium),
+)
+
+/**
  * Newsreader Italic — eigene Familie, damit der Italic-Schnitt aus dem
  * Bundle gewaehlt wird statt einer synthetischen Schraegstellung der Roman-
  * Glyphen.
@@ -64,8 +75,8 @@ val GeistFontFamily = FontFamily(
  * @property baseSize Basis-Groesse in sp bei System-Font-Scale 1.0. `sp` skaliert
  *   automatisch mit dem System-Font-Scale-Setting.
  * @property family Schriftfamilie (Newsreader / Newsreader-Italic / Geist).
- * @property weight Default-Gewicht. Bei aktivem Bold-Text-Setting wird der
- *   Cut ueber [effectiveWeight] eine Stufe schwerer gemappt.
+ * @property weight Grundgewicht. Gerendert wird [effectiveWeight]: Darstellung und
+ *   Bold-Text-Setting koennen es anheben.
  * @property style Default-Style (Italic nur bei `.bodyItalic`).
  * @property tracking Letter-Spacing. Default 0; nur Tokens mit bewusstem
  *   Tracking-Bedarf weichen ab.
@@ -110,7 +121,7 @@ enum class TextStyle(
         uppercase = false,
     ),
 
-    /** Newsreader Light, .title3-Basis — List-Section-Title, Dialog-Title. */
+    /** Newsreader Light, auf hellem Grund Regular, .title3-Basis — List-Section-Title, Dialog-Title. */
     section(
         baseSize = 20.sp,
         family = NewsreaderFontFamily,
@@ -181,21 +192,21 @@ enum class TextStyle(
     );
 
     /**
-     * Effektives Gewicht bei aktivem System-Bold-Text-Setting.
+     * Gewicht des Schnitts, in dem der Token gerendert wird.
      *
-     * Mapping (analog iOS `LegibilityWeight.bold`):
-     * - Geist Regular → Geist Medium
-     * - Geist Medium → Geist SemiBold
-     * - Newsreader Light → Newsreader Regular
-     * - Italic bleibt Italic
+     * [section] steht auf hellem Grund in Regular: Duenne dunkle Striche wirken auf Hell
+     * schmaler als helle auf Dunkel, die kleine Ueberschrift wird sonst blass.
+     *
+     * Bei „Fetter Text" in den Bedienungshilfen ist es der naechstschwerere Schnitt. Kursiv
+     * bleibt kursiv: Einen fetteren Schnitt gibt es im Bundle nicht.
      */
-    fun effectiveWeight(boldTextEnabled: Boolean): FontWeight {
-        if (!boldTextEnabled) return weight
-        return when (this) {
-            body, caption, micro, eyebrow -> FontWeight.Medium
-            bodyEmphasis -> FontWeight.SemiBold
-            display, title, screenTitle, section -> FontWeight.Normal
-            bodyItalic -> FontWeight.Normal
+    fun effectiveWeight(boldTextEnabled: Boolean, isDark: Boolean): FontWeight {
+        val base = if (this == section && !isDark) FontWeight.Normal else weight
+        if (!boldTextEnabled || this == bodyItalic) return base
+        return when (base) {
+            FontWeight.Light -> FontWeight.Normal
+            FontWeight.Normal -> FontWeight.Medium
+            else -> FontWeight.SemiBold
         }
     }
 
@@ -211,20 +222,11 @@ enum class TextStyle(
     fun applyCase(text: String): String = if (uppercase) text.uppercase() else text
 
     /**
-     * Effektive Familie bei aktivem System-Bold-Text-Setting.
-     *
-     * Familie wechselt **nicht** zwischen Cuts derselben Familie. Newsreader
-     * (Light + Regular) und Geist (Light, Regular, Medium, SemiBold) sind als
-     * `FontFamily` mit mehreren Cuts gebaut — Compose waehlt den passenden
-     * Cut anhand des effektiven [FontWeight]s. `bodyItalic` bleibt in der
-     * Italic-Familie, damit der Italic-Schnitt nicht durch einen Roman-Schnitt
-     * ersetzt wird.
-     *
-     * Bewusst als Funktion (statt direktes `family`-Lookup), damit zukuenftige
-     * Familien-Wechsel an einer Stelle ergaenzbar bleiben.
+     * Familie, aus der Compose den Schnitt fuer [effectiveWeight] nimmt. Nur helle
+     * Abschnittsueberschriften bei „Fetter Text" wechseln, siehe [NewsreaderMediumFontFamily].
      */
-    @Suppress("UNUSED_PARAMETER")
-    fun effectiveFamily(boldTextEnabled: Boolean): FontFamily = family
+    fun effectiveFamily(boldTextEnabled: Boolean, isDark: Boolean): FontFamily =
+        if (this == section && boldTextEnabled && !isDark) NewsreaderMediumFontFamily else family
 }
 
 // endregion

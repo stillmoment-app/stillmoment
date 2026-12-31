@@ -2,13 +2,16 @@ package com.stillmoment.presentation.ui.debug
 
 import android.content.res.Configuration
 import android.os.Build
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,10 +42,15 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.stillmoment.presentation.ui.components.StillMomentTopAppBar
 import com.stillmoment.presentation.ui.theme.GeistFontFamily
+import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
 import com.stillmoment.presentation.ui.theme.NewsreaderFontFamily
 import com.stillmoment.presentation.ui.theme.NewsreaderItalicFontFamily
+import com.stillmoment.presentation.ui.theme.NewsreaderMediumFontFamily
 import com.stillmoment.presentation.ui.theme.TextStyle
 import com.stillmoment.presentation.ui.theme.WarmGradientBackground
+import com.stillmoment.presentation.ui.theme.isBoldTextEnabled
+import com.stillmoment.presentation.ui.theme.resolveColorScheme
+import com.stillmoment.presentation.ui.theme.resolveStillMomentColors
 import com.stillmoment.presentation.ui.theme.toComposeTextStyle
 
 private const val BOLD_TEXT_ADJUSTMENT = 300
@@ -50,7 +58,7 @@ private const val BOLD_TEXT_ADJUSTMENT = 300
 private val FONT_SCALE_STOPS = listOf(0.85f, 1.0f, 1.3f, 1.6f, 2.0f)
 
 /**
- * Debug-Werkzeug: zeigt alle 10 Typografie-Tokens nebeneinander an, mit Picker
+ * Debug-Werkzeug: zeigt alle 10 Typografie-Tokens auf hellem und dunklem Grund, mit Picker
  * fuer den System-Font-Scale und Toggle fuer das Bold-Text-Setting. Hilft beim
  * visuellen Tuning, ohne durch die echte App navigieren zu muessen.
  *
@@ -99,7 +107,7 @@ fun DebugTypographyReferenceScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     items(TextStyle.entries) { token ->
-                        TokenRow(token = token, boldTextOn = boldTextOn)
+                        TokenRow(token = token)
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
                             modifier = Modifier.padding(horizontal = 12.dp),
@@ -189,24 +197,26 @@ private fun BoldTextRow(boldTextOn: Boolean, onBoldTextChange: (Boolean) -> Unit
 }
 
 @Composable
-private fun TokenRow(token: TextStyle, boldTextOn: Boolean) {
+private fun TokenRow(token: TextStyle) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        TokenSpecRow(token = token, boldTextOn = boldTextOn)
+        TokenSpecRow(token = token)
         Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = sampleText(token),
-            style = token.toComposeTextStyle(),
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            listOf(false, true).forEach { isDark ->
+                CompositionLocalProvider(LocalStillMomentColors provides resolveStillMomentColors(isDark)) {
+                    SampleCell(token = token, modifier = Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun TokenSpecRow(token: TextStyle, boldTextOn: Boolean) {
+private fun TokenSpecRow(token: TextStyle) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top,
@@ -218,24 +228,49 @@ private fun TokenSpecRow(token: TextStyle, boldTextOn: Boolean) {
             modifier = Modifier.weight(1f),
         )
         Text(
-            text = specDescription(token, boldTextOn),
+            text = "${token.baseSize.value.toInt()}sp",
             style = TextStyle.micro.toComposeTextStyle().copy(fontFamily = FontFamily.Monospace),
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
-private fun specDescription(token: TextStyle, boldTextOn: Boolean): String {
-    val effectiveWeight = token.effectiveWeight(boldTextOn)
-    val familyName = when (token.effectiveFamily(boldTextOn)) {
-        NewsreaderFontFamily -> "Newsreader"
+/** Probe in der Darstellung aus [LocalStillMomentColors], darunter der Schnitt, in dem sie gesetzt ist. */
+@Composable
+private fun SampleCell(token: TextStyle, modifier: Modifier = Modifier) {
+    val isDark = LocalStillMomentColors.current.isDark
+    val palette = resolveColorScheme(isDark)
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = modifier
+            .background(palette.surfaceVariant)
+            .padding(12.dp),
+    ) {
+        Text(
+            text = sampleText(token),
+            style = token.toComposeTextStyle(),
+            color = palette.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = cutDescription(token, boldTextOn = isBoldTextEnabled(), isDark = isDark),
+            style = TextStyle.micro.toComposeTextStyle().copy(fontFamily = FontFamily.Monospace),
+            color = palette.onSurfaceVariant,
+        )
+    }
+}
+
+/** Schnitt aus derselben Abfrage, mit der [toComposeTextStyle] rendert. */
+private fun cutDescription(token: TextStyle, boldTextOn: Boolean, isDark: Boolean): String {
+    val familyName = when (token.effectiveFamily(boldTextOn, isDark)) {
+        NewsreaderFontFamily, NewsreaderMediumFontFamily -> "Newsreader"
         NewsreaderItalicFontFamily -> "NewsreaderItalic"
         GeistFontFamily -> "Geist"
         else -> "?"
     }
-    return "${token.baseSize.value.toInt()}sp · $familyName · w=${effectiveWeight.weight}"
+    return "$familyName · w=${token.effectiveWeight(boldTextOn, isDark).weight}"
 }
 
 private fun sampleText(token: TextStyle): String = when (token) {
