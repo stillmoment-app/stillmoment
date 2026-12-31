@@ -49,7 +49,7 @@ Begriffe nach `codebase-design`: Modul, Schnittstelle, Naht, Tiefe.
 
 **Android:** dasselbe Modul mit kleinerer Aufgabe, weil dort nichts unter Leisten durchläuft: eine Konstante `ScrollEndGap` in `ui/theme` als unteres `contentPadding` aller genannten Listen; `BottomFadeMask.kt` entfällt. Scroll-Container reichen bis an die Kante (kein äußeres Padding, das den Inhalt mitten auf dem Grund abschneidet).
 
-**Verworfen:** Die drei Modifier einzeln an allen zwölf Stellen nachtragen – erfüllt die Kriterien, lässt aber die Ursache der Abweichungen bestehen.
+**Verworfen:** Die drei Modifier einzeln an allen elf Stellen nachtragen – erfüllt die Kriterien, lässt aber die Ursache der Abweichungen bestehen.
 
 ### 2. Eine Funktion für den Schnitt einer Rolle
 
@@ -135,13 +135,13 @@ Pfade relativ zu `ios/StillMoment/` bzw. `ios/StillMomentTests/`.
 4. AK-10: bestehende Tests `testTimerTextIsReadableInFrontOfTheSky`, `testNowPointStandsOutFromTheWallInBothAppearances`, `testGlassButtonSymbolIsReadableOnEveryFloor` laufen lassen – der Schleier vor dem Himmel nutzt `backgroundPrimary` und hat sich mit der Palette geändert. Schlägt einer fehl: nicht die Kulissenfarben ändern, sondern an den Auftraggeber melden.
 
 **A3 – Karten-Schatten**
-`LiftedCardShadow` nimmt den Ton aus `theme.cardShadow`. Kein eigener Test (reine Farbwirkung); `cardShadow` hell ≠ transparent als Zusicherung in `ThemeColorsTests`.
+`LiftedCardShadow` nimmt den Ton aus `theme.cardShadow`. Kein eigener Test (reine Farbwirkung).
 
 **A4 – Klare Kante und Listenende (AK-6, AK-7)**
 1. Rot: `ScrollEndUITests` – Bibliothek (mit Testdaten gefüllt), Einstellungen, Klang-Nachweise und Gong-Auswahl ans Ende scrollen; die Unterkante des letzten Elements liegt über der Oberkante der Tab-Leiste, und der Abstand ist auf allen vier Screens gleich (Toleranz 1 pt).
-2. Grün: `scrollsBetweenBars()` nach Entscheidung 1, alle zwölf Stellen umstellen.
+2. Grün: `scrollsBetweenBars()` nach Entscheidung 1, alle elf Stellen umstellen.
 3. Messen: `List` (Bibliothek, Suchergebnisse, drei Einstellungs-Screens) bringt eigenen Abstand unter der letzten Gruppe mit, `ScrollView` (Suchverlauf, vier Unterseiten) nicht. Weicht der sichtbare Abstand ab, gleicht das Modul das intern aus (eine Konstante je Container-Art, Aufrufer merken nichts).
-4. Manuell (AK-6 lässt sich nicht automatisch prüfen): iOS 26 und iOS 17.5 im Simulator, hell und dunkel, alle zwölf Screens nach „Manueller Test" im Ticket.
+4. Manuell (AK-6 lässt sich nicht automatisch prüfen): iOS 26 und iOS 17.5 im Simulator, hell und dunkel, alle elf Screens nach „Manueller Test" im Ticket.
 
 **A5 – Mond (AK-8)**
 1. `MoonColors` herausziehen; Test: dunkle Mondfarben unverändert, helle Scheibe und Schatten unterscheiden sich mit mindestens 3:1 (die Phase bleibt ablesbar).
@@ -167,12 +167,12 @@ Pfade relativ zu `android/app/src/main/kotlin/com/stillmoment/presentation/` bzw
 | `ui/theme/Color.kt` | Presentation | Anpassen | helle Rohwerte = iOS; dunkle unverändert |
 | `ui/theme/Theme.kt` | Presentation | Erweitern | Feld `inactiveRowAlpha` (hell 0,78, dunkel 0,45) – an beiden Stellen, die die helle Palette bauen (Default des CompositionLocal und `resolveStillMomentColors`) |
 | `ui/timer/components/IdleSettingsList.kt` | Presentation | Anpassen | `DIMMED_ALPHA` entfällt, Wert aus dem Theme |
-| `ui/theme/TextStyle.kt`, `TextStyleModifier.kt` | Presentation | Refactoring | `effectiveWeight(boldTextEnabled, isDark)`; Newsreader-Familie um Medium ergänzt |
+| `ui/theme/TextStyle.kt`, `TextStyleModifier.kt` | Presentation | Refactoring | `effectiveWeight(boldTextEnabled, isDark)`; Medium in eigener Familie (`effectiveFamily`), damit nur helle Abschnittsüberschriften ihn bekommen |
 | `res/font/newsreader_medium.ttf` | Ressource | Neu | Kopie von `ios/StillMoment/Resources/Fonts/Newsreader16pt-Medium.ttf` (gleiche Lizenz, Schrift-Nachweise decken sie ab) |
 | `ui/theme/Typography.kt` | Presentation | Prüfen | `title*`-Slots auf `section` sind statisch; nur anfassen, wenn eine Abschnittsüberschrift darüber statt über den Token gerendert wird |
 | `ui/debug/DebugTypographyReferenceScreen.kt` | Presentation | Erweitern | `specDescription` und Beispiel nutzen dieselbe Abfrage mit der Darstellung der jeweiligen Zelle |
 | `ui/theme/BottomFadeMask.kt` | Presentation | Löschen | ersetzt durch `ScrollEndGap` (neue Datei `ui/theme/ScrollEnd.kt`) |
-| `ui/meditations/GuidedMeditationsListScreen.kt`, `SearchResultsList.kt`, `SearchHistoryList.kt` | Presentation | Anpassen | Maske weg, `contentPadding(bottom = ScrollEndGap)` |
+| `ui/meditations/GuidedMeditationsListScreen.kt`, `SearchResultsList.kt`, `SearchHistoryList.kt`, `MeditationEditSheet.kt` | Presentation | Anpassen | Maske weg; Scroll-Inhalt endet mit `ScrollEndGap` |
 | `ui/settings/AppSettingsScreen.kt`, `SoundAttributionsScreen.kt`, `FontAttributionsScreen.kt` | Presentation | Anpassen | Ende des Scroll-Inhalts mit `ScrollEndGap`; oberes Padding in den Scroll-Inhalt |
 | `ui/timer/SelectGongScreen.kt`, `SelectBackgroundSoundScreen.kt`, `PreparationTimeSelectionScreen.kt`, `IntervalGongsEditorScreen.kt` | Presentation | Anpassen | äußeres `padding(bottom = 28.dp)` wird `contentPadding`; oberes Padding ebenso |
 | `navigation/NavGraph.kt` (`StillMomentBottomBar`) | Presentation | Prüfen/Anpassen | Trennlinie liegt in der `Box` unter der deckenden Leiste und ist vermutlich verdeckt; für die klare Kante über der Leiste sichtbar machen |
@@ -206,7 +206,7 @@ Am Emulator (API 31+) mit eingeschaltetem „Fetter Text" die Debug-Übersicht a
 
 **B5 – Klare Kante und Listenende (AK-6, AK-7)**
 1. Rot: UI-Tests – ans Ende gescrollt steht die letzte Zeile vollständig im sichtbaren Bereich, mit gleichem Abstand zur Unterkante des Scroll-Bereichs auf Bibliothek, Einstellungen und einer Timer-Unterseite.
-2. Grün: `ScrollEndGap = 28.dp`, Maske entfernen, alle zehn Screens umstellen; Trennlinie über der Tab-Leiste prüfen.
+2. Grün: `ScrollEndGap = 28.dp`, Maske entfernen, alle elf Screens umstellen, auch das Bearbeiten einer Meditation (`MeditationEditSheet`); Trennlinie über der Tab-Leiste prüfen.
 3. Manuell: alle Screens hell und dunkel am Emulator.
 
 **B6 – Mond und Previews (AK-8)**

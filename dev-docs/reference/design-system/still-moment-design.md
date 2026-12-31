@@ -129,7 +129,7 @@ ausschließlich semantische Rollen, nie direkte Werte. Das Theme kommt reaktiv �
 
 ### Opacity-Skala
 
-`overlay .20` · `shadow .30` · `secondary .50` · `tertiary .70` · `cardShadow .08`
+`overlay .20` · `shadow .30` · `secondary .50` · `tertiary .70`
 
 Alle Text-auf-Hintergrund-Kombinationen erfüllen **WCAG 2.1 AA** (automatisiert getestet in
 `WCAGContrastTests.swift`).

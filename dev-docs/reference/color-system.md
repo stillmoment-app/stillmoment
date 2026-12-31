@@ -90,7 +90,7 @@ Definiert in `ThemeColors.swift`, Werte in `ThemeColors+Palettes.swift`:
 | `.accentBackground` | Dekorativer Akzent-Hintergrund |
 | `.cardBorder` | Card-Rahmen, 0.5pt (Light: zarter Erdton, Dark: aufgehellt) |
 | `.cardShadow` | Schattenton gehobener Karten und Pillen (Dark: clear) |
-| `.inactiveRowOpacity` | Keine Farbe, sondern die Deckkraft abgeschalteter Zeilen der Timer-Einstellungen (Light 0.78, Dark 0.45) |
+| `.inactiveRowOpacity` | Keine Farbe, sondern die Deckkraft abgeschalteter Zeilen der Timer-Einstellungen (Light 0.78, Dark 0.45; Android `inactiveRowAlpha`) |
 | `.error` | Fehlermeldungen |
 | `.backdropAccent` | Akzent vor der Kulisse: im Player Lehrer, gespielter Teil von Fortschrittslinie und Wellenform; im Timer die Moduszeile der Vorbereitung (nur iOS) |
 | `.backdropTextSmall` | Kleine Schrift und Schliessen-Knopf vor dem Himmelsbild des laufenden Timers (nur iOS) |
@@ -139,7 +139,7 @@ Die Tokens, Schriften, Groessen und das Bold-Text-Mapping stehen in der Design-R
 - **iOS:** `TextStyle` in `TextStyle.swift`, angewendet ueber `.textStyle(_:monospacedDigits:color:)` aus `View+TextStyle.swift`. Der Modifier setzt Font (Dynamic Type ueber `relativeTo:`), Tracking und Casing. Die Farbe setzt er nur, wenn `color:` uebergeben wird. Fuer Timer- und Dial-Ziffern (`display`, container-relativ) gibt es `DisplayNumeral.swift`.
 - **Android:** `TextStyle` in `presentation/ui/theme/TextStyle.kt`, angewendet ueber `TextStyle.xxx.toComposeTextStyle()` aus `TextStyleModifier.kt` (Import oft als `TextToken`, weil der Name mit Compose kollidiert). `Typography.kt` bindet die Material-Slots an die Tokens, `DisplayNumeral.kt` ist das Gegenstueck fuer die Ziffern.
 - **Hierarchie ueber Farbe, nicht ueber Tokens:** Sekundaerer Text ist derselbe Token mit `color: \.textSecondary`.
-- **Bold Text** wird im Token selbst behandelt (iOS `effectiveFontName(legibility:colorScheme:)`, Android `effectiveWeight`). Views muessen nichts tun.
+- **Bold Text** wird im Token selbst behandelt (iOS `effectiveFontName(legibility:colorScheme:)`, Android `effectiveWeight` und `effectiveFamily`, beide je Darstellung). Views muessen nichts tun.
 
 ```swift
 .textStyle(.body, color: \.textPrimary)
@@ -202,12 +202,12 @@ Getestete Kombinationen pro Palette:
 | textSecondary / backgroundPrimary | 4.5 |
 | textSecondary / backgroundSecondary | 4.5 |
 | textSecondary / cardBackground | 4.5 |
-| textPrimary, textSecondary / accentBackground (nur Light, nur iOS) | 4.5 |
+| textPrimary, textSecondary / accentBackground (nur Light) | 4.5 |
 | textOnInteractive / interactive | 4.5 |
 | interactive / cardBackground | 4.5 |
 | interactive / backgroundPrimary | 3.0 |
 | interactive / backgroundSecondary | 3.0 |
-| interactive / accentBackground (nur iOS) | 3.0 |
+| interactive / accentBackground | 3.0 |
 | error / backgroundPrimary | 4.5 |
 | controlTrack / cardBackground | 3.0 |
 
@@ -274,6 +274,8 @@ var body: some View {
 ```
 
 **Scrollende Screens (iOS):** `scrollsBetweenBars()` laesst den Inhalt mit klarer Kante unter dem Kopfbereich und ueber der Tab-Leiste enden, ohne den Schleier von iOS 26, und haelt unter der letzten Zeile ueberall denselben Abstand. Der Aufruf steht direkt an `List`, `Form` oder `ScrollView`, vor allen anderen Modifiern; eigenes unteres Padding entfaellt.
+
+**Scrollende Screens (Android):** Der Scroll-Inhalt endet mit `ScrollEndGap` (`presentation/ui/theme/ScrollEnd.kt`) als unterem `contentPadding` bzw. als Padding hinter `verticalScroll`, nicht als Padding am Container. Bringt die letzte Zeile eigenen Rand mit, wird er abgezogen.
 
 **Ausnahme Kulisse (nur iOS):** Der Player einer gefuehrten Meditation und der laufende Timer zeigen statt des Verlaufs ihre Kulisse (`BackdropView`); die Abschlussansicht steht wieder auf dem Verlauf.
 
