@@ -23,7 +23,7 @@ enum TextStyle: CaseIterable {
     case title
     /// Newsreader Light, .title-Basis — Screen-Header (Large-Title, Inline-NavBar).
     case screenTitle
-    /// Newsreader Light, .title3-Basis — List-Section-Title, Dialog-Title.
+    /// Newsreader Light, auf hellem Grund Regular, .title3-Basis — List-Section-Title, Dialog-Title.
     case section
     /// Geist Regular, .body-Basis — Standardtext, List-Row-Title, Settings-Label.
     case body
@@ -83,31 +83,6 @@ enum TextStyle: CaseIterable {
         }
     }
 
-    // MARK: - Font-PostScript-Name (Default — ohne Bold-Text-Bump)
-
-    /// PostScript-Name aus dem App-Bundle. Newsreader heisst `Newsreader16pt-*`
-    /// (16pt-Optical-Size-Variante), Geist heisst schlicht `Geist-*`.
-    /// Bei Bold-Text-Setting wird dieser Name ueber `effectiveFontName(legibility:)`
-    /// auf einen schwereren Cut gemappt.
-    var fontName: String {
-        switch self {
-        case .display,
-             .title,
-             .screenTitle,
-             .section:
-            "Newsreader16pt-Light"
-        case .body,
-             .caption,
-             .micro,
-             .eyebrow:
-            "Geist-Regular"
-        case .bodyEmphasis:
-            "Geist-Medium"
-        case .bodyItalic:
-            "Newsreader16pt-Italic"
-        }
-    }
-
     // MARK: - Tracking
 
     /// Letter-Spacing in pt @ Basis-Groesse. Default 0 — nur Rollen mit bewusstem
@@ -130,47 +105,62 @@ enum TextStyle: CaseIterable {
         self == .eyebrow
     }
 
-    // MARK: - Bold Text Setting (Accessibility)
+    // MARK: - Schnitt
 
-    /// Wenn der User „Fett gedruckter Text" aktiviert, verschieben wir den Cut
-    /// um einen Schritt schwerer — analog zu Apples System-Font-Verhalten.
+    /// PostScript-Name des Schnitts, in dem der Token gerendert wird. Newsreader heisst im
+    /// Bundle `Newsreader16pt-*` (16pt-Optical-Size-Variante), Geist schlicht `Geist-*`.
     ///
-    /// Mapping:
-    /// - Geist Regular → Geist Medium
-    /// - Geist Medium → Geist SemiBold (neu in Typografie 2.1)
-    /// - Newsreader Light → Newsreader Regular
-    /// - Italic bleibt Italic (kein Bold-Italic-Cut im Bundle).
-    func effectiveFontName(legibility: LegibilityWeight?) -> String {
-        guard legibility == .bold else {
-            return self.fontName
-        }
+    /// Bei „Fetter Text" in den Bedienungshilfen ist es der naechstschwerere Schnitt, analog
+    /// zu Apples System-Schrift. Kursiv bleibt kursiv: Einen fetteren Schnitt gibt es im
+    /// Bundle nicht.
+    func effectiveFontName(legibility: LegibilityWeight?, colorScheme: ColorScheme) -> String {
+        let cut = self.baseCut(colorScheme: colorScheme)
+        return (legibility == .bold ? cut.heavier : cut).rawValue
+    }
+
+    /// `.section` steht auf hellem Grund in Regular: Duenne dunkle Striche wirken auf Hell
+    /// schmaler als helle auf Dunkel, die kleine Ueberschrift wird sonst blass.
+    private func baseCut(colorScheme: ColorScheme) -> FontCut {
         switch self {
+        case .display,
+             .title,
+             .screenTitle:
+            .newsreaderLight
+        case .section:
+            colorScheme == .light ? .newsreaderRegular : .newsreaderLight
         case .body,
              .caption,
              .micro,
              .eyebrow:
-            return "Geist-Medium"
+            .geistRegular
         case .bodyEmphasis:
-            return "Geist-SemiBold"
-        case .display,
-             .title,
-             .screenTitle,
-             .section:
-            return "Newsreader16pt-Regular"
+            .geistMedium
         case .bodyItalic:
-            return "Newsreader16pt-Italic"
+            .newsreaderItalic
         }
     }
+}
 
-    // MARK: - Heller Grund
+/// Die Schnitte im Bundle, benannt nach ihrem PostScript-Namen.
+private enum FontCut: String {
+    case newsreaderLight = "Newsreader16pt-Light"
+    case newsreaderRegular = "Newsreader16pt-Regular"
+    case newsreaderMedium = "Newsreader16pt-Medium"
+    case newsreaderItalic = "Newsreader16pt-Italic"
+    case geistRegular = "Geist-Regular"
+    case geistMedium = "Geist-Medium"
+    case geistSemiBold = "Geist-SemiBold"
 
-    /// Wie `effectiveFontName(legibility:)`, aber `.section` steht auf hellem Grund in
-    /// Regular: Duenne dunkle Striche wirken auf Hell schmaler als helle auf Dunkel, die
-    /// kleine Ueberschrift wird sonst blass.
-    func effectiveFontName(legibility: LegibilityWeight?, colorScheme: ColorScheme) -> String {
-        if self == .section, colorScheme == .light {
-            return "Newsreader16pt-Regular"
+    /// Der naechstschwerere Schnitt derselben Schrift; ohne einen solchen derselbe.
+    var heavier: FontCut {
+        switch self {
+        case .newsreaderLight: .newsreaderRegular
+        case .newsreaderRegular,
+             .newsreaderMedium: .newsreaderMedium
+        case .newsreaderItalic: .newsreaderItalic
+        case .geistRegular: .geistMedium
+        case .geistMedium,
+             .geistSemiBold: .geistSemiBold
         }
-        return self.effectiveFontName(legibility: legibility)
     }
 }

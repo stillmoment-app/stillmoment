@@ -115,6 +115,7 @@
 				"Resources/Fonts/Geist-Medium.ttf",
 				"Resources/Fonts/Geist-Regular.ttf",
 				"Resources/Fonts/Newsreader16pt-Light.ttf",
+				"Resources/Fonts/Newsreader16pt-Medium.ttf",
 				"Resources/Fonts/Newsreader16pt-Regular.ttf",
 			);
 			target = CA2BA7202F648EB500400927 /* StillMomentShareExtension */;
