@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.stillmoment.domain.models.MeditationPhase
 import com.stillmoment.presentation.ui.common.RingMetrics
 import com.stillmoment.presentation.ui.theme.StillMomentTheme
+import com.stillmoment.presentation.ui.theme.WarmGradientBackground
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -188,11 +189,14 @@ private fun PlayerRingPlayingPreview() {
     }
 }
 
-@Preview(name = "PlayerRing - Pre-Roll", showBackground = true, backgroundColor = 0xFFFFE3D6)
+@Preview(name = "PlayerRing - Pre-Roll")
 @Composable
 private fun PlayerRingPreRollPreview() {
     StillMomentTheme {
-        PlayerRing(phase = MeditationPhase.PreRoll, progress = 0f) {}
+        Box {
+            WarmGradientBackground(modifier = Modifier.matchParentSize())
+            PlayerRing(phase = MeditationPhase.PreRoll, progress = 0f) {}
+        }
     }
 }
 

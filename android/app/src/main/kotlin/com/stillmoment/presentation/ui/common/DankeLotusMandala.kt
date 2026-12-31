@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
 import com.stillmoment.presentation.ui.theme.StillMomentTheme
+import com.stillmoment.presentation.ui.theme.WarmGradientBackground
 
 /**
  * Statisches Doppel-Lotus-Mandala fuer den Danke-Screen (shared-097).
@@ -196,12 +197,8 @@ private fun buildPetalPath(shape: LotusPetalShape, scale: Float, center: Offset)
 @Composable
 private fun DankeLotusMandalaLightPreview() {
     StillMomentTheme {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color(0xFFFAEDD9)),
-            contentAlignment = Alignment.Center
-        ) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            WarmGradientBackground()
             DankeLotusMandala(modifier = Modifier.size(160.dp))
         }
     }
