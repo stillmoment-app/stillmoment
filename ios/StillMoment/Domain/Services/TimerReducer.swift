@@ -29,7 +29,7 @@ enum TimerReducer {
     ) -> [TimerEffect] {
         switch action {
         case .startPressed:
-            self.reduceStartPressed(selectedMinutes: selectedMinutes)
+            self.reduceStartPressed(selectedMinutes: selectedMinutes, settings: settings)
         case .resetPressed:
             self.reduceResetPressed(timerState: timerState)
         case .preparationFinished:
@@ -42,12 +42,14 @@ enum TimerReducer {
             self.reduceEndGongFinished(timerState: timerState)
         case .intervalGongTriggered:
             self.reduceIntervalGong(settings: settings)
+        case .appBecameActive:
+            self.reduceAppBecameActive(timerState: timerState)
         }
     }
 
     // MARK: - Control Actions
 
-    private static func reduceStartPressed(selectedMinutes: Int) -> [TimerEffect] {
+    private static func reduceStartPressed(selectedMinutes: Int, settings: MeditationSettings) -> [TimerEffect] {
         guard selectedMinutes > 0 else {
             return []
         }
@@ -55,7 +57,8 @@ enum TimerReducer {
         // Background audio never starts here. It starts when the start gong finishes.
         return [
             .activateTimerSession,
-            .startTimer(durationMinutes: selectedMinutes)
+            .startTimer(durationMinutes: selectedMinutes),
+            .showLockScreenCard(sessionSeconds: settings.effectivePreparationSeconds + selectedMinutes * 60)
         ]
     }
 
@@ -63,7 +66,7 @@ enum TimerReducer {
         guard timerState != .idle else {
             return []
         }
-        return [.stopBackgroundAudio, .resetTimer, .clearTimer, .deactivateTimerSession]
+        return [.stopBackgroundAudio, .resetTimer, .clearTimer, .deactivateTimerSession, .removeLockScreenCard]
     }
 
     // MARK: - Timer Update Actions
@@ -92,7 +95,7 @@ enum TimerReducer {
 
     private static func reduceTimerCompleted() -> [TimerEffect] {
         // Keep-alive stays active during endGong — deactivation happens in reduceEndGongFinished
-        [.playCompletionSound, .stopBackgroundAudio]
+        [.playCompletionSound, .stopBackgroundAudio, .finishLockScreenCard]
     }
 
     private static func reduceEndGongFinished(timerState: TimerState) -> [TimerEffect] {
@@ -101,6 +104,24 @@ enum TimerReducer {
         }
 
         return [.transitionToCompleted, .deactivateTimerSession]
+    }
+
+    // MARK: - App Lifecycle Actions
+
+    /// Whoever opens the app after the end has seen the card. While the meditation still counts
+    /// down, the card stays: the user will lock the phone again. Without a meditation there can
+    /// only be a card of an earlier run, and the launch removes that one.
+    private static func reduceAppBecameActive(timerState: TimerState) -> [TimerEffect] {
+        switch timerState {
+        case .endGong,
+             .completed:
+            [.removeLockScreenCard]
+        case .idle,
+             .preparation,
+             .startGong,
+             .running:
+            []
+        }
     }
 
     // MARK: - Interval Gong Actions

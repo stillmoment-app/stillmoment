@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		02183C555291D03943B53A7F /* TestFixtureSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C073AEA25AA0F7E2113AC77 /* TestFixtureSeeder.swift */; };
 		5AE90EAB7FE6F73BA138E1AE /* test-loving-kindness.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1EDFEE4E80517ACA0D470B9F /* test-loving-kindness.mp3 */; };
+		6B19D622651CE0607DDD5306 /* StillMomentTimerActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 10E5CFB3931E9F1A42836685 /* StillMomentTimerActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		868E6658A0F3DC323D64B9FD /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA235990CCAEA51ACEAE1351 /* Foundation.framework */; };
 		B0CC8D5F347C05127C946658 /* test-body-scan.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = AF3C8B6A5219475808BC5A86 /* test-body-scan.mp3 */; };
 		B29CADCD6AF96B53C144F1E7 /* test-mindful-breathing.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 937FFD32466BE6D2F6151F24 /* test-mindful-breathing.mp3 */; };
@@ -43,6 +44,13 @@
 			remoteGlobalIDString = CABCE91B2EAE3C430059FC11;
 			remoteInfo = StillMoment;
 		};
+		EB82CAE583CC2B809ACA3D26 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CABCE9142EAE3C430059FC11 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 68A5AB15B56E73E4FEC87CD0;
+			remoteInfo = StillMomentTimerActivity;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -53,6 +61,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				CA2BA72B2F648EB500400927 /* StillMomentShareExtension.appex in Embed Foundation Extensions */,
+				6B19D622651CE0607DDD5306 /* StillMomentTimerActivity.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -60,6 +69,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		10E5CFB3931E9F1A42836685 /* StillMomentTimerActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StillMomentTimerActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		1EDFEE4E80517ACA0D470B9F /* test-loving-kindness.mp3 */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = audio.mp3; path = "test-loving-kindness.mp3"; sourceTree = "<group>"; };
 		3C073AEA25AA0F7E2113AC77 /* TestFixtureSeeder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TestFixtureSeeder.swift; sourceTree = "<group>"; };
 		62893F35241ED15678CBAFEB /* test-present-moment.mp3 */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = audio.mp3; path = "test-present-moment.mp3"; sourceTree = "<group>"; };
@@ -78,6 +88,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		9C03B0D72F38923CCDFCA705 /* Exceptions for "StillMomentTimerActivity" folder in "StillMomentTimerActivity" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 68A5AB15B56E73E4FEC87CD0 /* StillMomentTimerActivity */;
+		};
 		CA2BA7302F648EB500400927 /* Exceptions for "StillMomentShareExtension" folder in "StillMomentShareExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -109,6 +126,13 @@
 			);
 			target = CABCE91B2EAE3C430059FC11 /* StillMoment */;
 		};
+		D9D4B303336A6E5683747AE7 /* Exceptions for "StillMoment" folder in "StillMomentTimerActivity" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Infrastructure/Services/TimerActivityAttributes.swift,
+			);
+			target = 68A5AB15B56E73E4FEC87CD0 /* StillMomentTimerActivity */;
+		};
 		SCREENSHOTS123456789ABCDEF /* Exceptions for "StillMoment" folder in "StillMoment-Screenshots" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -119,6 +143,14 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		396883F0FB35D03DE362814E /* StillMomentTimerActivity */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				9C03B0D72F38923CCDFCA705 /* Exceptions for "StillMomentTimerActivity" folder in "StillMomentTimerActivity" target */,
+			);
+			path = StillMomentTimerActivity;
+			sourceTree = "<group>";
+		};
 		CA2BA7222F648EB500400927 /* StillMomentShareExtension */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -133,6 +165,7 @@
 				CABCE91F2EAE3C430059FC11 /* Exceptions for "StillMoment" folder in "StillMoment" target */,
 				SCREENSHOTS123456789ABCDEF /* Exceptions for "StillMoment" folder in "StillMoment-Screenshots" target */,
 				CA2BA7312F648EB500400927 /* Exceptions for "StillMoment" folder in "StillMomentShareExtension" target */,
+				D9D4B303336A6E5683747AE7 /* Exceptions for "StillMoment" folder in "StillMomentTimerActivity" target */,
 			);
 			path = StillMoment;
 			sourceTree = "<group>";
@@ -155,6 +188,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				868E6658A0F3DC323D64B9FD /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9E71AB84ABF384D452BE99C8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -243,6 +283,7 @@
 				CABCE92C2EAE3C440059FC11 /* StillMomentTests */,
 				CABCE9362EAE3C440059FC11 /* StillMomentUITests */,
 				CA2BA7222F648EB500400927 /* StillMomentShareExtension */,
+				396883F0FB35D03DE362814E /* StillMomentTimerActivity */,
 				CABCE91D2EAE3C430059FC11 /* Products */,
 				CA7930B52EC4EBA40070D3BB /* Recovered References */,
 				B200024EC8816B69DFD8CC74 /* Frameworks */,
@@ -258,6 +299,7 @@
 				CABCE9332EAE3C440059FC11 /* StillMomentUITests.xctest */,
 				A05F824B4B9A156546C68F55 /* StillMoment-Screenshots.app */,
 				CA2BA7212F648EB500400927 /* StillMomentShareExtension.appex */,
+				10E5CFB3931E9F1A42836685 /* StillMomentTimerActivity.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -273,6 +315,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		68A5AB15B56E73E4FEC87CD0 /* StillMomentTimerActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 180AEFF0799F9AAE6C06F02F /* Build configuration list for PBXNativeTarget "StillMomentTimerActivity" */;
+			buildPhases = (
+				49C881265528547EC345875A /* Sources */,
+				9E71AB84ABF384D452BE99C8 /* Frameworks */,
+				47E6D7C4D7460367D871C21A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				396883F0FB35D03DE362814E /* StillMomentTimerActivity */,
+			);
+			name = StillMomentTimerActivity;
+			packageProductDependencies = (
+			);
+			productName = StillMomentTimerActivity;
+			productReference = 10E5CFB3931E9F1A42836685 /* StillMomentTimerActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		6AA1CC164101D03A01B9960C /* StillMoment-Screenshots */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = D357050ECA94B441EED5D6F0 /* Build configuration list for PBXNativeTarget "StillMoment-Screenshots" */;
@@ -328,6 +392,7 @@
 			);
 			dependencies = (
 				CA2BA72A2F648EB500400927 /* PBXTargetDependency */,
+				22671A8D617DE9956D6FCABE /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				CABCE91E2EAE3C430059FC11 /* StillMoment */,
@@ -389,6 +454,9 @@
 				LastSwiftUpdateCheck = 2620;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
+					68A5AB15B56E73E4FEC87CD0 = {
+						CreatedOnToolsVersion = 27.3;
+					};
 					CA2BA7202F648EB500400927 = {
 						CreatedOnToolsVersion = 26.2;
 					};
@@ -425,11 +493,19 @@
 				CABCE9322EAE3C440059FC11 /* StillMomentUITests */,
 				6AA1CC164101D03A01B9960C /* StillMoment-Screenshots */,
 				CA2BA7202F648EB500400927 /* StillMomentShareExtension */,
+				68A5AB15B56E73E4FEC87CD0 /* StillMomentTimerActivity */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		47E6D7C4D7460367D871C21A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6C138CD7AE00CEBEF4A8ECDC /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -477,6 +553,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		49C881265528547EC345875A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B41C4F41EF8658957BE22288 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -516,6 +599,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		22671A8D617DE9956D6FCABE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 68A5AB15B56E73E4FEC87CD0 /* StillMomentTimerActivity */;
+			targetProxy = EB82CAE583CC2B809ACA3D26 /* PBXContainerItemProxy */;
+		};
 		CA2BA72A2F648EB500400927 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = CA2BA7202F648EB500400927 /* StillMomentShareExtension */;
@@ -604,6 +692,32 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BBCD7CE7237D42E689D232A6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = CA08C6282EC4800000D7C911 /* Config/Local.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 15;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StillMomentTimerActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Still Moment";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.7.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stillmoment.StillMoment.StillMomentTimerActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -926,9 +1040,44 @@
 			};
 			name = Release;
 		};
+		E56754FEFCF03E766F931106 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = CA08C6282EC4800000D7C911 /* Config/Local.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 15;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StillMomentTimerActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Still Moment";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.7.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stillmoment.StillMoment.StillMomentTimerActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		180AEFF0799F9AAE6C06F02F /* Build configuration list for PBXNativeTarget "StillMomentTimerActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E56754FEFCF03E766F931106 /* Debug */,
+				BBCD7CE7237D42E689D232A6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		CA2BA72F2F648EB500400927 /* Build configuration list for PBXNativeTarget "StillMomentShareExtension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

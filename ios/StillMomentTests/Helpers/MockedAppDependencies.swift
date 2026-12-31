@@ -28,12 +28,14 @@ struct MockedAppDependencies {
         let transcriptProvider = MockMeditationTranscriptProvider()
         let meditationService = MockGuidedMeditationService()
         let playerService = MockAudioPlayerService()
+        let lockScreenCardService = MockLockScreenCardService()
 
         self.audioService = audioService
         self.waveformProvider = waveformProvider
         self.transcriptProvider = transcriptProvider
         self.meditationService = meditationService
         self.playerService = playerService
+        self.lockScreenCardService = lockScreenCardService
         self.dependencies = AppDependencies(
             audioService: audioService,
             timerService: MockTimerService(),
@@ -42,6 +44,7 @@ struct MockedAppDependencies {
             backgroundSoundRepository: MockBackgroundSoundRepository(),
             customAudioRepository: MockCustomAudioRepository(),
             soundscapeResolver: MockSoundscapeResolver(),
+            lockScreenCardService: lockScreenCardService,
             meditationService: meditationService,
             metadataService: MockAudioMetadataService(),
             meditationSourceRepository: MockMeditationSourceRepository(),
@@ -65,5 +68,6 @@ struct MockedAppDependencies {
     let transcriptProvider: MockMeditationTranscriptProvider
     let meditationService: MockGuidedMeditationService
     let playerService: MockAudioPlayerService
+    let lockScreenCardService: MockLockScreenCardService
     let dependencies: AppDependencies
 }

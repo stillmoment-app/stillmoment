@@ -1,0 +1,10 @@
+/*
+  Localizable.strings (English)
+  StillMomentTimerActivity
+*/
+
+// Title of the card on the Lock Screen
+"lockScreenCard.title" = "Silent Meditation";
+
+// Replaces the remaining time once the meditation is over
+"lockScreenCard.finished" = "Finished";

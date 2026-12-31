@@ -29,6 +29,8 @@ struct AppDependencies {
     let backgroundSoundRepository: BackgroundSoundRepositoryProtocol
     let customAudioRepository: CustomAudioRepositoryProtocol
     let soundscapeResolver: SoundscapeResolverProtocol
+    /// The card on the Lock Screen during a silent meditation (ios-074)
+    let lockScreenCardService: LockScreenCardServiceProtocol
 
     // MARK: Library
 
@@ -73,17 +75,14 @@ struct AppDependencies {
         let makeGongPlayer: () -> MeditationGongPlayerProtocol = { MeditationGongPlayer() }
 
         return AppDependencies(
-            audioService: AudioService(
-                coordinator: coordinator,
-                soundRepository: backgroundSoundRepository,
-                soundscapeResolver: soundscapeResolver
-            ),
+            audioService: Self.makeAudioService(coordinator, backgroundSoundRepository, soundscapeResolver),
             timerService: TimerService(clock: clock),
             clock: clock,
             praxisRepository: UserDefaultsPraxisRepository(userDefaults: userDefaults),
             backgroundSoundRepository: backgroundSoundRepository,
             customAudioRepository: customAudioRepository,
             soundscapeResolver: soundscapeResolver,
+            lockScreenCardService: Self.makeLockScreenCardService(),
             meditationService: meditationService,
             metadataService: AudioMetadataService(),
             meditationSourceRepository: MeditationSourceRepository(),
@@ -103,6 +102,18 @@ struct AppDependencies {
     }
 
     // MARK: Private
+
+    private static func makeAudioService(
+        _ coordinator: AudioSessionCoordinatorProtocol,
+        _ soundRepository: BackgroundSoundRepositoryProtocol,
+        _ soundscapeResolver: SoundscapeResolverProtocol
+    ) -> AudioService {
+        AudioService(
+            coordinator: coordinator,
+            soundRepository: soundRepository,
+            soundscapeResolver: soundscapeResolver
+        )
+    }
 
     @MainActor
     private static func makeWaveformProvider(
@@ -141,6 +152,17 @@ struct AppDependencies {
         )
     }
 
+    /// The only availability check for the card in the app: below iOS 18 the system has no
+    /// minute display that keeps counting on its own.
+    @MainActor
+    private static func makeLockScreenCardService() -> LockScreenCardServiceProtocol {
+        if #available(iOS 18.0, *) {
+            LiveActivityLockScreenCardService()
+        } else {
+            UnavailableLockScreenCardService()
+        }
+    }
+
     private static func audioPlayerServiceFactory(
         coordinator: AudioSessionCoordinatorProtocol,
         soundRepository: BackgroundSoundRepositoryProtocol,
@@ -171,6 +193,8 @@ extension AppDependencies {
     /// meditation too, by people who may never open the library.
     func startLaunchWork() {
         self.transcriptProvider.catchUp()
+        // A card of an earlier run stays on the Lock Screen when the app is ended (ios-074)
+        self.lockScreenCardService.remove()
     }
 
     func makeTimerViewModel() -> TimerViewModel {
@@ -180,7 +204,9 @@ extension AppDependencies {
             soundRepository: self.backgroundSoundRepository,
             praxisRepository: self.praxisRepository,
             customAudioRepository: self.customAudioRepository,
-            soundscapeResolver: self.soundscapeResolver
+            soundscapeResolver: self.soundscapeResolver,
+            lockScreenCardService: self.lockScreenCardService,
+            clock: self.clock
         )
     }
 

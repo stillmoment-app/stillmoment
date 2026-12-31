@@ -107,6 +107,11 @@ struct MeditationSettings: Codable, Equatable {
     /// Gong volume (0.0 to 1.0) - applies to start and end gong
     var gongVolume: Float
 
+    /// The preparation time a session really gets: 0 when it is switched off
+    var effectivePreparationSeconds: Int {
+        self.preparationTimeEnabled ? self.preparationTimeSeconds : 0
+    }
+
     // MARK: - Validation
 
     /// Validates and clamps interval to valid range (1-60 minutes)

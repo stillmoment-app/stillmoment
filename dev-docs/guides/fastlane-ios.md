@@ -92,7 +92,11 @@ make testflight                          # Nur Build nach TestFlight (ohne Guard
 
 `make testflight` ist fuer den Release nicht noetig, weil `make release` den Build ebenfalls nach
 TestFlight laedt. Beide Lanes bauen ueber dieselbe Methode `build_release_ipa` im Fastfile
-(gleiche Provisioning Profiles fuer App und Share Extension, IPA unter `ios/build/StillMoment.ipa`).
+(gleiche Provisioning Profiles, IPA unter `ios/build/StillMoment.ipa`).
+
+Der Export braucht je ein App-Store-Distributionsprofil fuer die App, die Share Extension und die
+Sperrbildschirm-Karte (`StillMomentTimerActivity`). Die Namen stehen in `build_release_ipa`; die Profile
+muessen unter genau diesen Namen im Apple-Developer-Portal existieren und in Xcode geladen sein.
 
 ## Verzeichnisstruktur
 

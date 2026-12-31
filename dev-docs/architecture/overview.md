@@ -28,6 +28,8 @@ stillmoment/
 |--------|-----|-----------|-------|
 | `StillMoment` | App | `com.stillmoment.StillMoment` | Production App |
 | `StillMoment-Screenshots` | App | `com.stillmoment.StillMoment.screenshots` | App + 5 Test-Meditationen fuer Screenshots |
+| `StillMomentShareExtension` | App-Erweiterung | `com.stillmoment.StillMoment.StillMomentShareExtension` | Teilen an Still Moment (Import in die Bibliothek) |
+| `StillMomentTimerActivity` | App-Erweiterung (ab iOS 18) | `com.stillmoment.StillMoment.StillMomentTimerActivity` | Sperrbildschirm-Karte der stillen Meditation |
 | `StillMomentTests` | Test | - | Unit Tests |
 | `StillMomentUITests` | Test | - | UI Tests (funktional + Screenshots) |
 
