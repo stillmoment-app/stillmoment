@@ -48,9 +48,8 @@ struct ThemeColors: Equatable, Hashable {
     let playGradientBot: Color
 
     /// Schatten unter gehobenen Capsule-Pillen und Karten in Light Mode.
-    /// In Dark Mode `.clear` — dort traegt die Karte stattdessen einen
-    /// `cardBorder`-Stroke (Border-Strategie), weil Shadows auf dunklem
-    /// Hintergrund keinen sichtbaren Effekt haben.
+    /// In Dark Mode `.clear`: Pillen haben dort keinen Schatten, Karten einen
+    /// schwarzen aus `LiftedCardShadow`; die Kante zeichnet `cardBorder`.
     let cardShadow: Color
 
     // MARK: - Feedback Colors

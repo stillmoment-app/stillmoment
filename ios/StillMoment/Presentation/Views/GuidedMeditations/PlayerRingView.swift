@@ -2,12 +2,12 @@
 //  PlayerRingView.swift
 //  Still Moment
 //
-//  Presentation Layer — Player-eigene Ring-Komponente fuer Kerzenschein 2.0.
+//  Presentation Layer — Player-eigene Ring-Komponente.
 //
 
 import SwiftUI
 
-/// Ring-Komponente des Guided-Meditation-Players im KS-2.0-Vokabular.
+/// Ring-Komponente des Guided-Meditation-Players.
 ///
 /// Schichten:
 /// 1. Statische Track-Linie (1 px, warme leise Akzent-Linie) — in jeder Phase sichtbar.

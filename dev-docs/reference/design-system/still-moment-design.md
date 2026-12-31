@@ -177,7 +177,7 @@ Jeder Token bindet über `UIFontMetrics` an einen System-TextStyle und skaliert 
 - **Kein Tab-Wechsel während einer Meditation.** Läuft Timer oder Wiedergabe, ist Navigation gesperrt. Immer nur eine View vorne.
 - **Hierarchie via Farbe, nicht via Token.** Zehn Typo-Tokens genügen. Braucht ein Screen einen elften, ist der Screen falsch entworfen.
 - **Semantische Farben, nie direkte Werte.** `.textPrimary` statt `.warmBlack`. Theme reaktiv über das Environment.
-- **Hell = Schatten, Dunkel = Rahmen.** Im Dark Mode sind Schatten wirkungslos; Karten bekommen einen feinen Border.
+- **Hell trägt der Schatten, dunkel der Rahmen.** Karten haben immer beides; auf dunklem Grund ist der Schatten kaum zu sehen, dort zeichnet der hellere Rahmen die Kante.
 - **Sanfte, lineare Bewegung.** Timer-Ring ohne Easing, kein Bounce. Ruhe vor Effekt.
 - **Warme, nicht-technische Sprache.** Zielgruppe ist nicht technisch. Keine Dringlichkeit — eine Pause, keine Notification.
 - **Beide Plattformen verhalten sich identisch.** Gleiche Features, UX, Edge-Cases (iOS SwiftUI ↔ Android Compose).

@@ -93,7 +93,7 @@ extension ThemeColors {
         playGradientTop: Color(red: 0.839, green: 0.541, blue: 0.431),
         // playGradientBot #B06A4F
         playGradientBot: Color(red: 0.690, green: 0.416, blue: 0.310),
-        // cardShadow .clear — Dark Mode nutzt Border-Strategie statt Shadow
+        // cardShadow .clear — Pillen ohne Schatten; Karten werfen dunkel einen schwarzen
         cardShadow: .clear,
         error: Color(red: 0.878, green: 0.380, blue: 0.318),
         // playheadAccent #8AA896 — Sage aus dem Handoff

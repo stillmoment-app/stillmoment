@@ -175,12 +175,12 @@ Der User kann in den Settings zwischen drei Darstellungsmodi waehlen:
 
 ## Card Visual Separation
 
-`CardRowBackground` ViewModifier (`.cardRowBackground(theme:)`) sorgt fuer visuelle Trennung von Karten auf dem Gradient-Hintergrund:
+`CardRowBackground` ViewModifier (`.cardRowBackground()`) sorgt fuer visuelle Trennung von Karten auf dem Gradient-Hintergrund:
 
 | Modus | Strategie | Details |
 |-------|-----------|---------|
 | Light Mode | Doppelschatten und Border | `LiftedCardShadow` im Ton von `cardShadow`, dazu `cardBorder` |
-| Dark Mode | Border | `.strokeBorder()` mit `cardBorder` (0.5pt aufgehellter Stroke) |
+| Dark Mode | Doppelschatten und Border | `LiftedCardShadow` in Schwarz, dazu `cardBorder` als aufgehellte Kante |
 
 **Wichtig:** `.strokeBorder()` statt `.stroke()` verwenden — `.stroke()` zeichnet mittig auf der Kante und wird an List-Sektionsgrenzen abgeschnitten. `.strokeBorder()` bleibt innerhalb der Bounds.
 
@@ -246,7 +246,6 @@ Definiert als `Double` Extension in `Double+Opacity.swift`:
 | `.opacityOverlay` | 0.2 | Loading-Overlays, Modals |
 | `.opacityShadow` | 0.3 | Schatten-Effekte |
 | `.opacitySecondary` | 0.5 | Sekundaere/deaktivierte Elemente |
-| `.opacityCardShadow` | 0.12 | Card Drop-Shadow (Light Mode) |
 | `.opacityTertiary` | 0.7 | Tertiaere/Hint-Elemente |
 
 ---

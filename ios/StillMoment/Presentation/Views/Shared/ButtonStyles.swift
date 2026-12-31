@@ -22,7 +22,7 @@ enum ButtonStyles {}
 
 extension ButtonStyles {
     /// Primary button style — plastic capsule with vertical gradient + inner
-    /// highlight rim + warm drop shadow (shared-094 Kerzenschein 2.0).
+    /// highlight rim + warm drop shadow.
     struct WarmPrimary: ButtonStyle {
         let colors: ThemeColors
 
