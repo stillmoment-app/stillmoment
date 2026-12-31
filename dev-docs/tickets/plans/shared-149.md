@@ -182,8 +182,7 @@ Pfade relativ zu `android/app/src/main/kotlin/com/stillmoment/presentation/` bzw
 | `test/.../ui/theme/WCAGContrastTest.kt` | Test | Erweitern | dritter Verlaufsstopp, Akzent gegen mittleren Stopp; Test zur Kartenrand-Tönung an neue Werte |
 | `test/.../ui/theme/ThemeResolutionTest.kt` | Test | Erweitern | `inactiveRowAlpha`, Karte gegen Grund |
 | `test/.../ui/theme/TextStyleTest.kt` | Test | Anpassen/Erweitern | Gewicht je Darstellung und „Fetter Text" |
-| `androidTest/.../meditations/LibraryWindowInsetsTest.kt` | Test | Erweitern | Listen reichen weiter bis an die Kante; letzte Zeile frei mit `ScrollEndGap` |
-| `androidTest/.../settings/` bzw. `timer/` (neu) | Test | Neu | Listenende auf Einstellungen und einer Timer-Unterseite |
+| `androidTest/.../ui/ScrollEndTest.kt` | Test | Neu | Listenende mit `ScrollEndGap` auf Einstellungen, einer Timer-Unterseite, Bibliothek, Suchergebnissen und beim Bearbeiten einer Meditation |
 | `CHANGELOG.md`, die beiden Doku-Dateien aus A7 | Doku | Erweitern | Android-Spalten/-Namen (`effectiveWeight`, `ScrollEndGap`) |
 
 ### Schritte
