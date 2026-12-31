@@ -72,6 +72,7 @@ import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
 import com.stillmoment.presentation.ui.theme.ScrollEndGap
 import com.stillmoment.presentation.ui.theme.StillMomentTheme
 import com.stillmoment.presentation.ui.theme.TextStyle
+import com.stillmoment.presentation.ui.theme.stillMomentSwitchColors
 import com.stillmoment.presentation.ui.theme.toComposeTextStyle
 import com.stillmoment.presentation.ui.timer.GongSelectionLogic
 import com.stillmoment.presentation.ui.timer.components.GongSoundCard
@@ -569,6 +570,7 @@ private fun GongToggleRow(
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
+            colors = stillMomentSwitchColors(),
             modifier = Modifier.testTag(testTag)
         )
     }

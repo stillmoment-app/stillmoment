@@ -835,11 +835,13 @@ private fun StillMomentBottomBar(
                 )
             }
         }
-        // On top of the opaque bar: content the colour of the bar would otherwise merge with it.
-        HorizontalDivider(
-            color = theme.cardBorder,
-            thickness = 0.5.dp,
-            modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter)
-        )
+        // On light, cards and bar share an almost white tone and would merge without this line.
+        if (!theme.isDark) {
+            HorizontalDivider(
+                color = theme.cardBorder,
+                thickness = 0.5.dp,
+                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter)
+            )
+        }
     }
 }
