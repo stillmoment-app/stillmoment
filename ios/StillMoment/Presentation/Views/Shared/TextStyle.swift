@@ -161,4 +161,16 @@ enum TextStyle: CaseIterable {
             return "Newsreader16pt-Italic"
         }
     }
+
+    // MARK: - Heller Grund
+
+    /// Wie `effectiveFontName(legibility:)`, aber `.section` steht auf hellem Grund in
+    /// Regular: Duenne dunkle Striche wirken auf Hell schmaler als helle auf Dunkel, die
+    /// kleine Ueberschrift wird sonst blass.
+    func effectiveFontName(legibility: LegibilityWeight?, colorScheme: ColorScheme) -> String {
+        if self == .section, colorScheme == .light {
+            return "Newsreader16pt-Regular"
+        }
+        return self.effectiveFontName(legibility: legibility)
+    }
 }
