@@ -31,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -570,7 +571,8 @@ private fun GongToggleRow(
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
-            colors = stillMomentSwitchColors(),
+            // The default colours are too pale on the light background.
+            colors = if (LocalStillMomentColors.current.isDark) SwitchDefaults.colors() else stillMomentSwitchColors(),
             modifier = Modifier.testTag(testTag)
         )
     }
