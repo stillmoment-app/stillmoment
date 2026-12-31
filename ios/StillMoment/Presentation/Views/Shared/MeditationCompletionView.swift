@@ -84,16 +84,8 @@ struct MeditationCompletionView: View {
 @available(iOS 17.0, *)
 #Preview("Light") {
     ZStack {
-        LinearGradient(
-            colors: [
-                Color(red: 0.98, green: 0.93, blue: 0.85),
-                Color(red: 0.96, green: 0.80, blue: 0.66),
-                Color(red: 0.91, green: 0.63, blue: 0.45)
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .ignoresSafeArea()
+        ThemeColors.light.backgroundGradient
+            .ignoresSafeArea()
 
         MeditationCompletionView {}
             .environment(\.themeColors, .light)

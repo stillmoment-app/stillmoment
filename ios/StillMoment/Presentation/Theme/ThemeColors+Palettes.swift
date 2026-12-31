@@ -4,8 +4,7 @@
 //
 //  Presentation Layer - Concrete color values for the single theme in light + dark mode.
 //
-//  All colors are inline RGB (sRGB color space). The dark values match the
-//  "Kerzenschein 2.0" handover (shared-094); the light values are an experiment:
+//  All colors are inline RGB (sRGB color space).
 //  - Light: Ruhiges Papier — fast einfarbiger Sandgrund, dunkle Tinte, sattes Terrakotta.
 //  - Dark: Lifted Warm — warm card lift gegen alle drei Gradient-Stops, warmer Border.
 //
@@ -59,7 +58,7 @@ extension ThemeColors {
         nowPoint: Color(red: 0.353, green: 0.145, blue: 0.098),
         // nowPointGlow rgba(184, 95, 70, 0.40)
         nowPointGlow: Color(red: 184 / 255, green: 95 / 255, blue: 70 / 255, opacity: 0.40),
-        // sectionHeading #2B1A12 (= textPrimary) — die leichte Serifenschrift braucht die volle Tinte
+        // sectionHeading #2B1A12 (= textPrimary) — die feine Serifenschrift braucht die volle Tinte
         sectionHeading: Color(red: 0.169, green: 0.102, blue: 0.071),
         inactiveRowOpacity: 0.78
     )

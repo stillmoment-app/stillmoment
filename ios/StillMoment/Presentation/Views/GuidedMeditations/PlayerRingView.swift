@@ -123,16 +123,8 @@ private extension Double {
 @available(iOS 17.0, *)
 #Preview("Pre-Roll") {
     ZStack {
-        LinearGradient(
-            colors: [
-                Color(red: 0.98, green: 0.93, blue: 0.86),
-                Color(red: 0.97, green: 0.80, blue: 0.66),
-                Color(red: 0.91, green: 0.63, blue: 0.46)
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .ignoresSafeArea()
+        ThemeColors.light.backgroundGradient
+            .ignoresSafeArea()
 
         PlayerRingView(phase: .preRoll, progress: 0) {
             Text("8")

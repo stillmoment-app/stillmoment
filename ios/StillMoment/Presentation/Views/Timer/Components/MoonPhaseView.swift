@@ -215,7 +215,7 @@ struct MoonPhaseView: View {
 @available(iOS 17.0, *)
 #Preview("Moon — Neumond (Light)") {
     ZStack {
-        Color(red: 1.00, green: 0.89, blue: 0.84).ignoresSafeArea()
+        ThemeColors.light.backgroundGradient.ignoresSafeArea()
         MoonPhaseView(progress: 0.0, reduceMotion: false)
     }
     .preferredColorScheme(.light)
@@ -224,7 +224,7 @@ struct MoonPhaseView: View {
 @available(iOS 17.0, *)
 #Preview("Moon — Halbmond (Light)") {
     ZStack {
-        Color(red: 1.00, green: 0.89, blue: 0.84).ignoresSafeArea()
+        ThemeColors.light.backgroundGradient.ignoresSafeArea()
         MoonPhaseView(progress: 0.5, reduceMotion: false)
     }
     .preferredColorScheme(.light)
@@ -233,7 +233,7 @@ struct MoonPhaseView: View {
 @available(iOS 17.0, *)
 #Preview("Moon — Vollmond (Light)") {
     ZStack {
-        Color(red: 1.00, green: 0.89, blue: 0.84).ignoresSafeArea()
+        ThemeColors.light.backgroundGradient.ignoresSafeArea()
         MoonPhaseView(progress: 1.0, reduceMotion: false)
     }
     .preferredColorScheme(.light)

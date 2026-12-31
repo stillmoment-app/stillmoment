@@ -162,7 +162,7 @@ struct DankeLotusMandala: View {
 @available(iOS 17.0, *)
 #Preview("Light") {
     ZStack {
-        Color(red: 0.98, green: 0.93, blue: 0.85).ignoresSafeArea()
+        ThemeColors.light.backgroundGradient.ignoresSafeArea()
         DankeLotusMandala()
             .frame(width: 160, height: 160)
             .environment(\.themeColors, .light)

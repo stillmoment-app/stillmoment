@@ -91,7 +91,7 @@ struct MeditationPreviewProgressRow: View {
         duration: 691
     ) { _ in }
         .padding()
-        .background(Color(red: 0.97, green: 0.93, blue: 0.86))
+        .background(ThemeColors.light.backgroundGradient)
 }
 
 @available(iOS 17.0, *)

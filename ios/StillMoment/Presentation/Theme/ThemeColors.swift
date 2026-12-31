@@ -101,7 +101,7 @@ struct ThemeColors: Equatable, Hashable {
     // MARK: - Abstufung
 
     /// Ueberschriften der Abschnitte in Einstellungen und Nachweisen. Hell dunkler als
-    /// `textSecondary`: Die leichte Serifenschrift wirkt auf hellem Grund sonst blass.
+    /// `textSecondary`: Die feine Serifenschrift wirkt auf hellem Grund sonst blass.
     let sectionHeading: Color
 
     /// Deckkraft abgeschalteter Zeilen der Timer-Einstellungen. Hell hoeher, weil
