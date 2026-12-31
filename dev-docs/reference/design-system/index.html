@@ -14,9 +14,9 @@
   @font-face { font-family:"Newsreader"; src:url("fonts/Newsreader-Italic.ttf") format("truetype"); font-weight:300; font-style:italic; font-display:swap; }
 
   :root{
-    --bg-primary:#FBEEDB; --bg-secondary:#F6CDA8; --card:#FFF6E6;
-    --card-border:rgba(120,55,28,.11); --text-primary:#3A2418; --text-secondary:#7A4E3C;
-    --interactive:#A2503E; --accent-bg:#E8A074;
+    --bg-primary:#F9F1E4; --bg-secondary:#F5E3CC; --card:#FFFDF9;
+    --card-border:rgba(70,40,25,.10); --text-primary:#2B1A12; --text-secondary:#6B5146;
+    --interactive:#A83F27; --accent-bg:#EBC6A0;
     --sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     --serif:"Newsreader",Georgia,serif;
     --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;
@@ -45,7 +45,7 @@
   .sec-head .mono{font-family:var(--mono); font-size:11px; color:var(--text-secondary);}
 
   .card{background:var(--card); border:1px solid var(--card-border); border-radius:16px;
-    box-shadow:0 6px 22px rgba(120,55,28,.08); padding:24px 26px;}
+    box-shadow:0 6px 22px rgba(70,40,25,.08); padding:24px 26px;}
 
   /* values grid */
   .vals{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:8px;}
@@ -57,7 +57,7 @@
   /* screens */
   .screens{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
   .shot{text-align:center;}
-  .shot img{width:100%; border-radius:18px; border:1px solid var(--card-border); box-shadow:0 8px 26px rgba(120,55,28,.14); display:block;}
+  .shot img{width:100%; border-radius:18px; border:1px solid var(--card-border); box-shadow:0 8px 26px rgba(70,40,25,.14); display:block;}
   .shot .cap{margin-top:10px; font-weight:500; font-size:13px;}
   .shot .sub{font-size:12px; color:var(--text-secondary);}
 
@@ -65,7 +65,7 @@
   table{width:100%; border-collapse:collapse; font-size:13px; background:var(--card);
     border:1px solid var(--card-border); border-radius:14px; overflow:hidden;}
   th{text-align:left; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-secondary);
-    font-weight:600; padding:11px 12px; border-bottom:1px solid var(--card-border); background:rgba(120,55,28,.04);}
+    font-weight:600; padding:11px 12px; border-bottom:1px solid var(--card-border); background:rgba(70,40,25,.04);}
   td{padding:10px 12px; border-bottom:1px solid var(--card-border); vertical-align:middle;}
   tr:last-child td{border-bottom:0;}
   .tok{font-family:var(--mono); font-size:11px; color:var(--text-primary);}
@@ -146,39 +146,40 @@
   <!-- ============ FARBEN ============ -->
   <section>
     <div class="sec-head"><h2>Farb-Tokens</h2><span class="mono">ThemeColors+Palettes.swift · semantisch, @Environment(\.themeColors)</span></div>
-    <p>Eine warme Palette („Candlelight") in zwei Varianten — <strong>Hell</strong> und <strong>Dunkel</strong>.
+    <p>Eine warme Palette in zwei Varianten — <strong>Hell</strong> („Ruhiges Papier": Sandgrund, fast weiße Karten, Terrakotta) und <strong>Dunkel</strong>.
       Views referenzieren ausschließlich semantische Rollen, nie direkte Werte. Statische
       <span class="tok">Color</span>-Properties wären nicht reaktiv; das Theme kommt über das Environment.</p>
 
     <h3>Text &amp; Interaktiv</h3>
     <table>
       <tr><th>Rolle</th><th>Hell</th><th>Dunkel</th><th>Verwendung</th></tr>
-      <tr><td class="tok">textPrimary</td><td><div class="swatch"><span class="chip" style="background:#3A2418"></span><span class="hex">#3A2418</span></div></td><td><div class="swatch"><span class="chip" style="background:#E5DCCD"></span><span class="hex">#E5DCCD</span></div></td><td class="use">Haupttext, Überschriften</td></tr>
-      <tr><td class="tok">textSecondary</td><td><div class="swatch"><span class="chip" style="background:#7A4E3C"></span><span class="hex">#7A4E3C</span></div></td><td><div class="swatch"><span class="chip" style="background:#A68A80"></span><span class="hex">#A68A80</span></div></td><td class="use">Nebentext, Section-Header, Hinweise</td></tr>
-      <tr><td class="tok">interactive</td><td><div class="swatch"><span class="chip" style="background:#A2503E"></span><span class="hex">#A2503E</span></div></td><td><div class="swatch"><span class="chip" style="background:#C77D63"></span><span class="hex">#C77D63</span></div></td><td class="use">Buttons, Icons, Slider, Links, Lehrer-Name</td></tr>
-      <tr><td class="tok">textOnInteractive</td><td><div class="swatch"><span class="chip" style="background:#FFF6E6"></span><span class="hex">#FFF6E6</span></div></td><td><div class="swatch"><span class="chip" style="background:#1A100C"></span><span class="hex">#1A100C</span></div></td><td class="use">Text auf farbigen Buttons</td></tr>
-      <tr><td class="tok">progress</td><td><div class="swatch"><span class="chip" style="background:#A2503E"></span><span class="hex">#A2503E</span></div></td><td><div class="swatch"><span class="chip" style="background:#C77D63"></span><span class="hex">#C77D63</span></div></td><td class="use">Timer-Ring, Fortschritt (= interactive)</td></tr>
-      <tr><td class="tok">controlTrack</td><td><div class="swatch"><span class="chip" style="background:#949379"></span><span class="hex">#949379</span></div></td><td><div class="swatch"><span class="chip" style="background:#826F60"></span><span class="hex">#826F60</span></div></td><td class="use">Inaktive Toggle-/Slider-Bahn (≥ 3:1)</td></tr>
+      <tr><td class="tok">textPrimary</td><td><div class="swatch"><span class="chip" style="background:#2B1A12"></span><span class="hex">#2B1A12</span></div></td><td><div class="swatch"><span class="chip" style="background:#E5DCCD"></span><span class="hex">#E5DCCD</span></div></td><td class="use">Haupttext, Überschriften</td></tr>
+      <tr><td class="tok">textSecondary</td><td><div class="swatch"><span class="chip" style="background:#6B5146"></span><span class="hex">#6B5146</span></div></td><td><div class="swatch"><span class="chip" style="background:#A68A80"></span><span class="hex">#A68A80</span></div></td><td class="use">Nebentext, Hinweise</td></tr>
+      <tr><td class="tok">sectionHeading</td><td><div class="swatch"><span class="chip" style="background:#2B1A12"></span><span class="hex">#2B1A12</span></div></td><td><div class="swatch"><span class="chip" style="background:#A68A80"></span><span class="hex">#A68A80</span></div></td><td class="use">Abschnittsüberschriften in Einstellungen und Nachweisen</td></tr>
+      <tr><td class="tok">interactive</td><td><div class="swatch"><span class="chip" style="background:#A83F27"></span><span class="hex">#A83F27</span></div></td><td><div class="swatch"><span class="chip" style="background:#C77D63"></span><span class="hex">#C77D63</span></div></td><td class="use">Buttons, Icons, Slider, Links, Lehrer-Name</td></tr>
+      <tr><td class="tok">textOnInteractive</td><td><div class="swatch"><span class="chip" style="background:#FFFDF9"></span><span class="hex">#FFFDF9</span></div></td><td><div class="swatch"><span class="chip" style="background:#1A100C"></span><span class="hex">#1A100C</span></div></td><td class="use">Text auf farbigen Buttons</td></tr>
+      <tr><td class="tok">progress</td><td><div class="swatch"><span class="chip" style="background:#A83F27"></span><span class="hex">#A83F27</span></div></td><td><div class="swatch"><span class="chip" style="background:#C77D63"></span><span class="hex">#C77D63</span></div></td><td class="use">Timer-Ring, Fortschritt (= interactive)</td></tr>
+      <tr><td class="tok">controlTrack</td><td><div class="swatch"><span class="chip" style="background:#947D6F"></span><span class="hex">#947D6F</span></div></td><td><div class="swatch"><span class="chip" style="background:#826F60"></span><span class="hex">#826F60</span></div></td><td class="use">Inaktive Toggle-/Slider-Bahn (≥ 3:1)</td></tr>
       <tr><td class="tok">error</td><td><div class="swatch"><span class="chip" style="background:#BA1A1A"></span><span class="hex">#BA1A1A</span></div></td><td><div class="swatch"><span class="chip" style="background:#E06161"></span><span class="hex">#E06161</span></div></td><td class="use">Fehlermeldungen</td></tr>
     </table>
 
     <h3>Flächen &amp; Hintergründe</h3>
     <table>
       <tr><th>Rolle</th><th>Hell</th><th>Dunkel</th><th>Verwendung</th></tr>
-      <tr><td class="tok">backgroundPrimary</td><td><div class="swatch"><span class="chip" style="background:#FBEEDB"></span><span class="hex">#FBEEDB</span></div></td><td><div class="swatch"><span class="chip" style="background:#1A100C"></span><span class="hex">#1A100C</span></div></td><td class="use">Primärer Screen-Hintergrund</td></tr>
-      <tr><td class="tok">backgroundSecondary</td><td><div class="swatch"><span class="chip" style="background:#F6CDA8"></span><span class="hex">#F6CDA8</span></div></td><td><div class="swatch"><span class="chip" style="background:#321F19"></span><span class="hex">#321F19</span></div></td><td class="use">Sekundär, Gradient-Stop</td></tr>
-      <tr><td class="tok">cardBackground</td><td><div class="swatch"><span class="chip" style="background:#FFF6E6"></span><span class="hex">#FFF6E6</span></div></td><td><div class="swatch"><span class="chip" style="background:#2E211A"></span><span class="hex">#2E211A</span></div></td><td class="use">Karten, TabBar (= tabBarBackground)</td></tr>
-      <tr><td class="tok">cardBorder</td><td><div class="swatch"><span class="chip" style="background:#FFF6E6"></span><span class="hex">rgba(120,55,28,.11)</span></div></td><td><div class="swatch"><span class="chip" style="background:#4E382C"></span><span class="hex">#4E382C</span></div></td><td class="use">Karten-Rahmen</td></tr>
-      <tr><td class="tok">ringTrack</td><td><div class="swatch"><span class="chip" style="background:#C8B5A1"></span><span class="hex">#C8B5A1</span></div></td><td><div class="swatch"><span class="chip" style="background:#A16C4E"></span><span class="hex">#A16C4E</span></div></td><td class="use">Timer-Ring Hintergrund</td></tr>
-      <tr><td class="tok">accentBackground</td><td><div class="swatch"><span class="chip" style="background:#E8A074"></span><span class="hex">#E8A074</span></div></td><td><div class="swatch"><span class="chip" style="background:#5D3A2F"></span><span class="hex">#5D3A2F</span></div></td><td class="use">Dekorativer Akzent, Gradient-Stop</td></tr>
+      <tr><td class="tok">backgroundPrimary</td><td><div class="swatch"><span class="chip" style="background:#F9F1E4"></span><span class="hex">#F9F1E4</span></div></td><td><div class="swatch"><span class="chip" style="background:#1A100C"></span><span class="hex">#1A100C</span></div></td><td class="use">Primärer Screen-Hintergrund</td></tr>
+      <tr><td class="tok">backgroundSecondary</td><td><div class="swatch"><span class="chip" style="background:#F5E3CC"></span><span class="hex">#F5E3CC</span></div></td><td><div class="swatch"><span class="chip" style="background:#321F19"></span><span class="hex">#321F19</span></div></td><td class="use">Sekundär, Gradient-Stop</td></tr>
+      <tr><td class="tok">cardBackground</td><td><div class="swatch"><span class="chip" style="background:#FFFDF9"></span><span class="hex">#FFFDF9</span></div></td><td><div class="swatch"><span class="chip" style="background:#2E211A"></span><span class="hex">#2E211A</span></div></td><td class="use">Karten, TabBar (= tabBarBackground)</td></tr>
+      <tr><td class="tok">cardBorder</td><td><div class="swatch"><span class="chip" style="background:#FFFDF9"></span><span class="hex">rgba(70,40,25,.10)</span></div></td><td><div class="swatch"><span class="chip" style="background:#4E382C"></span><span class="hex">#4E382C</span></div></td><td class="use">Karten-Rahmen</td></tr>
+      <tr><td class="tok">ringTrack</td><td><div class="swatch"><span class="chip" style="background:#DCCBB8"></span><span class="hex">#DCCBB8</span></div></td><td><div class="swatch"><span class="chip" style="background:#A16C4E"></span><span class="hex">#A16C4E</span></div></td><td class="use">Timer-Ring Hintergrund</td></tr>
+      <tr><td class="tok">accentBackground</td><td><div class="swatch"><span class="chip" style="background:#EBC6A0"></span><span class="hex">#EBC6A0</span></div></td><td><div class="swatch"><span class="chip" style="background:#5D3A2F"></span><span class="hex">#5D3A2F</span></div></td><td class="use">Dekorativer Akzent, Gradient-Stop</td></tr>
     </table>
 
     <h3>Refinement-Tokens</h3>
     <table>
       <tr><th>Rolle</th><th>Hell</th><th>Dunkel</th><th>Verwendung</th></tr>
-      <tr><td class="tok">divider</td><td><div class="swatch"><span class="chip" style="background:#FFF6E6"></span><span class="hex">rgba(120,55,28,.14)</span></div></td><td><div class="swatch"><span class="chip" style="background:#2E211A"></span><span class="hex">rgba(242,228,211,.10)</span></div></td><td class="use">Trennlinien (Akzent-Familie)</td></tr>
-      <tr><td class="tok">playGradientTop</td><td><div class="swatch"><span class="chip" style="background:#B85F46"></span><span class="hex">#B85F46</span></div></td><td><div class="swatch"><span class="chip" style="background:#D68A6E"></span><span class="hex">#D68A6E</span></div></td><td class="use">Play-Button Gradient oben</td></tr>
-      <tr><td class="tok">playGradientBot</td><td><div class="swatch"><span class="chip" style="background:#7E3A2D"></span><span class="hex">#7E3A2D</span></div></td><td><div class="swatch"><span class="chip" style="background:#B06A4F"></span><span class="hex">#B06A4F</span></div></td><td class="use">Play-Button Gradient unten</td></tr>
+      <tr><td class="tok">divider</td><td><div class="swatch"><span class="chip" style="background:#FFFDF9"></span><span class="hex">rgba(70,40,25,.14)</span></div></td><td><div class="swatch"><span class="chip" style="background:#2E211A"></span><span class="hex">rgba(242,228,211,.10)</span></div></td><td class="use">Trennlinien (Akzent-Familie)</td></tr>
+      <tr><td class="tok">playGradientTop</td><td><div class="swatch"><span class="chip" style="background:#C2553A"></span><span class="hex">#C2553A</span></div></td><td><div class="swatch"><span class="chip" style="background:#D68A6E"></span><span class="hex">#D68A6E</span></div></td><td class="use">Play-Button Gradient oben</td></tr>
+      <tr><td class="tok">playGradientBot</td><td><div class="swatch"><span class="chip" style="background:#9A3620"></span><span class="hex">#9A3620</span></div></td><td><div class="swatch"><span class="chip" style="background:#B06A4F"></span><span class="hex">#B06A4F</span></div></td><td class="use">Play-Button Gradient unten</td></tr>
       <tr><td class="tok">playheadAccent</td><td><div class="swatch"><span class="chip" style="background:#5E7A6B"></span><span class="hex">#5E7A6B</span></div></td><td><div class="swatch"><span class="chip" style="background:#8AA896"></span><span class="hex">#8AA896</span></div></td><td class="use">Sage-Akzent Abspielposition (Trim)</td></tr>
       <tr><td class="tok">playheadAccentHi</td><td><div class="swatch"><span class="chip" style="background:#7FA08E"></span><span class="hex">#7FA08E</span></div></td><td><div class="swatch"><span class="chip" style="background:#A7C2B1"></span><span class="hex">#A7C2B1</span></div></td><td class="use">Heller Sage-Akzent (Greifer, Linie)</td></tr>
     </table>
@@ -225,8 +226,8 @@
         <div class="type-sample" style="font-family:var(--serif); font-weight:300; font-size:26px; letter-spacing:-.4px;">Bibliothek</div>
       </div>
       <div class="type-row">
-        <div class="type-meta"><div class="name">section</div><div class="spec">Newsreader Light · 20pt<br>title3 · tracking 0</div></div>
-        <div class="type-sample" style="font-family:var(--serif); font-weight:300; font-size:20px;">Hintergrund-Klang</div>
+        <div class="type-meta"><div class="name">section</div><div class="spec">Newsreader Regular (Hell), Light (Dunkel) · 20pt<br>title3 · tracking 0</div></div>
+        <div class="type-sample" style="font-family:var(--serif); font-weight:400; font-size:20px;">Hintergrund-Klang</div>
       </div>
       <div class="type-row">
         <div class="type-meta"><div class="name">body</div><div class="spec">Geist Regular · 17pt<br>body · tracking 0</div></div>
@@ -260,7 +261,8 @@
       <tr><th>Standard</th><th>bei „Fetter Text" (Accessibility)</th><th>Tokens</th></tr>
       <tr><td class="tok">Geist Regular</td><td class="tok">Geist Medium</td><td class="use">body · caption · micro · eyebrow</td></tr>
       <tr><td class="tok">Geist Medium</td><td class="tok">Geist SemiBold</td><td class="use">bodyEmphasis</td></tr>
-      <tr><td class="tok">Newsreader Light</td><td class="tok">Newsreader Regular</td><td class="use">display · title · screenTitle · section</td></tr>
+      <tr><td class="tok">Newsreader Light</td><td class="tok">Newsreader Regular</td><td class="use">display · title · screenTitle · section (Dunkel)</td></tr>
+      <tr><td class="tok">Newsreader Regular</td><td class="tok">Newsreader Medium</td><td class="use">section (Hell)</td></tr>
       <tr><td class="tok">Newsreader Italic</td><td class="tok">Newsreader Italic</td><td class="use">bodyItalic (kein Bold-Italic-Schnitt)</td></tr>
     </table>
   </section>

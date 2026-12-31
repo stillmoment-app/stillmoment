@@ -64,6 +64,7 @@ Statische `Color`-Properties (`Color.textPrimary`) nehmen nicht an SwiftUIs Obse
 | `Presentation/Views/Shared/ToggleStyles.swift` | Toggle Style mit ViewModifier-Bridge (WCAG controlTrack) |
 | `Presentation/Views/Shared/GeneralSettingsSection.swift` | Darstellungs-Picker UI (System/Hell/Dunkel) |
 | `Presentation/Views/Shared/CardRowBackground.swift` | Card-Hintergrund mit Shadow/Border je nach Color Scheme |
+| `Presentation/Views/Shared/ScrollsBetweenBars.swift` | Klare Kante und Abstand am Ende scrollender Screens |
 | `Presentation/Views/Shared/Double+Opacity.swift` | Opacity Design Tokens |
 | `Presentation/Theme/AppearanceMode+Localization.swift` | Lokalisierte Modus-Namen (System/Hell/Dunkel) |
 
@@ -76,17 +77,20 @@ Definiert in `ThemeColors.swift`, Werte in `ThemeColors+Palettes.swift`:
 | Rolle | Verwendung |
 |-------|------------|
 | `.textPrimary` | Haupttext, Ueberschriften |
-| `.textSecondary` | Nebentext, Hinweise, Section Headers |
+| `.textSecondary` | Nebentext, Hinweise |
+| `.sectionHeading` | Abschnittsueberschriften in Einstellungen und Nachweisen (Light: = textPrimary, Dark: = textSecondary; nur iOS) |
 | `.textOnInteractive` | Text auf farbigen Buttons |
 | `.interactive` | Buttons, Icons, Slider, Links, Teacher-Name |
 | `.progress` | Timer-Ring, Fortschrittsanzeigen |
 | `.controlTrack` | Toggle Off-Track, Slider Inactive Track (WCAG >= 3:1 vs cardBackground) |
 | `.backgroundPrimary` | Primaerer Hintergrund |
 | `.backgroundSecondary` | Sekundaerer Hintergrund, TabBar |
-| `.cardBackground` | Karten-Hintergrund (Light: = backgroundPrimary, Dark: eigener Wert) |
+| `.cardBackground` | Karten-Hintergrund, in beiden Fassungen heller als `backgroundPrimary` |
 | `.ringTrack` | Timer-Ring Hintergrund |
 | `.accentBackground` | Dekorativer Akzent-Hintergrund |
-| `.cardBorder` | Card-Rahmen (Light: clear, Dark: aufgehellter Stroke 0.5pt) |
+| `.cardBorder` | Card-Rahmen, 0.5pt (Light: zarter Erdton, Dark: aufgehellt) |
+| `.cardShadow` | Schattenton gehobener Karten und Pillen (Dark: clear) |
+| `.inactiveRowOpacity` | Keine Farbe, sondern die Deckkraft abgeschalteter Zeilen der Timer-Einstellungen (Light 0.78, Dark 0.45) |
 | `.error` | Fehlermeldungen |
 | `.backdropAccent` | Akzent vor der Kulisse: im Player Lehrer, gespielter Teil von Fortschrittslinie und Wellenform; im Timer die Moduszeile der Vorbereitung (nur iOS) |
 | `.backdropTextSmall` | Kleine Schrift und Schliessen-Knopf vor dem Himmelsbild des laufenden Timers (nur iOS) |
@@ -135,7 +139,7 @@ Die Tokens, Schriften, Groessen und das Bold-Text-Mapping stehen in der Design-R
 - **iOS:** `TextStyle` in `TextStyle.swift`, angewendet ueber `.textStyle(_:monospacedDigits:color:)` aus `View+TextStyle.swift`. Der Modifier setzt Font (Dynamic Type ueber `relativeTo:`), Tracking und Casing. Die Farbe setzt er nur, wenn `color:` uebergeben wird. Fuer Timer- und Dial-Ziffern (`display`, container-relativ) gibt es `DisplayNumeral.swift`.
 - **Android:** `TextStyle` in `presentation/ui/theme/TextStyle.kt`, angewendet ueber `TextStyle.xxx.toComposeTextStyle()` aus `TextStyleModifier.kt` (Import oft als `TextToken`, weil der Name mit Compose kollidiert). `Typography.kt` bindet die Material-Slots an die Tokens, `DisplayNumeral.kt` ist das Gegenstueck fuer die Ziffern.
 - **Hierarchie ueber Farbe, nicht ueber Tokens:** Sekundaerer Text ist derselbe Token mit `color: \.textSecondary`.
-- **Bold Text** wird im Token selbst behandelt (iOS `effectiveFontName(legibility:)`, Android `effectiveWeight`). Views muessen nichts tun.
+- **Bold Text** wird im Token selbst behandelt (iOS `effectiveFontName(legibility:colorScheme:)`, Android `effectiveWeight`). Views muessen nichts tun.
 
 ```swift
 .textStyle(.body, color: \.textPrimary)
@@ -146,11 +150,11 @@ Die Tokens, Schriften, Groessen und das Bold-Text-Mapping stehen in der Design-R
 
 ## Palette
 
-Eine einzige Palette („Kerzenschein 2.0", shared-094) in einer hellen und einer dunklen Fassung. Eine Themen-Auswahl gibt es seit shared-093 nicht mehr. Welche Fassung gilt, bestimmt der Appearance Mode (siehe unten); `ThemeColors.resolve(colorScheme:)` liefert die passende.
+Eine einzige Palette in einer hellen und einer dunklen Fassung. Welche Fassung gilt, bestimmt der Appearance Mode (siehe unten); `ThemeColors.resolve(colorScheme:)` liefert die passende.
 
 | Fassung | Wert | Charakter |
 |---------|------|-----------|
-| Hell | `ThemeColors.light` | Sunrise Confident — Creme/Pfirsich/Apricot, warme Tinte |
+| Hell | `ThemeColors.light` | Ruhiges Papier — Sandgrund, nach unten waermer; fast weisse Karten, dunkle Tinte, sattes Terrakotta |
 | Dunkel | `ThemeColors.dark` | Lifted Warm — Karten heben sich warm vom Verlauf ab, warmer Rand |
 
 ---
@@ -175,7 +179,7 @@ Der User kann in den Settings zwischen drei Darstellungsmodi waehlen:
 
 | Modus | Strategie | Details |
 |-------|-----------|---------|
-| Light Mode | Drop-Shadow | `opacityCardShadow` (0.12), weicher Schatten |
+| Light Mode | Doppelschatten und Border | `LiftedCardShadow` im Ton von `cardShadow`, dazu `cardBorder` |
 | Dark Mode | Border | `.strokeBorder()` mit `cardBorder` (0.5pt aufgehellter Stroke) |
 
 **Wichtig:** `.strokeBorder()` statt `.stroke()` verwenden — `.stroke()` zeichnet mittig auf der Kante und wird an List-Sektionsgrenzen abgeschnitten. `.strokeBorder()` bleibt innerhalb der Bounds.
@@ -188,7 +192,7 @@ Alle Text-auf-Hintergrund-Kombinationen erfuellen WCAG 2.1 AA. Automatisiert gep
 
 **Schwellenwerte:** Normaler Text >= 4.5:1 | Grosser Text (>=18pt regular / >=14pt bold) >= 3:1
 
-Getestete Kombinationen pro Palette (11 Checks):
+Getestete Kombinationen pro Palette:
 
 | Kombination | Min. Ratio |
 |-------------|:----------:|
@@ -198,10 +202,12 @@ Getestete Kombinationen pro Palette (11 Checks):
 | textSecondary / backgroundPrimary | 4.5 |
 | textSecondary / backgroundSecondary | 4.5 |
 | textSecondary / cardBackground | 4.5 |
+| textPrimary, textSecondary / accentBackground (nur Light, nur iOS) | 4.5 |
 | textOnInteractive / interactive | 4.5 |
-| interactive / backgroundPrimary | 4.5 |
 | interactive / cardBackground | 4.5 |
-| interactive / backgroundSecondary | 4.5 |
+| interactive / backgroundPrimary | 3.0 |
+| interactive / backgroundSecondary | 3.0 |
+| interactive / accentBackground (nur iOS) | 3.0 |
 | error / backgroundPrimary | 4.5 |
 | controlTrack / cardBackground | 3.0 |
 
@@ -262,10 +268,13 @@ var body: some View {
         Form {
             // …
         }
+        .scrollsBetweenBars()
         .scrollContentBackground(.hidden)
     }
 }
 ```
+
+**Scrollende Screens (iOS):** `scrollsBetweenBars()` laesst den Inhalt mit klarer Kante unter dem Kopfbereich und ueber der Tab-Leiste enden, ohne den Schleier von iOS 26, und haelt unter der letzten Zeile ueberall denselben Abstand. Der Aufruf steht direkt an `List`, `Form` oder `ScrollView`, vor allen anderen Modifiern; eigenes unteres Padding entfaellt.
 
 **Ausnahme Kulisse (nur iOS):** Der Player einer gefuehrten Meditation und der laufende Timer zeigen statt des Verlaufs ihre Kulisse (`BackdropView`); die Abschlussansicht steht wieder auf dem Verlauf.
 
@@ -275,11 +284,11 @@ var body: some View {
 
 1. [ ] `@Environment(\.themeColors) private var theme`
 2. [ ] `self.theme.backgroundGradient` als Hintergrund
-3. [ ] `.scrollContentBackground(.hidden)` bei Forms/Lists
+3. [ ] `.scrollsBetweenBars()` direkt am scrollenden Container, `.scrollContentBackground(.hidden)` bei Forms/Lists
 4. [ ] `.textStyle(.token, color:)` fuer allen Text — nie direktes `.font()`
 5. [ ] Label-Closure-Syntax fuer Picker/Toggle/DatePicker (String-Parameter ignorieren `.textStyle()`)
 6. [ ] Icons: `.foregroundColor(self.theme.xxx)` + `.font(.system(size:))` bzw. `Font.settingsIcon` (kein `.textStyle()`)
-7. [ ] Section Headers: ebenfalls ueber einen Token, z.B. `.textStyle(.section, color: \.textSecondary)` oder `.eyebrow`
+7. [ ] Section Headers: ebenfalls ueber einen Token, z.B. `.textStyle(.section, color: \.sectionHeading)` oder `.eyebrow`
 8. [ ] Screen-Titel: `.screenTitleBar(_:)` statt `.navigationTitle()`
 9. [ ] Toolbar-Buttons: Cancel=theme.textSecondary, Confirm=theme.interactive
 10. [ ] Keine statischen `Color.xxx` Referenzen
