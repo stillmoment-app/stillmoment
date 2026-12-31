@@ -4,53 +4,54 @@
 //
 //  Presentation Layer - Concrete color values for the single theme in light + dark mode.
 //
-//  All colors are inline RGB (sRGB color space). Values match the
-//  "Kerzenschein 2.0" handover (shared-094):
-//  - Light: Sunrise Confident — saturated cream/peach/apricot gradient, warm earthy ink.
+//  All colors are inline RGB (sRGB color space). The dark values match the
+//  "Kerzenschein 2.0" handover (shared-094); the light values are an experiment:
+//  - Light: Ruhiges Papier — fast einfarbiger Sandgrund, dunkle Tinte, sattes Terrakotta.
 //  - Dark: Lifted Warm — warm card lift gegen alle drei Gradient-Stops, warmer Border.
 //
 
 import SwiftUI
 
 extension ThemeColors {
-    /// Sunrise Confident — gesaettigter Sonnenaufgang-Gradient mit warmer Tinte.
+    /// Ruhiges Papier — fast einfarbiger Sandgrund; Karten und Akzent tragen die Farbe.
     static let light = ThemeColors(
-        // textPrimary #3A2418 — warme Tinte (waermer als zuvor)
-        textPrimary: Color(red: 0.227, green: 0.141, blue: 0.094),
-        // textSecondary #7A4E3C — Erdbraun
-        textSecondary: Color(red: 0.478, green: 0.306, blue: 0.235),
-        // textOnInteractive #FFF6E6 — warmes Cream (= cardBackground)
-        textOnInteractive: Color(red: 1.000, green: 0.965, blue: 0.902),
-        // interactive #A2503E — Spur tiefer als vorher
-        interactive: Color(red: 0.635, green: 0.314, blue: 0.243),
+        // textPrimary #2B1A12 — dunkle warme Tinte
+        textPrimary: Color(red: 0.169, green: 0.102, blue: 0.071),
+        // textSecondary #6B5146 — gedecktes Erdbraun
+        textSecondary: Color(red: 0.420, green: 0.318, blue: 0.275),
+        // textOnInteractive #FFFDF9 (= cardBackground)
+        textOnInteractive: Color(red: 1.000, green: 0.992, blue: 0.976),
+        // interactive #A83F27 — sattes Terrakotta
+        interactive: Color(red: 0.659, green: 0.247, blue: 0.153),
         // progress = interactive
-        progress: Color(red: 0.635, green: 0.314, blue: 0.243),
+        progress: Color(red: 0.659, green: 0.247, blue: 0.153),
         controlTrack: Color(red: 0.580, green: 0.490, blue: 0.435),
-        // backgroundPrimary #FBEEDB — gesaettigter Cream
-        backgroundPrimary: Color(red: 0.984, green: 0.933, blue: 0.859),
-        // backgroundSecondary #F6CDA8 — echter Pfirsich
-        backgroundSecondary: Color(red: 0.965, green: 0.804, blue: 0.659),
-        // cardBackground #FFF6E6 — heller als bg-top, traegt den Lift
-        cardBackground: Color(red: 1.000, green: 0.965, blue: 0.902),
-        // cardBorder rgba(120, 55, 28, 0.11) — warmer Hauch
-        cardBorder: Color(red: 120 / 255, green: 55 / 255, blue: 28 / 255, opacity: 0.11),
-        ringTrack: Color(red: 0.784, green: 0.655, blue: 0.588),
-        // accentBackground #E8A074 — warmer Apricot, fest (Akzent-Stop)
-        accentBackground: Color(red: 0.910, green: 0.627, blue: 0.455),
-        // divider rgba(120, 55, 28, 0.14) — warmer Trenner in Akzent-Familie
-        divider: Color(red: 120 / 255, green: 55 / 255, blue: 28 / 255, opacity: 0.14),
-        // playGradientTop #B85F46
-        playGradientTop: Color(red: 0.722, green: 0.373, blue: 0.275),
-        // playGradientBot #7E3A2D
-        playGradientBot: Color(red: 0.494, green: 0.227, blue: 0.176),
-        // cardShadow rgba(120, 55, 28, 0.08) — warmer, sehr subtiler Pillen-Schatten
-        cardShadow: Color(red: 120 / 255, green: 55 / 255, blue: 28 / 255, opacity: 0.08),
+        // backgroundPrimary #F8F2E9 — helles Papier
+        backgroundPrimary: Color(red: 0.973, green: 0.949, blue: 0.914),
+        // backgroundSecondary #F3E9DA
+        backgroundSecondary: Color(red: 0.953, green: 0.914, blue: 0.855),
+        // cardBackground #FFFDF9 — fast weiss, traegt den Lift
+        cardBackground: Color(red: 1.000, green: 0.992, blue: 0.976),
+        // cardBorder rgba(70, 40, 25, 0.10)
+        cardBorder: Color(red: 70 / 255, green: 40 / 255, blue: 25 / 255, opacity: 0.10),
+        // ringTrack #DCCBB8
+        ringTrack: Color(red: 0.863, green: 0.796, blue: 0.722),
+        // accentBackground #E2CFB8 — Sand, unterer Stop des Verlaufs
+        accentBackground: Color(red: 0.886, green: 0.812, blue: 0.722),
+        // divider rgba(70, 40, 25, 0.14)
+        divider: Color(red: 70 / 255, green: 40 / 255, blue: 25 / 255, opacity: 0.14),
+        // playGradientTop #C2553A
+        playGradientTop: Color(red: 0.761, green: 0.333, blue: 0.227),
+        // playGradientBot #9A3620
+        playGradientBot: Color(red: 0.604, green: 0.212, blue: 0.125),
+        // cardShadow rgba(70, 40, 25, 0.08)
+        cardShadow: Color(red: 70 / 255, green: 40 / 255, blue: 25 / 255, opacity: 0.08),
         error: Color(red: 0.729, green: 0.102, blue: 0.102),
-        // playheadAccent #5E7A6B — tiefes Sage, lesbar auf Cream
+        // playheadAccent #5E7A6B — tiefes Sage, lesbar auf hellem Grund
         playheadAccent: Color(red: 0.369, green: 0.478, blue: 0.420),
         // playheadAccentHi #7FA08E
         playheadAccentHi: Color(red: 0.498, green: 0.627, blue: 0.557),
-        // backdropAccent #7E3A2D (= playGradientBot) — traegt kleine Schrift vor der hellen Wand
+        // backdropAccent #7E3A2D — traegt kleine Schrift vor der hellen Wand
         backdropAccent: Color(red: 0.494, green: 0.227, blue: 0.176),
         // backdropTextSmall #7E3A2D (= backdropAccent)
         backdropTextSmall: Color(red: 0.494, green: 0.227, blue: 0.176),
