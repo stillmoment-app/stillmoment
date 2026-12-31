@@ -56,6 +56,9 @@ muss entsperren und die App ansehen. Ein Blick auf den Sperrbildschirm soll dies
 Der Sperrbildschirm lässt sich nur am echten Gerät prüfen: Im Simulator verhält sich der
 Hintergrundbetrieb anders. Die App nach der Installation vom Home-Bildschirm starten, nicht aus Xcode.
 
+Voraussetzung: Einstellungen → Face ID & Code → „Im Sperrzustand Zugriff erlauben“ → „Live-Aktivitäten“ ist
+eingeschaltet.
+
 1. Stille Meditation mit 3 Minuten und hörbarem Gong starten, Telefon sofort sperren
 2. Sperrbildschirm zwischendurch antippen, ohne zu entsperren
 3. Erwartung: Die Karte zeigt „Stille Meditation“ und die Restzeit, in der letzten Minute „1 Minute“
@@ -96,6 +99,8 @@ Zusätzlich einmal eine Meditation von 30 Minuten oder länger bei gesperrtem Te
   hingenommener Randfall.
 - Nur die ausgeklappte Dynamic Island zeigt Titel und Restzeit wie die Karte. Die kompakte zeigt ein Symbol
   und die Restzeit, die minimale nur das Symbol.
+- Die App umgeht die Einstellung „Im Sperrzustand Zugriff erlauben“ → „Live-Aktivitäten“ nicht: Wer sie
+  ausschaltet, will gesperrt nichts sehen.
 
 **Was der Gerätetest ergeben hat** (gesperrtes iPhone, iOS 27.3.1, App nur über Hintergrund-Audio aktiv)
 
@@ -107,6 +112,9 @@ Zusätzlich einmal eine Meditation von 30 Minuten oder länger bei gesperrtem Te
 - Das System schaltet die Karte zu einem beim Start festgelegten Zeitpunkt selbst um, im Test höchstens
   vier Sekunden verspätet.
 - Die Karte übernimmt die Sprache nicht von der App: Ohne eigene Übersetzungen blieb sie englisch.
+- Ist „Live-Aktivitäten“ unter „Im Sperrzustand Zugriff erlauben“ ausgeschaltet, zeigt iOS statt des Textes
+  Balken, bis Face ID den Nutzer erkannt hat. Eingeschaltet ist der Text auch bei liegendem, gesperrtem
+  Telefon lesbar (iPhone 13 mini).
 
 **Ungeprüft**
 

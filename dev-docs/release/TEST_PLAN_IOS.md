@@ -27,6 +27,9 @@ Start drücken, **sofort** sperren, Telefon weglegen.
 
 ### Karte auf dem Sperrbildschirm (ab iOS 18)
 
+Voraussetzung: Einstellungen → Face ID & Code → „Im Sperrzustand Zugriff erlauben“ → „Live-Aktivitäten“ ist
+eingeschaltet. Sonst zeigt iOS statt des Textes Balken, bis Face ID den Nutzer erkannt hat.
+
 App vom Home-Bildschirm starten, nicht aus Xcode. Dauer 3 Min, starten und **sofort** sperren.
 
 - [ ] Karte zeigt „Stille Meditation“ und die Restzeit in Minuten, zählt herunter, in der letzten Minute
