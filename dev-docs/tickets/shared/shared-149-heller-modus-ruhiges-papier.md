@@ -65,7 +65,7 @@ Farbwirkung und Kanten lassen sich nicht automatisch beurteilen.
 
 ## Hinweise
 
-- Die Android-Umsetzung liegt auf dem Branch `shared-149-android` (am Gerät ungeprüft, ohne `make check`) und wird dort weitergeführt.
+- Die Android-Umsetzung liegt auf dem Branch `shared-149-android` (am Gerät ungeprüft, ohne `make check`) und wird dort weitergeführt. Vor dem Weiterarbeiten dort `main` hereinholen und die Rücknahme des Android-Teils (`git log --grep "revert(android): #shared-149"`) mit `git revert` aufheben; ein einfacher Merge bringt die Android-Änderungen sonst nicht zurück.
 - Die Farbwerte der hellen Palette stehen in `ios/StillMoment/Presentation/Theme/ThemeColors+Palettes.swift` und gelten als abgenommen. Android übernimmt dieselben Werte.
 - Die Farben vor der Kulisse (Akzent und kleine Schrift vor dem Bild, Lichtpunkt der Wellenform) bleiben unverändert: Sie sind am Bild ausgemessen, nicht am Verlauf.
 - Den weichen Übergang an der Tab-Leiste zeichnet allein das System. Ein eigenes Ausblenden gibt es nicht: Mit fast weißen Karten auf Sand wird daraus ein Schmier.
