@@ -138,11 +138,11 @@
 // MARK: - Guided Meditations
 
 "guided_meditations.add" = "Add meditation";
-"guided_meditations.import" = "Import meditation";
+"guided_meditations.import" = "Add meditation";
 "guided_meditations.edit" = "Edit";
 
 "guided_meditations.empty.title" = "Your Personal Meditation Space";
-"guided_meditations.empty.message" = "Bring meditations from your favorite teachers and build a library that's truly yours.";
+"guided_meditations.empty.message" = "Bring meditations from your favorite teachers and build a collection that's truly yours.";
 "guided_meditations.empty.findSources" = "Where can I find meditations?";
 
 "guided_meditations.guide.title" = "Where to find meditations?";
@@ -155,43 +155,43 @@
 "guided_meditations.guide.info" = "Content guide";
 
 // Content Guide - Import banners and how-to guides (shared-039b)
-"guided_meditations.guide.banner.browser.title" = "How to import from the browser";
+"guided_meditations.guide.banner.browser.title" = "How to get a meditation from a website";
 "guided_meditations.guide.banner.browser.subtitle" = "Touch and hold link → Share → Still Moment.";
-"guided_meditations.guide.banner.files.title" = "How to import from your files";
+"guided_meditations.guide.banner.files.title" = "How to get a meditation from your files";
 "guided_meditations.guide.banner.files.subtitle" = "Tap “+” → Pick a recording.";
 
 "guided_meditations.guide.howto.eyebrow" = "How-to";
 "guided_meditations.guide.howto.stepCount" = "Step %d of 3";
 
-"guided_meditations.guide.howto.browser.title" = "How to import from the browser";
-"guided_meditations.guide.howto.browser.intro" = "On many websites, you can send a meditation directly to Still Moment — no need to download it first.";
-"guided_meditations.guide.howto.browser.step1.title" = "Share from the browser";
-"guided_meditations.guide.howto.browser.step1.body" = "Touch and hold the link to the recording until a menu appears. Choose “Share…”.";
-"guided_meditations.guide.howto.browser.step2.title" = "Pick Still Moment";
-"guided_meditations.guide.howto.browser.step2.body" = "Pick Still Moment from the suggested apps and tap “Done” in the short confirmation.";
-"guided_meditations.guide.howto.browser.step3.title" = "Finish in the app";
-"guided_meditations.guide.howto.browser.step3.body" = "Open Still Moment. The import starts automatically — adjust the details if you like.";
+"guided_meditations.guide.howto.browser.title" = "How to get a meditation from a website";
+"guided_meditations.guide.howto.browser.intro" = "No need to download anything. You send the recording straight from the website to Still Moment.";
+"guided_meditations.guide.howto.browser.step1.title" = "Touch and hold the recording";
+"guided_meditations.guide.howto.browser.step1.body" = "Touch and hold the link to the recording until a menu appears. Tap “Share…”.";
+"guided_meditations.guide.howto.browser.step2.title" = "Choose Still Moment";
+"guided_meditations.guide.howto.browser.step2.body" = "Tap Still Moment, then tap “Done”.";
+"guided_meditations.guide.howto.browser.step3.title" = "Back to Still Moment";
+"guided_meditations.guide.howto.browser.step3.body" = "Open Still Moment. Adjust the details if you like, then tap “Add”.";
 
-"guided_meditations.guide.howto.files.title" = "How to import from your files";
-"guided_meditations.guide.howto.files.intro" = "If the recording is already on your device, you can add it directly from the library.";
+"guided_meditations.guide.howto.files.title" = "How to get a meditation from your files";
+"guided_meditations.guide.howto.files.intro" = "Is the recording already on your iPhone? Then you can pick it directly.";
 "guided_meditations.guide.howto.files.step1.title" = "Tap “+” in the library";
 "guided_meditations.guide.howto.files.step1.body" = "Tap “+” at the top right. The Files app opens automatically.";
 "guided_meditations.guide.howto.files.step2.title" = "Pick a recording";
-"guided_meditations.guide.howto.files.step2.body" = "Find the recording, e.g. in the Downloads folder, and tap it.";
-"guided_meditations.guide.howto.files.step3.title" = "Finish";
-"guided_meditations.guide.howto.files.step3.body" = "The import starts automatically — adjust the details if you like.";
+"guided_meditations.guide.howto.files.step2.body" = "Find the recording, for example in the Downloads folder, and tap it.";
+"guided_meditations.guide.howto.files.step3.title" = "Done";
+"guided_meditations.guide.howto.files.step3.body" = "Adjust the details if you like, then tap “Add”.";
 
 // Content Guide - Apple Podcasts how-to (shared-133)
-"guided_meditations.guide.banner.podcasts.title" = "How to import from Apple Podcasts";
+"guided_meditations.guide.banner.podcasts.title" = "How to get a meditation from a podcast";
 "guided_meditations.guide.banner.podcasts.subtitle" = "Episode → Share → Still Moment.";
-"guided_meditations.guide.howto.podcasts.title" = "How to import from Apple Podcasts";
-"guided_meditations.guide.howto.podcasts.intro" = "Many teachers publish their meditations as a podcast. Here's how to add an episode to your library.";
+"guided_meditations.guide.howto.podcasts.title" = "How to get a meditation from a podcast";
+"guided_meditations.guide.howto.podcasts.intro" = "Many teachers publish their meditations as a podcast. You can add a single episode to your collection.";
 "guided_meditations.guide.howto.podcasts.step1.title" = "Find the episode";
 "guided_meditations.guide.howto.podcasts.step1.body" = "Open the Podcasts app and find the episode you'd like to hear.";
 "guided_meditations.guide.howto.podcasts.step2.title" = "Share the episode";
-"guided_meditations.guide.howto.podcasts.step2.body" = "Open the episode and tap the share icon. Pick Still Moment and tap “Done” in the short confirmation.";
-"guided_meditations.guide.howto.podcasts.step3.title" = "Finish in the app";
-"guided_meditations.guide.howto.podcasts.step3.body" = "Open Still Moment. The episode loads — adjust the details if you like.";
+"guided_meditations.guide.howto.podcasts.step2.body" = "Open the episode and tap the share icon. Tap Still Moment, then tap “Done”.";
+"guided_meditations.guide.howto.podcasts.step3.title" = "Back to Still Moment";
+"guided_meditations.guide.howto.podcasts.step3.body" = "Open Still Moment. Adjust the details if you like, then tap “Add”.";
 "guided_meditations.guide.howto.podcasts.note" = "You can only add single episodes, not whole podcasts.";
 
 "guided_meditations.migration.title" = "Updating Library";
@@ -265,7 +265,7 @@
 "trim_editor.a11y.edgeChip.start" = "Show start point at %@";
 "trim_editor.a11y.edgeChip.end" = "Show end point at %@";
 
-"guided_meditations.import.action" = "Import";
+"guided_meditations.import.action" = "Add";
 
 "guided_meditations.player.teacher" = "Teacher";
 "guided_meditations.player.title" = "Meditation title";
@@ -298,8 +298,8 @@
 "completion.button.done" = "Done";
 
 
-"accessibility.library.add.hint" = "Opens file picker to import a guided meditation";
-"accessibility.library.import.hint" = "Opens file picker to import your first guided meditation";
+"accessibility.library.add.hint" = "Opens file picker to add a guided meditation";
+"accessibility.library.import.hint" = "Opens file picker to add your first guided meditation";
 "accessibility.library.overflow" = "More options";
 "accessibility.library.overflow.hint" = "Opens menu with edit and delete options";
 "accessibility.library.preview" = "Preview meditation";
@@ -352,11 +352,11 @@
 "error.playbackFailed" = "Playback error";
 "error.seekFailed" = "Seek error";
 "error.meditationsLoadFailed" = "Failed to load meditations";
-"error.importFailed" = "Failed to import meditation";
+"error.importFailed" = "The meditation could not be added";
 "error.deleteFailed" = "Failed to delete meditation";
 "error.updateFailed" = "Failed to update meditation";
 "error.unsupportedFormat" = "This file format is not supported";
-"error.fileOpenImportFailed" = "The file could not be imported";
+"error.fileOpenImportFailed" = "The file could not be added";
 "error.timerSoundFailed" = "A sound could not be played";
 "error.alreadyImported.title" = "Already there";
 "error.alreadyImported" = "This recording is already in your library";
@@ -435,8 +435,8 @@
 
 // MARK: - Share Extension (shared-046)
 
-"share.error.title" = "Import Failed";
-"share.error.message" = "The file could not be prepared for import.";
+"share.error.title" = "Adding Failed";
+"share.error.message" = "The file could not be added.";
 
 "share.download.loading" = "Loading meditation…";
 "share.download.body" = "One moment, we're fetching the recording for you.";
@@ -453,7 +453,7 @@
 "share.download.error.podcast_without_episode.title" = "Please share a single episode";
 "share.download.error.podcast_without_episode.message" = "This link leads to a whole podcast. In your podcast app, share a single episode with Still Moment.";
 "share.download.error.episode_unavailable.title" = "Not possible";
-"share.download.error.episode_unavailable.message" = "Unfortunately, this episode can't be imported.";
+"share.download.error.episode_unavailable.message" = "Unfortunately, this episode can't be added.";
 
 // MARK: - Audio Download Errors
 

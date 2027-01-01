@@ -137,6 +137,24 @@ final class MeditationSourceRepositoryTests: XCTestCase {
         }
     }
 
+    func testShippedGermanDescriptionsUsePlainLanguage() {
+        XCTAssertEqual(self.shippedDescriptions(language: "de"), [
+            "Kirsten Tofahrn": "Kurze Übungen für den Einstieg und für den Alltag. Auch aus dem MBSR-Kurs.",
+            "Christine Brähler": "Meditationen für mehr Freundlichkeit mit dir selbst.",
+            "Jörg Mangold": "Achtsamkeit und Selbstmitgefühl, von kurz bis lang. Auch aus dem MBSR-Kurs.",
+            "Melissa Gein": "Großes Archiv mit kurzen und langen Übungen, auch zur Entspannung."
+        ])
+    }
+
+    func testShippedEnglishDescriptionsAreUnchanged() {
+        XCTAssertEqual(self.shippedDescriptions(language: "en"), [
+            "Audio Dharma": "Guided meditations library, multiple teachers. Vipassana tradition.",
+            "Tara Brach": "Guided meditations, RAIN practice. Compassion, presence, sleep.",
+            "UCLA Mindful": "Research-based mindfulness. Available in many languages.",
+            "Free Mindfulness Project": "Body scans, breathing, sitting meditations. Creative-commons licensed."
+        ])
+    }
+
     // MARK: Private
 
     private let validJSON = """
@@ -174,5 +192,10 @@ final class MeditationSourceRepositoryTests: XCTestCase {
 
     private func shippedSources() -> [MeditationSource] {
         MeditationSourceRepository(bundle: .main).catalog().sourcesByLanguage.values.flatMap { $0 }
+    }
+
+    private func shippedDescriptions(language: String) -> [String: String] {
+        let sources = MeditationSourceRepository(bundle: .main).catalog().sourcesByLanguage[language] ?? []
+        return Dictionary(uniqueKeysWithValues: sources.map { ($0.name, $0.description) })
     }
 }

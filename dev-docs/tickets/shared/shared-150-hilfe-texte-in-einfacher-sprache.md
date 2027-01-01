@@ -28,14 +28,14 @@ Die Anleitung ist der Moment, in dem neue Nutzer am ehesten aufgeben: Sie wollen
   - Einleitung: „Du musst nichts herunterladen. Du schickst die Aufnahme direkt von der Webseite an Still Moment."
   - Schritt 1 „Aufnahme gedrückt halten": „Halte den Finger auf dem Link zur Aufnahme, bis ein Menü erscheint. Tippe auf „Teilen…"."
   - Schritt 2 „Still Moment wählen": „Tippe auf Still Moment und dann auf „Fertig"."
-  - Schritt 3 „Zurück zu Still Moment": „Öffne Still Moment. Die Meditation wird hinzugefügt. Titel und Namen kannst du anpassen, wenn du willst."
+  - Schritt 3 „Zurück zu Still Moment": „Öffne Still Moment. Passe die Angaben an, wenn du willst, und tippe auf „Hinzufügen"."
 - [ ] Die Anleitung für Podcasts lautet auf Deutsch:
   - Titel: „So holst du eine Meditation aus einem Podcast"
   - Einleitung: „Viele Lehrende veröffentlichen ihre Meditationen als Podcast. Eine einzelne Folge kannst du in deine Sammlung holen."
   - Schritt 1 „Folge suchen": „Öffne die App „Podcasts" und suche die Folge, die du hören möchtest."
   - Schritt 2 „Folge teilen": „Öffne die Folge und tippe auf das Teilen-Symbol. Tippe auf Still Moment und dann auf „Fertig"."
-  - Schritt 3 „Zurück zu Still Moment": „Öffne Still Moment. Die Folge wird hinzugefügt. Titel und Namen kannst du anpassen, wenn du willst."
-- [ ] Die Anleitung für Dateien heißt „So holst du eine Meditation aus deinen Dateien" und endet mit „Die Meditation wird hinzugefügt. Titel und Namen kannst du anpassen, wenn du willst."
+  - Schritt 3 „Zurück zu Still Moment": „Öffne Still Moment. Passe die Angaben an, wenn du willst, und tippe auf „Hinzufügen"."
+- [ ] Die Anleitung für Dateien heißt „So holst du eine Meditation aus deinen Dateien" und endet mit „Passe die Angaben an, wenn du willst, und tippe auf „Hinzufügen"."
 - [ ] Die deutschen Quellenbeschreibungen lauten:
   - Kirsten Tofahrn: „Kurze Übungen für den Einstieg und für den Alltag. Auch aus dem MBSR-Kurs."
   - Christine Brähler: „Meditationen für mehr Freundlichkeit mit dir selbst."

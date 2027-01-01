@@ -249,7 +249,7 @@ private let previewGroups: [MeditationSourceGroup] = [
             id: "gein",
             name: "Melissa Gein",
             offer: "Podcast \u{201E}Einfach meditieren\u{201C}",
-            description: "Großes Archiv mit kurzen und langen Übungen.",
+            description: "Großes Archiv mit kurzen und langen Übungen, auch zur Entspannung.",
             host: "podcasts.apple.com",
             url: URL(string: "https://podcasts.apple.com/")!
         ),
@@ -257,7 +257,7 @@ private let previewGroups: [MeditationSourceGroup] = [
             id: "braehler",
             name: "Christine Brähler",
             offer: nil,
-            description: "Selbstmitgefühl mit Tiefe: MSC, Herzmeditationen.",
+            description: "Meditationen für mehr Freundlichkeit mit dir selbst.",
             host: "christinebraehler.com",
             url: URL(string: "https://www.christinebraehler.com/")!
         )

@@ -83,7 +83,7 @@ Default-Tab und die Priorisierung im Konfliktfall.
 
 | Begriff | Gilt für |
 |---------|----------|
-| **Bibliothek** | Der kanonische Name der Domäne: die persönliche Sammlung als Ganzes. So heißt sie in `CLAUDE.md`, in den Texten der App („deine persönliche Bibliothek") und in den Schlüsseln `library.*`. |
+| **Bibliothek** | Der kanonische Name der Domäne: die persönliche Sammlung als Ganzes. So heißt sie in Code, Doku und den Schlüsseln `library.*`. In Texten für Nutzer heißt sie „Sammlung" (englisch „collection"). |
 | **Meditationen** | Nur das Tab-Label in der Oberfläche (`tab.library`). Kürzer, weil im Tab kein Platz ist. Kein Domänenbegriff. |
 | **Guided Meditation** | Der einzelne Eintrag in der Bibliothek, nicht die Sammlung. Trägt der Code-Typ `GuidedMeditation` und die Schlüssel `guided_meditations.*`. |
 
