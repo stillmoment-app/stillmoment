@@ -1,12 +1,12 @@
 [versions]
 agp = "9.4.1"
 kotlin = "2.4.20"
-ktlint = "14.2.0"
+ktlint = "15.0.1"
 ktlintEngine = "1.0.1"
 detekt = "1.23.8"
 # compose-rules ab 0.5 braucht detekt 2.x — bis zum Umstieg bei 0.4.x bleiben (siehe .github/dependabot.yml)
 detektCompose = "0.4.28"
-serialization = "1.11.0"
+serialization = "1.13.0"
 collectionsImmutable = "0.5.2"
 coreKtx = "1.19.1"
 lifecycleRuntimeKtx = "2.8.7"
