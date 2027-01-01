@@ -98,7 +98,9 @@ final class ContentGuideViewModelTests: XCTestCase {
             description: "desc",
             host: "h",
             // swiftlint:disable:next force_unwrapping
-            url: URL(string: "https://example.com/\(id)")!
+            url: URL(string: "https://example.com/\(id)")!,
+            guide: .website,
+            isGoodStart: false
         )
     }
 }

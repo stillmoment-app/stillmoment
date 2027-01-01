@@ -14,6 +14,14 @@ struct MeditationSourceGroup: Equatable {
 
     /// Sources in their curated order.
     let sources: [MeditationSource]
+
+    /// Whether these are the sources the user sees first.
+    let isOwnLanguage: Bool
+
+    /// The label "Good start" only appears among the sources the user sees first.
+    func showsGoodStart(for source: MeditationSource) -> Bool {
+        self.isOwnLanguage && source.isGoodStart
+    }
 }
 
 /// All curated meditation sources, keyed by language code.
@@ -55,7 +63,9 @@ struct MeditationSourceCatalog: Equatable {
             .sorted { displayName($0).localizedCompare(displayName($1)) == .orderedAscending }
 
         return (leadingCodes + otherCodes).compactMap { code in
-            available[code].map { MeditationSourceGroup(languageCode: code, sources: $0) }
+            available[code].map {
+                MeditationSourceGroup(languageCode: code, sources: $0, isOwnLanguage: code == own)
+            }
         }
     }
 

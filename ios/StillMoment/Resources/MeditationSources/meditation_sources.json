@@ -1,12 +1,23 @@
 {
   "de": [
     {
+      "id": "gein",
+      "name": "Melissa Gein",
+      "offer": "Podcast „Einfach meditieren“",
+      "description": "Großes Archiv mit kurzen und langen Übungen, auch zur Entspannung.",
+      "host": "podcasts.apple.com",
+      "url": "https://podcasts.apple.com/de/podcast/einfach-meditieren-einfach-achtsam-leben/id1588419775",
+      "guide": "podcast",
+      "goodStart": true
+    },
+    {
       "id": "koeln",
       "name": "Kirsten Tofahrn",
       "offer": "Zentrum für Achtsamkeit Köln",
       "description": "Kurze Übungen für den Einstieg und für den Alltag. Auch aus dem MBSR-Kurs.",
       "host": "zentrum-fuer-achtsamkeit.koeln",
-      "url": "https://zentrum-fuer-achtsamkeit.koeln/gratis-downloads-gefuehrte-meditationen/"
+      "url": "https://zentrum-fuer-achtsamkeit.koeln/gratis-downloads-gefuehrte-meditationen/",
+      "guide": "website"
     },
     {
       "id": "braehler",
@@ -14,7 +25,8 @@
       "offer": null,
       "description": "Meditationen für mehr Freundlichkeit mit dir selbst.",
       "host": "christinebraehler.com",
-      "url": "https://www.christinebraehler.com/de/meditationen/"
+      "url": "https://www.christinebraehler.com/de/meditationen/",
+      "guide": "website"
     },
     {
       "id": "mangold",
@@ -22,15 +34,17 @@
       "offer": "Achtsamkeit & Selbstmitgefühl",
       "description": "Achtsamkeit und Selbstmitgefühl, von kurz bis lang. Auch aus dem MBSR-Kurs.",
       "host": "achtsamkeitundselbstmitgefuehl.de",
-      "url": "https://achtsamkeitundselbstmitgefuehl.de/downloads/"
+      "url": "https://achtsamkeitundselbstmitgefuehl.de/downloads/",
+      "guide": "website"
     },
     {
-      "id": "gein",
-      "name": "Melissa Gein",
-      "offer": "Podcast „Einfach meditieren“",
-      "description": "Großes Archiv mit kurzen und langen Übungen, auch zur Entspannung.",
-      "host": "podcasts.apple.com",
-      "url": "https://podcasts.apple.com/de/podcast/einfach-meditieren-einfach-achtsam-leben/id1588419775"
+      "id": "ucla-mindful-de",
+      "name": "UCLA Mindful",
+      "offer": "UCLA Health",
+      "description": "Atem, Body-Scan, liebevolle Güte. Englische Seite — die deutschen Aufnahmen stehen unter „German“.",
+      "host": "uclahealth.org",
+      "url": "https://www.uclahealth.org/uclamindful/guided-meditations",
+      "guide": "website"
     }
   ],
   "en": [
@@ -40,7 +54,8 @@
       "offer": "Insight Meditation Center",
       "description": "Guided meditations library, multiple teachers. Vipassana tradition.",
       "host": "audiodharma.org",
-      "url": "https://www.audiodharma.org/playables/search?query=guided+meditation&title=Guided+Meditations"
+      "url": "https://www.audiodharma.org/playables/search?query=guided+meditation&title=Guided+Meditations",
+      "guide": "website"
     },
     {
       "id": "tara-brach",
@@ -48,7 +63,8 @@
       "offer": null,
       "description": "Guided meditations, RAIN practice. Compassion, presence, sleep.",
       "host": "tarabrach.com",
-      "url": "https://www.tarabrach.com/guided-meditations/"
+      "url": "https://www.tarabrach.com/guided-meditations/",
+      "guide": "website"
     },
     {
       "id": "ucla-mindful",
@@ -56,7 +72,8 @@
       "offer": "UCLA Health",
       "description": "Research-based mindfulness. Available in many languages.",
       "host": "uclahealth.org",
-      "url": "https://www.uclahealth.org/uclamindful/free-guided-meditations"
+      "url": "https://www.uclahealth.org/uclamindful/free-guided-meditations",
+      "guide": "website"
     },
     {
       "id": "free-mindfulness",
@@ -64,7 +81,8 @@
       "offer": null,
       "description": "Body scans, breathing, sitting meditations. Creative-commons licensed.",
       "host": "freemindfulness.org",
-      "url": "https://www.freemindfulness.org/download"
+      "url": "https://www.freemindfulness.org/download",
+      "guide": "website"
     }
   ]
 }

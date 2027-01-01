@@ -244,34 +244,48 @@ private struct ImportBannerCard: View {
 
 #if DEBUG
 private let previewGroups: [MeditationSourceGroup] = [
-    MeditationSourceGroup(languageCode: "de", sources: [
-        MeditationSource(
-            id: "gein",
-            name: "Melissa Gein",
-            offer: "Podcast \u{201E}Einfach meditieren\u{201C}",
-            description: "Großes Archiv mit kurzen und langen Übungen, auch zur Entspannung.",
-            host: "podcasts.apple.com",
-            url: URL(string: "https://podcasts.apple.com/")!
-        ),
-        MeditationSource(
-            id: "braehler",
-            name: "Christine Brähler",
-            offer: nil,
-            description: "Meditationen für mehr Freundlichkeit mit dir selbst.",
-            host: "christinebraehler.com",
-            url: URL(string: "https://www.christinebraehler.com/")!
-        )
-    ]),
-    MeditationSourceGroup(languageCode: "en", sources: [
-        MeditationSource(
-            id: "tara-brach",
-            name: "Tara Brach",
-            offer: nil,
-            description: "Guided meditations, RAIN practice.",
-            host: "tarabrach.com",
-            url: URL(string: "https://www.tarabrach.com/guided-meditations/")!
-        )
-    ])
+    MeditationSourceGroup(
+        languageCode: "de",
+        sources: [
+            MeditationSource(
+                id: "gein",
+                name: "Melissa Gein",
+                offer: "Podcast \u{201E}Einfach meditieren\u{201C}",
+                description: "Großes Archiv mit kurzen und langen Übungen, auch zur Entspannung.",
+                host: "podcasts.apple.com",
+                url: URL(string: "https://podcasts.apple.com/")!,
+                guide: .podcast,
+                isGoodStart: true
+            ),
+            MeditationSource(
+                id: "braehler",
+                name: "Christine Brähler",
+                offer: nil,
+                description: "Meditationen für mehr Freundlichkeit mit dir selbst.",
+                host: "christinebraehler.com",
+                url: URL(string: "https://www.christinebraehler.com/")!,
+                guide: .website,
+                isGoodStart: false
+            )
+        ],
+        isOwnLanguage: true
+    ),
+    MeditationSourceGroup(
+        languageCode: "en",
+        sources: [
+            MeditationSource(
+                id: "tara-brach",
+                name: "Tara Brach",
+                offer: nil,
+                description: "Guided meditations, RAIN practice.",
+                host: "tarabrach.com",
+                url: URL(string: "https://www.tarabrach.com/guided-meditations/")!,
+                guide: .website,
+                isGoodStart: false
+            )
+        ],
+        isOwnLanguage: false
+    )
 ]
 
 @available(iOS 17.0, *)

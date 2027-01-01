@@ -2,7 +2,7 @@
 id: shared-152
 title: "Einstieg in die Bibliothek für neue Nutzer"
 status:
-  ios: todo
+  ios: in-progress
   android: todo
 phase: 3-Feature
 priority: mittel
@@ -10,6 +10,8 @@ depends_on: [shared-150, shared-151]
 ---
 
 # Ticket shared-152: Einstieg in die Bibliothek für neue Nutzer
+
+**Plan (iOS)**: `dev-docs/tickets/plans/shared-152-ios.md`
 
 ## Was
 

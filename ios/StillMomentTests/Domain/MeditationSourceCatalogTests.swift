@@ -77,7 +77,37 @@ final class MeditationSourceCatalogTests: XCTestCase {
         XCTAssertTrue(catalog.groups(ownLanguageCode: "de", displayName: self.englishNames).isEmpty)
     }
 
+    // MARK: - Etikett „Guter Anfang" (shared-152)
+
+    func testGoodStartIsShownInTheUsersOwnLanguage() {
+        let groups = self.catalogWithGermanGoodStart().groups(ownLanguageCode: "de", displayName: self.englishNames)
+
+        XCTAssertEqual(self.sourcesShownAsGoodStart(in: groups), ["gein"])
+    }
+
+    func testGoodStartIsNotShownAmongTheSourcesOfAnotherLanguage() {
+        for language in ["en", "fr"] {
+            let groups = self.catalogWithGermanGoodStart().groups(
+                ownLanguageCode: language,
+                displayName: self.englishNames
+            )
+
+            XCTAssertEqual(self.sourcesShownAsGoodStart(in: groups), [], language)
+        }
+    }
+
     // MARK: Private
+
+    private func catalogWithGermanGoodStart() -> MeditationSourceCatalog {
+        MeditationSourceCatalog(sourcesByLanguage: [
+            "de": [self.makeSource(id: "gein", isGoodStart: true), self.makeSource(id: "koeln")],
+            "en": [self.makeSource(id: "tara-brach")]
+        ])
+    }
+
+    private func sourcesShownAsGoodStart(in groups: [MeditationSourceGroup]) -> [String] {
+        groups.flatMap { group in group.sources.filter(group.showsGoodStart(for:)).map(\.id) }
+    }
 
     private func englishNames(_ code: String) -> String {
         ["de": "German", "en": "English", "es": "Spanish", "fr": "French"][code] ?? code
@@ -85,11 +115,11 @@ final class MeditationSourceCatalogTests: XCTestCase {
 
     private func makeCatalog(_ idsByLanguage: [String: [String]]) -> MeditationSourceCatalog {
         MeditationSourceCatalog(
-            sourcesByLanguage: idsByLanguage.mapValues { ids in ids.map(self.makeSource) }
+            sourcesByLanguage: idsByLanguage.mapValues { ids in ids.map { self.makeSource(id: $0) } }
         )
     }
 
-    private func makeSource(id: String) -> MeditationSource {
+    private func makeSource(id: String, isGoodStart: Bool = false) -> MeditationSource {
         MeditationSource(
             id: id,
             name: id,
@@ -97,7 +127,9 @@ final class MeditationSourceCatalogTests: XCTestCase {
             description: "desc",
             host: "example.com",
             // swiftlint:disable:next force_unwrapping
-            url: URL(string: "https://example.com/\(id)")!
+            url: URL(string: "https://example.com/\(id)")!,
+            guide: .website,
+            isGoodStart: isGoodStart
         )
     }
 }

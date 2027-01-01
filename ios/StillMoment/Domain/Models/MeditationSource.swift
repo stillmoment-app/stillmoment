@@ -30,4 +30,10 @@ struct MeditationSource: Identifiable, Equatable {
 
     /// HTTPS URL opened outside the app.
     let url: URL
+
+    /// The guide that explains how a recording of this source gets into the library.
+    let guide: ImportGuide
+
+    /// Whether the source is recommended as a first step.
+    let isGoodStart: Bool
 }
