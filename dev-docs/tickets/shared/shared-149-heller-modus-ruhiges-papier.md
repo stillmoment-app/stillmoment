@@ -2,7 +2,7 @@
 id: shared-149
 title: "Heller Modus: ruhiger Grund, ruhige Ränder beim Scrollen, lesbare Abschnittsüberschriften"
 status:
-  ios: in-progress
+  ios: done
   android: todo
 phase: 4-Polish
 priority: niedrig
