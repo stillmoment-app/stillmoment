@@ -64,7 +64,7 @@ Statische `Color`-Properties (`Color.textPrimary`) nehmen nicht an SwiftUIs Obse
 | `Presentation/Views/Shared/ToggleStyles.swift` | Toggle Style mit ViewModifier-Bridge (WCAG controlTrack) |
 | `Presentation/Views/Shared/GeneralSettingsSection.swift` | Darstellungs-Picker UI (System/Hell/Dunkel) |
 | `Presentation/Views/Shared/CardRowBackground.swift` | Card-Hintergrund mit Shadow/Border je nach Color Scheme |
-| `Presentation/Views/Shared/ScrollsBetweenBars.swift` | Klare Kante und Abstand am Ende scrollender Screens |
+| `Presentation/Views/Shared/ScreenScrollEdges.swift` | Raender und Abstand am Ende scrollender Screens |
 | `Presentation/Views/Shared/Double+Opacity.swift` | Opacity Design Tokens |
 | `Presentation/Theme/AppearanceMode+Localization.swift` | Lokalisierte Modus-Namen (System/Hell/Dunkel) |
 
@@ -267,15 +267,15 @@ var body: some View {
         Form {
             // …
         }
-        .scrollsBetweenBars()
+        .screenScrollEdges()
         .scrollContentBackground(.hidden)
     }
 }
 ```
 
-**Scrollende Screens (iOS):** `scrollsBetweenBars()` laesst den Inhalt mit klarer Kante unter dem Kopfbereich und ueber der Tab-Leiste enden, ohne den Schleier von iOS 26, und haelt unter der letzten Zeile ueberall denselben Abstand. Der Aufruf steht direkt an `List`, `Form` oder `ScrollView`, vor allen anderen Modifiern; eigenes unteres Padding entfaellt.
+**Scrollende Screens (iOS):** `screenScrollEdges()` laesst den Inhalt mit klarer Kante unter dem Kopfbereich enden und haelt unter der letzten Zeile ueberall denselben Abstand. Unten laeuft der Inhalt ab iOS 26 mit dem weichen Uebergang des Systems unter der schwebenden Glas-Leiste durch; davor endet er sichtbar an der deckenden Tab-Leiste. Der Aufruf steht direkt an `List`, `Form` oder `ScrollView`, vor allen anderen Modifiern; eigenes unteres Padding entfaellt.
 
-**Scrollende Screens (Android):** Der Scroll-Inhalt endet mit `ScrollEndGap` (`presentation/ui/theme/ScrollEnd.kt`) als unterem `contentPadding` bzw. als Padding hinter `verticalScroll`, nicht als Padding am Container. Bringt die letzte Zeile eigenen Rand mit, wird er abgezogen.
+**Scrollende Screens (Android):** Der Inhalt endet an der deckenden Tab-Leiste. Der Scroll-Inhalt endet mit `ScrollEndGap` (`presentation/ui/theme/ScrollEnd.kt`) als unterem `contentPadding` bzw. als Padding hinter `verticalScroll`, nicht als Padding am Container. Bringt die letzte Zeile eigenen Rand mit, wird er abgezogen.
 
 **Ausnahme Kulisse (nur iOS):** Der Player einer gefuehrten Meditation und der laufende Timer zeigen statt des Verlaufs ihre Kulisse (`BackdropView`); die Abschlussansicht steht wieder auf dem Verlauf.
 
@@ -285,7 +285,7 @@ var body: some View {
 
 1. [ ] `@Environment(\.themeColors) private var theme`
 2. [ ] `self.theme.backgroundGradient` als Hintergrund
-3. [ ] `.scrollsBetweenBars()` direkt am scrollenden Container, `.scrollContentBackground(.hidden)` bei Forms/Lists
+3. [ ] `.screenScrollEdges()` direkt am scrollenden Container, `.scrollContentBackground(.hidden)` bei Forms/Lists
 4. [ ] `.textStyle(.token, color:)` fuer allen Text — nie direktes `.font()`
 5. [ ] Label-Closure-Syntax fuer Picker/Toggle/DatePicker (String-Parameter ignorieren `.textStyle()`)
 6. [ ] Icons: `.foregroundColor(self.theme.xxx)` + `.font(.system(size:))` bzw. `Font.settingsIcon` (kein `.textStyle()`)

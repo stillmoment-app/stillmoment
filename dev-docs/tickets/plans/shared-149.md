@@ -1,6 +1,6 @@
 # Implementierungsplan: shared-149
 
-Ticket: shared-149 (Heller Modus: ruhiger Grund, klare Kanten, lesbare Abschnittsüberschriften)
+Ticket: shared-149 (Heller Modus: ruhiger Grund, ruhige Ränder beim Scrollen, lesbare Abschnittsüberschriften)
 Erstellt: 2026-12-31
 
 Ein Plan für beide Plattformen. Reihenfolge: erst iOS fertigstellen (Teil A), dann Android (Teil B) mit iOS als Vorlage.
@@ -15,7 +15,7 @@ AK-Nummern in diesem Plan (Reihenfolge wie im Ticket):
 | AK-3 | Abgeschaltete Timer-Zeilen lesbar, aber schwächer |
 | AK-4 | Abschnittsüberschriften hell: Farbe des Haupttexts, normale Schriftstärke |
 | AK-5 | „Fetter Text" macht Abschnittsüberschriften hell kräftiger |
-| AK-6 | Klare Kante unter Kopfbereich und über Tab-Leiste, alle Screens gleich |
+| AK-6 | Klare Kante unter dem Kopfbereich; an der Tab-Leiste auf iOS 26 weich darunter durch, sonst darüber zu Ende; alle Screens gleich |
 | AK-7 | Letzte Zeile frei über der Tab-Leiste, gleicher Abstand |
 | AK-8 | Mond passt zum hellen Grund |
 | AK-9 | Erhalt: dunkle Darstellung unverändert |
@@ -27,7 +27,7 @@ AK-Nummern in diesem Plan (Reihenfolge wie im Ticket):
 
 - **Akzent auf dem Verlauf braucht 3:1, auf Karten 4,5:1.** Terrakotta `#A83F27` erreicht auf dem untersten Verlaufsstopp `#EBC6A0` 3,85:1, auf Karten 6,07:1. Die Farbwerte gelten laut Ticket als abgenommen; AK-2 verlangt 4,5:1 ausdrücklich nur für Haupt- und Nebentext (gemessen 10,42:1 und 4,54:1). Die bestehende Testkonvention (`uiAccentChecks`, 3:1) wird auf den dritten Stopp ausgedehnt. Siehe offene Frage 1.
 - **„Lesbar" bei abgeschalteten Zeilen (AK-3) heißt: die Bezeichnung der Zeile erreicht abgeschwächt noch 4,5:1 auf allen drei Verlaufsstopps** (gemessen 6,06:1 am ungünstigsten). Der Wert rechts („Aus") liegt abgeschwächt bei rund 3:1 und wird nicht auf 4,5:1 gezogen – der Stand ist vom Nutzer im Simulator abgenommen.
-- **Einheitlicher Abstand am Listenende (AK-7): 28 pt/dp** zwischen Unterkante der letzten Zeile und der Kante. Das ist der Wert der Timer-Unterseiten auf beiden Plattformen; die 80 pt der Bibliothek waren auf die entfallene Ausblendzone abgestimmt. Siehe offene Frage 2.
+- **Einheitlicher Abstand am Listenende (AK-7): 28 pt/dp** zwischen Unterkante der letzten Zeile und der Tab-Leiste. Das ist der Wert der Timer-Unterseiten auf beiden Plattformen; die 80 pt der Bibliothek waren auf die entfallene Ausblendzone abgestimmt. Siehe offene Frage 2.
 - **Mond (AK-8):** Auf iOS steht der Mond im laufenden Timer vor dem Himmelsbild, nicht auf dem Verlauf (`TimerBackdrop.standard = .openSky`); auf Android steht er auf dem Verlauf. Die hellen Mondfarben werden auf beiden Plattformen gleich neu gesetzt (Startwerte in Design-Entscheidung 4) und am Bildschirm geprüft. Siehe offene Frage 3.
 - **Kräftigerer Schnitt für „Fetter Text" ist Newsreader Medium.** Auf iOS liegt die Datei im Bundle und ist in `UIAppFonts` der App eingetragen; Android fehlt sie. Die Share-Extension braucht sie nicht: Sie ist immer dunkel und nutzt höchstens Regular.
 - **Android-Abschnittsüberschriften behalten ihre Farbe.** Sie stehen dort in beiden Darstellungen schon in der Farbe des Haupttexts; AK-9 verbietet, die dunkle Darstellung anzugleichen. Android bekommt deshalb kein Farbfeld `sectionHeading`, nur die Schriftstärke.
@@ -45,7 +45,7 @@ Begriffe nach `codebase-design`: Modul, Schnittstelle, Naht, Tiefe.
 
 **Ausgangslage (iOS):** Drei Fakten liegen verstreut bei den Aufrufern: abschneiden (`clipped()` in der Bibliothek am äußeren Container, sonst `clippedBetweenBars()`), Schleier von iOS 26 abschalten (`withoutBottomScrollEdgeEffect()` einzeln an drei Listen) und Luft am Ende (`bottomFadeContentInset()` 80 pt an zwei Listen, 28 pt Padding an vier Unterseiten, nichts in den Einstellungen). Jeder neue Screen muss alle drei kennen; genau so sind die heutigen Unterschiede entstanden.
 
-**Entscheidung:** Ein Modifier `scrollsBetweenBars()` (ersetzt `clippedBetweenBars()`), direkt auf dem scrollenden Container (`List` oder `ScrollView`). Er verbirgt hinter einer parameterlosen Schnittstelle: Luft am Ende (eine Konstante, als `safeAreaInset(edge: .bottom)`), Schleier unten aus (iOS 26), Abschneiden am Rahmen. Reihenfolge im Inneren: erst Einzug, dann Schleier, zuletzt `clipped()`. `BottomFadeMask.swift` samt `bottomFadeContentInset()` entfällt, `withoutBottomScrollEdgeEffect()` wird privat. Die vier Timer-Unterseiten verlieren ihr eigenes `padding(.bottom, 28)`.
+**Entscheidung:** Ein Modifier `screenScrollEdges()` (ersetzt `clippedBetweenBars()`), direkt auf dem scrollenden Container (`List` oder `ScrollView`). Er verbirgt hinter einer parameterlosen Schnittstelle: Luft am Ende (eine Konstante, als `safeAreaInset(edge: .bottom)`), den weichen Übergang des Systems an der Tab-Leiste (iOS 26, `scrollEdgeEffectStyle(.soft, for: .bottom)`) und den Schnitt unter dem Kopfbereich (eine Maske, die unten bis zum Bildschirmrand reicht). Reihenfolge im Inneren: erst Einzug, dann Übergang, zuletzt die Maske. `BottomFadeMask.swift` samt `bottomFadeContentInset()` entfällt, `withoutBottomScrollEdgeEffect()` wird privat. Die vier Timer-Unterseiten verlieren ihr eigenes `padding(.bottom, 28)`.
 
 **Android:** dasselbe Modul mit kleinerer Aufgabe, weil dort nichts unter Leisten durchläuft: eine Konstante `ScrollEndGap` in `ui/theme` als unteres `contentPadding` aller genannten Listen; `BottomFadeMask.kt` entfällt. Scroll-Container reichen bis an die Kante (kein äußeres Padding, das den Inhalt mitten auf dem Grund abschneidet).
 
@@ -86,7 +86,7 @@ Dunkle Werte unverändert.
 
 | API | Min. Version | Quelle | Hinweis |
 |-----|--------------|--------|---------|
-| `View.scrollEdgeEffectHidden(_:for:)` | iOS 26.0 | Apple Docs (JSON der Doku-Seite, geprüft) | Signatur `(_ hidden: Bool = true, for edges: Edge.Set = .all)`. Hinter `#available`; der `else`-Zweig gibt die View unverändert zurück. |
+| `View.scrollEdgeEffectStyle(_:for:)` | iOS 26.0 | Apple Docs | `.soft` für `.bottom`. Hinter `#available`; davor ist die Tab-Leiste deckend. |
 | `View.safeAreaInset(edge:alignment:spacing:content:)` | iOS 15 | im Projekt in Gebrauch | Für die Luft am Ende; wirkt auf `List` und `ScrollView`. |
 | `Font.custom(_:size:relativeTo:)` mit `Newsreader16pt-Medium` | iOS 14 | im Projekt in Gebrauch | Lädt nur, wenn die Datei im Target liegt **und** in dessen `UIAppFonts` steht. In der App ist beides erfüllt. |
 | `Configuration.fontWeightAdjustment` | API 31 | Android Docs, in `isBoldTextEnabled()` verlinkt | Darunter gibt es „Fetter Text" nicht; AK-5 gilt auf Android ab API 31. |
@@ -103,11 +103,11 @@ Pfade relativ zu `ios/StillMoment/` bzw. `ios/StillMomentTests/`.
 | `Presentation/Views/Shared/TextStyle.swift` | Presentation | Refactoring | Eine Abfrage für den Schnitt (Entscheidung 2); Doc-Kommentare von `.section` und des Bold-Mappings nennen die helle Ausnahme |
 | `Presentation/Views/Shared/View+TextStyle.swift` | Presentation | – | nutzt die eine Abfrage bereits |
 | `Presentation/Views/Debug/DebugTypographyReferenceView.swift` | Presentation | Erweitern | Beispielzelle je Palette setzt die passende Darstellung in die Umgebung; Beschriftung nennt den Schnitt je Darstellung |
-| `Presentation/Views/Shared/View+ScrollEdge.swift` | Presentation | Refactoring | `scrollsBetweenBars()` (Entscheidung 1) |
+| `Presentation/Views/Shared/ScreenScrollEdges.swift` (ersetzt `View+ScrollEdge.swift`) | Presentation | Refactoring | `screenScrollEdges()` (Entscheidung 1) |
 | `Presentation/Views/Shared/BottomFadeMask.swift` | Presentation | Löschen | Konstante wandert ins Scroll-Modul |
-| `Presentation/Views/GuidedMeditations/GuidedMeditationsListView.swift`, `SearchResultsListView.swift`, `SearchHistoryListView.swift`, `GuidedMeditationEditSheet.swift` | Presentation | Anpassen | je Liste bzw. Formular `scrollsBetweenBars()`; äußeres `clipped()` und Einzelaufrufe entfallen |
+| `Presentation/Views/GuidedMeditations/GuidedMeditationsListView.swift`, `SearchResultsListView.swift`, `SearchHistoryListView.swift`, `GuidedMeditationEditSheet.swift` | Presentation | Anpassen | je Liste bzw. Formular `screenScrollEdges()`; äußeres `clipped()` und Einzelaufrufe entfallen |
 | `Presentation/Views/AppSettings/AppSettingsView.swift`, `SoundAttributionsView.swift`, `FontAttributionsView.swift` | Presentation | Anpassen | Umbenennung |
-| `Presentation/Views/Timer/GongSelectionView.swift`, `BackgroundSoundSelectionView.swift`, `PreparationTimeSelectionView.swift`, `IntervalGongsEditorView.swift` | Presentation | Erweitern | `scrollsBetweenBars()` auf der `ScrollView`; eigenes `padding(.bottom, 28)` entfällt |
+| `Presentation/Views/Timer/GongSelectionView.swift`, `BackgroundSoundSelectionView.swift`, `PreparationTimeSelectionView.swift`, `IntervalGongsEditorView.swift` | Presentation | Erweitern | `screenScrollEdges()` auf der `ScrollView`; eigenes `padding(.bottom, 28)` entfällt |
 | `Presentation/Theme/ThemeRootView.swift` | Presentation | Anpassen | Kommentar nennt den neuen Modifier-Namen |
 | `Presentation/Views/Shared/CardRowBackground.swift` | Presentation | Anpassen | Schattenton aus `theme.cardShadow`; Kommentar ohne Verweis auf feste Werte |
 | `Presentation/Views/Timer/Components/MoonPhaseView.swift` | Presentation | Anpassen | `MoonColors`, neue helle Werte, Previews auf `theme.backgroundGradient` |
@@ -137,9 +137,9 @@ Pfade relativ zu `ios/StillMoment/` bzw. `ios/StillMomentTests/`.
 **A3 – Karten-Schatten**
 `LiftedCardShadow` nimmt den Ton aus `theme.cardShadow`. Kein eigener Test (reine Farbwirkung).
 
-**A4 – Klare Kante und Listenende (AK-6, AK-7)**
+**A4 – Ränder und Listenende (AK-6, AK-7)**
 1. Rot: `ScrollEndUITests` – Bibliothek (mit Testdaten gefüllt), Einstellungen, Klang-Nachweise und Gong-Auswahl ans Ende scrollen; die Unterkante des letzten Elements liegt über der Oberkante der Tab-Leiste, und der Abstand ist auf allen vier Screens gleich (Toleranz 1 pt).
-2. Grün: `scrollsBetweenBars()` nach Entscheidung 1, alle elf Stellen umstellen.
+2. Grün: `screenScrollEdges()` nach Entscheidung 1, alle elf Stellen umstellen.
 3. Messen: `List` (Bibliothek, Suchergebnisse, drei Einstellungs-Screens) bringt eigenen Abstand unter der letzten Gruppe mit, `ScrollView` (Suchverlauf, vier Unterseiten) nicht. Weicht der sichtbare Abstand ab, gleicht das Modul das intern aus (eine Konstante je Container-Art, Aufrufer merken nichts).
 4. Manuell (AK-6 lässt sich nicht automatisch prüfen): iOS 26 und iOS 17.5 im Simulator, hell und dunkel, alle elf Screens nach „Manueller Test" im Ticket.
 
@@ -151,7 +151,7 @@ Pfade relativ zu `ios/StillMoment/` bzw. `ios/StillMomentTests/`.
 Feste Pfirsich-Hintergründe in hellen Previews durch den Verlauf der hellen Palette ersetzen.
 
 **A7 – Doku und Abschluss**
-- `color-system.md`: helle Hex-Werte, Name der hellen Palette, `sectionHeading` und `inactiveRowOpacity` in der Token-Tabelle, Checklisten-Zeile für Abschnittsüberschriften (`\.sectionHeading`), Hinweis auf `scrollsBetweenBars()` für scrollende Screens.
+- `color-system.md`: helle Hex-Werte, Name der hellen Palette, `sectionHeading` und `inactiveRowOpacity` in der Token-Tabelle, Checklisten-Zeile für Abschnittsüberschriften (`\.sectionHeading`), Hinweis auf `screenScrollEdges()` für scrollende Screens.
 - `still-moment-design.md`: helle Farbwerte, `section` hell Regular / dunkel Light, Bold-Mapping mit Regular → Medium.
 - Nur geltender Stand, keine Änderungshistorie.
 - CHANGELOG „Changed (iOS)", `make check`, `make test-unit-agent`, `make test-ui` für den neuen UI-Test.
@@ -218,7 +218,7 @@ Doku-Spalten für Android, CHANGELOG „Changed (Android)", `make check`, `make 
 
 1. **Schnitt-Abfrage zusammenführen (iOS `TextStyle`, Android `TextToken`)** – nötig für AK-5 und AK-12: Mit zwei Abfragen bleibt der falsche Weg aufrufbar.
    - Risiko: gering. `TextStyleTests`/`TextStyleTest` decken alle Rollen ab; Aufrufer sind der Modifier, die Debug-Übersicht und Tests.
-2. **Scroll-Ende als ein Modul (iOS `scrollsBetweenBars()`, Android `ScrollEndGap`)** – nötig für AK-6/AK-7 („alle Screens verhalten sich gleich").
+2. **Scroll-Ende als ein Modul (iOS `screenScrollEdges()`, Android `ScrollEndGap`)** – nötig für AK-6/AK-7 („alle Screens verhalten sich gleich").
    - Risiko: mittel. Die Bibliothek ist im Experiment mit äußerem `clipped()` abgenommen; die Umstellung auf den Modifier je Liste muss im Simulator neu geprüft werden (Suche ein-/ausgeblendet, Tastatur offen).
 
 Nicht Teil des Tickets: ein eigener Baustein für Abschnittsüberschriften, der Token, Farbe und `textCase(nil)` an elf Stellen bündelt. Sinnvoll, aber für kein Kriterium nötig – Kandidat für ein Folgeticket.
@@ -254,14 +254,14 @@ Nicht Teil des Tickets: ein eigener Baustein für Abschnittsüberschriften, der 
 - Gegeben: „Dunkel"
   Dann: Farbe und Schriftstärke wie vor der Änderung, mit und ohne „Fetter Text"
 
-### AK-6 / AK-7: Kante und Listenende
+### AK-6 / AK-7: Ränder und Listenende
 
 - Gegeben: Bibliothek mit mehr Einträgen, als auf den Bildschirm passen
   Wenn: man scrollt
-  Dann: Zeilen enden hart unter dem Kopfbereich und über der Tab-Leiste; nichts verschwimmt, kein Text hinter Titel oder Leiste
+  Dann: Zeilen enden hart unter dem Kopfbereich, kein Text steht hinter dem Titel; an der Tab-Leiste laufen sie auf iOS 26 weich darunter durch, sonst enden sie über ihr
 - Gegeben: einer der genannten Screens
   Wenn: man ans Ende scrollt
-  Dann: die letzte Zeile steht vollständig über der Kante, mit demselben Abstand wie auf den anderen Screens
+  Dann: die letzte Zeile steht vollständig über der Tab-Leiste, mit demselben Abstand wie auf den anderen Screens
 - Gegeben: Suchverlauf oder Suchergebnisse bei offener Tastatur
   Wenn: man ans Ende scrollt
   Dann: die letzte Zeile ist erreichbar und nicht verdeckt
@@ -305,7 +305,7 @@ Android: B1 → B2 → B3 → B4 → B5 → B6 → B7 (gleiche Logik; B3 vor B4,
 |--------|------------|
 | Nebentext auf dem untersten Verlaufsstopp liegt mit 4,54:1 knapp über der Schwelle | Test in A2/B1 hält die Grenze fest; Werte nicht „nachrunden" |
 | Schleier vor Himmel und Raum nutzt die neue Grundfarbe – Kulissen-Tests könnten kippen | A2.4 zuerst laufen lassen; bei Rot melden statt Kulissenfarben ändern |
-| iOS 16 nicht prüfbar | nur dokumentierte APIs (`safeAreaInset`, `clipped`), `#available`-else gibt die View unverändert zurück |
+| iOS 16 nicht prüfbar | nur dokumentierte APIs (`safeAreaInset`, `mask`, `ignoresSafeArea`, `toolbarBackground`), `#available`-else bleibt einfach |
 | `List` und `ScrollView` haben unterschiedlichen Eigenabstand am Ende (iOS), je iOS-Version verschieden | UI-Test misst; Ausgleich im Modul; auf iOS 17.5 und 26 prüfen |
 | Compose fettet bei „Fetter Text" eventuell selbst zusätzlich | B3 vor B4 |
 | Neuer iOS-UI-Test braucht eine gefüllte Bibliothek | vorhandene Testdaten der `LibraryFlowUITests` nutzen; fehlt genug Inhalt zum Scrollen, Bibliothek aus dem Vergleich nehmen und manuell prüfen |
@@ -321,3 +321,4 @@ Sie gehen den Annahmen und Schritten oben vor.
 4. **Android: Wert abgeschalteter Zeilen bleibt wie auf iOS** (Deckkraft 0,78 hell, 0,45 dunkel).
 5. **Kein Test, der die dunkle Palette als Wertetabelle festhält** (A2.3 und das Gegenstück in B1 entfallen): Er prüft keine Anforderung, sondern nur, dass sich Zahlen nicht ändern. Dass die dunklen Werte unberührt sind, zeigt der Diff.
 6. **UI-Test zum Listenende (A4.1, B5.1):** Einstellungen und eine Timer-Unterseite genügen; die Bibliothek kommt dazu, wenn die Testdaten zum Scrollen reichen. Erweist sich der Vergleich als unzuverlässig, bleibt das Kriterium ein Schritt des manuellen Tests.
+7. **Rand an der Tab-Leiste (iOS 26):** Der Inhalt läuft unter der schwebenden Tab-Leiste durch, mit dem weichen Übergang des Systems. Dass Text verzerrt durch das Glas scheint, ist gewollt. Oben bleibt der Schnitt unter dem Kopfbereich. Vor iOS 26 und auf Android endet der Inhalt über der deckenden Tab-Leiste.
