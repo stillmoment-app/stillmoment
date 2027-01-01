@@ -27,11 +27,6 @@ final class ThemeColorsTests: XCTestCase {
 
     // MARK: - Banner Tokens (shared-039b)
 
-    func testAccentBannerBackgroundDerivesFromInteractive() {
-        let theme = ThemeColors.light
-        XCTAssertEqual(theme.accentBannerBackground, theme.interactive.opacity(0.10))
-    }
-
     func testAccentBannerBorderDerivesFromInteractive() {
         let theme = ThemeColors.light
         XCTAssertEqual(theme.accentBannerBorder, theme.interactive.opacity(0.28))
@@ -45,7 +40,6 @@ final class ThemeColorsTests: XCTestCase {
     func testBannerTokensFollowThemeAcrossPalettes() {
         let palettes: [ThemeColors] = [.light, .dark]
         for theme in palettes {
-            XCTAssertEqual(theme.accentBannerBackground, theme.interactive.opacity(0.10))
             XCTAssertEqual(theme.accentBannerBorder, theme.interactive.opacity(0.28))
             XCTAssertEqual(theme.accentBubbleBackground, theme.interactive.opacity(0.18))
         }

@@ -77,13 +77,9 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var isMigrating = false
     @Published var errorMessage: String?
-    @Published var showingDocumentPicker = false
     /// The pages on top of the library. Changed in `GuidedMeditationsListViewModel+Navigation.swift`
     /// and by the navigation stack itself when the user goes back.
     @Published var path: [LibraryRoute] = []
-    @Published var showingGuideSheet = false
-    /// Curated sources by language for the Content Guide; the first group is the user's own language.
-    @Published var guideSourceGroups: [MeditationSourceGroup] = []
     @Published var meditationToEdit: GuidedMeditation?
     @Published var previewingMeditationId: UUID?
 
@@ -100,10 +96,11 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     /// Save im Edit-Sheet. Cancel verwirft den Pending-State ohne Persistenz.
     @Published var pendingImport: PendingImport?
 
-    // Internal rather than private: the preview playback lives in
-    // `GuidedMeditationsListViewModel+Preview.swift`.
+    // Internal rather than private: used in the extensions of this type
+    // (`+Preview.swift`, `+Recommendations.swift`).
     let meditationService: GuidedMeditationServiceProtocol
     let audioService: AudioServiceProtocol
+    let meditationSourceRepository: MeditationSourceRepositoryProtocol
 
     // MARK: - Suche (ios-041)
 
@@ -389,11 +386,6 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         }
     }
 
-    /// Shows the document picker for importing
-    func showDocumentPicker() {
-        self.showingDocumentPicker = true
-    }
-
     /// Updates a meditation with new metadata
     ///
     /// - Parameter meditation: Updated meditation
@@ -409,35 +401,6 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             Logger.guidedMeditation.error("Failed to update meditation", error: error)
             self.errorMessage = NSLocalizedString("error.updateFailed", comment: "Failed to update meditation")
         }
-    }
-
-    /// Loads the curated meditation sources of all languages and shows the guide sheet.
-    ///
-    /// The user's own language comes first (English when it has no sources), then English,
-    /// then all other languages alphabetically by their name in the user's language.
-    ///
-    /// - Parameter languageCode: Active language code (`"de"`, `"en"`, …).
-    func openGuideSheet(languageCode: String) {
-        let catalog = self.meditationSourceRepository.catalog()
-        let ownLanguageCode = catalog.resolvedLanguageCode(for: languageCode)
-        self.guideSourceGroups = catalog.groups(ownLanguageCode: languageCode) { code in
-            Self.languageName(for: code, in: ownLanguageCode)
-        }
-        self.showingGuideSheet = true
-    }
-
-    /// Name of a source language as shown in the Content Guide, e.g. "Englisch" for a German user.
-    ///
-    /// Named in the language of the first (own) group, so a French device that shows the
-    /// English list reads "German", not "allemand".
-    func guideLanguageName(for languageCode: String) -> String {
-        let ownLanguageCode = self.guideSourceGroups.first?.languageCode ?? MeditationSourceCatalog.fallbackLanguageCode
-        return Self.languageName(for: languageCode, in: ownLanguageCode)
-    }
-
-    /// Hides the Content Guide sheet.
-    func closeGuideSheet() {
-        self.showingGuideSheet = false
     }
 
     // MARK: - Suche (ios-041)
@@ -532,7 +495,6 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     }
 
     private let metadataService: AudioMetadataServiceProtocol
-    private let meditationSourceRepository: MeditationSourceRepositoryProtocol
     private let searchHistoryStore: SearchHistoryStore
     private let waveformProvider: WaveformProviderProtocol
     private let transcriptProvider: MeditationTranscriptProviderProtocol
@@ -548,13 +510,5 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         if hits != self.searchHits {
             self.searchHits = hits
         }
-    }
-
-    /// System name of a language in another language, first letter upper-cased
-    /// (`"en"` in `"de"` → "Englisch"). Falls back to the code if the system has no name.
-    private static func languageName(for languageCode: String, in displayLanguageCode: String) -> String {
-        let name = Locale(identifier: displayLanguageCode).localizedString(forLanguageCode: languageCode)
-            ?? languageCode
-        return name.prefix(1).uppercased() + name.dropFirst()
     }
 }

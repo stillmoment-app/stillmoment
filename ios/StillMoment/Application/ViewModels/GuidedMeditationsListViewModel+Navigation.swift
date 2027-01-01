@@ -16,9 +16,28 @@ extension GuidedMeditationsListViewModel {
         set { self.path = newValue ? self.path.openingEditor() : self.path.closingEditor() }
     }
 
+    /// Puts a page on top. A second tap during the transition changes nothing.
+    func open(_ route: LibraryRoute) {
+        guard self.path.last != route else {
+            return
+        }
+        self.path.append(route)
+    }
+
+    func follow(_ path: LibraryPath) {
+        guard let route = path.route else {
+            return
+        }
+        self.open(route)
+    }
+
+    func returnToLibrary() {
+        self.path = []
+    }
+
     func openPlayer(for meditation: GuidedMeditation) {
         self.stopPreview()
-        self.path.append(.player(meditation))
+        self.open(.player(meditation))
     }
 
     /// For an arriving file that ended a running meditation and is not added after all.

@@ -6,7 +6,7 @@
 //
 //  Sitzt via `.safeAreaInset(edge: .top)` ueber dem Library-Inhalt und bleibt
 //  beim Scrollen sichtbar. Links eine Such-Pille (TextField + Lupe + Clear-X),
-//  rechts entweder die Aktion-Pille (+/i, im Idle) oder ein "Abbrechen"-Button
+//  rechts entweder die Aktion-Pille (Hilfe/+, im Idle) oder ein "Abbrechen"-Button
 //  (im aktiven Such-Fokus). Der `@FocusState` propagiert direkt an
 //  `viewModel.isSearching` und ersetzt die alte `.searchable()`-Bridge.
 //
@@ -16,7 +16,7 @@ import SwiftUI
 struct LibraryHeaderView: View {
     @ObservedObject var viewModel: GuidedMeditationsListViewModel
     let onAdd: () -> Void
-    let onInfo: () -> Void
+    let onHelp: () -> Void
     let onSubmit: () -> Void
 
     @Environment(\.themeColors)
@@ -34,7 +34,7 @@ struct LibraryHeaderView: View {
                     self.cancelButton
                         .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 } else {
-                    LibraryActionPill(onAdd: self.onAdd, onInfo: self.onInfo)
+                    LibraryActionPill(onHelp: self.onHelp, onAdd: self.onAdd)
                         .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 }
             }

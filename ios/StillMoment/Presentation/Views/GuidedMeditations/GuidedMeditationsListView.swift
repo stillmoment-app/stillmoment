@@ -6,13 +6,12 @@
 //
 
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// View displaying the guided meditations library
 ///
 /// Features:
 /// - List of meditations grouped by teacher
-/// - Import via DocumentPicker
+/// - Ways to add recordings, and help
 /// - Swipe to delete
 /// - Navigation to player
 /// - Edit metadata
@@ -55,8 +54,8 @@ struct GuidedMeditationsListView: View {
             if !self.viewModel.meditations.isEmpty {
                 LibraryHeaderView(
                     viewModel: self.viewModel,
-                    onAdd: { self.viewModel.showDocumentPicker() },
-                    onInfo: { self.viewModel.openGuideSheet(languageCode: self.currentLanguageCode) },
+                    onAdd: { self.viewModel.open(.addRecordings) },
+                    onHelp: { self.viewModel.open(.help) },
                     onSubmit: { self.viewModel.submitSearch() }
                 )
             }
@@ -65,29 +64,13 @@ struct GuidedMeditationsListView: View {
         .onDisappear {
             self.viewModel.resetSearch()
         }
-        .sheet(isPresented: self.$viewModel.showingDocumentPicker) {
-            DocumentPicker { url in
-                Task {
-                    await self.viewModel.importMeditation(from: url)
-                }
-            }
-        }
-        .sheet(isPresented: self.$viewModel.showingGuideSheet) {
-            ThemeRootView {
-                NavigationStack {
-                    ContentGuideSheet(
-                        groups: self.viewModel.guideSourceGroups,
-                        languageName: self.viewModel.guideLanguageName(for:),
-                        onDismiss: self.viewModel.closeGuideSheet
-                    )
-                }
-            }
-            .environmentObject(self.fileOpenHandler)
-            .presentationDetents([.large])
-            .presentationDragIndicator(.visible)
-        }
         .navigationDestination(for: LibraryRoute.self) { route in
-            self.page(for: route)
+            LibraryPage(
+                route: route,
+                viewModel: self.viewModel,
+                dependencies: self.dependencies,
+                preparationTimeSeconds: self.settings.preparationTimeSeconds
+            )
         }
         .onChange(of: self.viewModel.showingEditSheet) { isPresented in
             // Editor als Vollbild-Screen (shared-110): jedes Verlassen laeuft ueber
@@ -97,18 +80,6 @@ struct GuidedMeditationsListView: View {
                 return
             }
             self.handleEditSheetDismiss()
-        }
-        .alert(
-            NSLocalizedString("common.error", comment: ""),
-            isPresented: .constant(self.viewModel.errorMessage != nil)
-        ) {
-            Button(NSLocalizedString("common.ok", comment: "")) {
-                self.viewModel.errorMessage = nil
-            }
-        } message: {
-            if let error = viewModel.errorMessage {
-                Text(error)
-            }
         }
         .alert(
             NSLocalizedString("guided_meditations.delete.title", comment: ""),
@@ -162,10 +133,6 @@ struct GuidedMeditationsListView: View {
 
     private let dependencies: AppDependencies
 
-    private var currentLanguageCode: String {
-        Locale.current.language.languageCode?.identifier ?? "en"
-    }
-
     /// Pending-Import-Flow: ViewModel berechnet Prefill, oeffnet Edit-Sheet — genau einmal,
     /// weil `takePendingImport()` das Signal dabei loescht.
     private func takeOverPendingImport() {
@@ -180,44 +147,6 @@ struct GuidedMeditationsListView: View {
     }
 
     // MARK: - Subviews
-
-    @ViewBuilder
-    private func page(for route: LibraryRoute) -> some View {
-        switch route {
-        case let .player(meditation):
-            GuidedMeditationPlayerView(
-                meditation: meditation,
-                preparationTimeSeconds: self.settings.preparationTimeSeconds,
-                dependencies: self.dependencies
-            )
-        case .editor:
-            self.editSheetContent
-        }
-    }
-
-    private var editSheetContent: some View {
-        ThemeRootView {
-            if let meditation = viewModel.meditationToEdit {
-                let isImport = self.viewModel.pendingImport != nil
-                GuidedMeditationEditSheet(
-                    meditation: meditation,
-                    mode: isImport ? .importMode : .edit,
-                    availableTeachers: self.viewModel.uniqueTeachers,
-                    audioService: self.dependencies.audioService,
-                    waveformProvider: self.dependencies.waveformProvider,
-                    meditationService: self.dependencies.meditationService,
-                    praxisRepository: self.dependencies.praxisRepository,
-                    onSave: { updated in
-                        self.viewModel.handleEditSheetSave(updated)
-                    },
-                    onCancel: {
-                        // Popping the screen flips `showingEditSheet`, whose onChange runs cancelImport.
-                        self.viewModel.showingEditSheet = false
-                    }
-                )
-            }
-        }
-    }
 
     private func handleEditSheetDismiss() {
         // Runs after the editor screen is popped (Cancel-tap or discard confirmation).
@@ -388,7 +317,7 @@ private extension GuidedMeditationsListView {
                 .padding(.bottom, 36)
 
             Button {
-                self.viewModel.showDocumentPicker()
+                self.viewModel.open(.addRecordings)
             } label: {
                 Label("guided_meditations.import", systemImage: "plus")
             }
@@ -397,7 +326,7 @@ private extension GuidedMeditationsListView {
             .accessibilityIdentifier("library.button.import.emptyState")
 
             Button {
-                self.viewModel.openGuideSheet(languageCode: self.currentLanguageCode)
+                self.viewModel.follow(.find)
             } label: {
                 Text("guided_meditations.empty.findSources")
                     .textStyle(.caption, color: \.interactive)

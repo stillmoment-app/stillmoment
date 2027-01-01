@@ -2,7 +2,7 @@
 //  HowToImportStepCard.swift
 //  Still Moment
 //
-//  Presentation Layer - Numbered step card used in HowToImport*View (shared-039b).
+//  Presentation Layer - Numbered step card used in ImportGuideView (shared-039b).
 //
 
 import SwiftUI

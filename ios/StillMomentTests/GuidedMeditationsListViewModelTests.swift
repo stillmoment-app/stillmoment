@@ -65,7 +65,6 @@ final class GuidedMeditationsListViewModelTests: XCTestCase {
         XCTAssertTrue(self.sut.meditations.isEmpty)
         XCTAssertFalse(self.sut.isLoading)
         XCTAssertNil(self.sut.errorMessage)
-        XCTAssertFalse(self.sut.showingDocumentPicker)
         XCTAssertFalse(self.sut.showingEditSheet)
         XCTAssertNil(self.sut.meditationToEdit)
     }
@@ -205,14 +204,6 @@ final class GuidedMeditationsListViewModelTests: XCTestCase {
     }
 
     // MARK: - Show/Hide UI Tests
-
-    func testShowDocumentPicker() {
-        // When
-        self.sut.showDocumentPicker()
-
-        // Then
-        XCTAssertTrue(self.sut.showingDocumentPicker)
-    }
 
     func testShowEditSheet() {
         // Given

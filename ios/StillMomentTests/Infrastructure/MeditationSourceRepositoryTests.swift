@@ -2,7 +2,7 @@
 //  MeditationSourceRepositoryTests.swift
 //  Still Moment
 //
-//  Tests for the JSON-driven Content Guide source catalog.
+//  Tests for the JSON-driven catalog of recommended sources.
 //
 
 import XCTest

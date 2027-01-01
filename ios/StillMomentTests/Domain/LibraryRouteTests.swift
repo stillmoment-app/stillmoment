@@ -20,6 +20,12 @@ final class LibraryRouteTests: XCTestCase {
         XCTAssertEqual([LibraryRoute.player(self.meditation)].openingEditor(), [.editor])
     }
 
+    /// A meditation arrives while the user reads how to get one.
+    func testEditorTakesThePlaceOfTheHelpPages() {
+        let pages: [LibraryRoute] = [.help, .addRecordings, .guide(.website)]
+        XCTAssertEqual(pages.openingEditor(), [.editor])
+    }
+
     func testAnOpenEditorIsNotOpenedTwice() {
         XCTAssertEqual([LibraryRoute.editor].openingEditor(), [.editor])
     }
@@ -36,6 +42,14 @@ final class LibraryRouteTests: XCTestCase {
     func testClosingAnEditorThatIsNotOpenLeavesThePlayerAlone() {
         let player = LibraryRoute.player(self.meditation)
         XCTAssertEqual([player].closingEditor(), [player])
+    }
+
+    // MARK: - Where the paths lead
+
+    func testEachPathLeadsToItsPage() {
+        XCTAssertEqual(LibraryPath.find.route, .recommendations)
+        XCTAssertEqual(LibraryPath.own.route, .addRecordings)
+        XCTAssertNil(LibraryPath.silent.route, "The timer is not a page of the library")
     }
 
     // MARK: Private

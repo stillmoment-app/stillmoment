@@ -1,15 +1,15 @@
 //
-//  ContentGuideViewModelTests.swift
+//  RecommendationsViewModelTests.swift
 //  Still Moment
 //
-//  Tests for the Content Guide sheet integration on the library ViewModel.
+//  Tests for the recommended sources on the library ViewModel.
 //
 
 import XCTest
 @testable import StillMoment
 
 @MainActor
-final class ContentGuideViewModelTests: XCTestCase {
+final class RecommendationsViewModelTests: XCTestCase {
     // MARK: Internal
 
     // swiftlint:disable:next implicitly_unwrapped_optional
@@ -42,50 +42,25 @@ final class ContentGuideViewModelTests: XCTestCase {
     }
 
     func testGermanUserSeesGermanSourcesFirstAndEnglishBelow() {
-        // When
-        self.sut.openGuideSheet(languageCode: "de")
+        let groups = self.sut.recommendedSources(languageCode: "de")
 
-        // Then
-        XCTAssertEqual(self.sut.guideSourceGroups.map(\.languageCode), ["de", "en"])
-        XCTAssertEqual(self.sut.guideSourceGroups.first?.sources.map(\.id), ["koeln"])
-        XCTAssertTrue(self.sut.showingGuideSheet)
+        XCTAssertEqual(groups.map(\.languageCode), ["de", "en"])
+        XCTAssertEqual(groups.first?.sources.map(\.id), ["koeln"])
     }
 
     func testUserWithLanguageWithoutSourcesSeesEnglishFirstAndGermanBelow() {
-        // When
-        self.sut.openGuideSheet(languageCode: "fr")
+        let groups = self.sut.recommendedSources(languageCode: "fr")
 
-        // Then
-        XCTAssertEqual(self.sut.guideSourceGroups.map(\.languageCode), ["en", "de"])
-        XCTAssertTrue(self.sut.showingGuideSheet)
+        XCTAssertEqual(groups.map(\.languageCode), ["en", "de"])
     }
 
     func testOtherLanguageIsNamedInTheGermanUsersLanguage() {
-        // Given
-        self.sut.openGuideSheet(languageCode: "de")
-
-        // Then
-        XCTAssertEqual(self.sut.guideLanguageName(for: "en"), "Englisch")
+        XCTAssertEqual(self.sut.sourceLanguageName(for: "en", userLanguageCode: "de"), "Englisch")
     }
 
     func testOtherLanguageIsNamedInEnglishForUserWithLanguageWithoutSources() {
-        // Given — a French device shows the English list, so names are English, too.
-        self.sut.openGuideSheet(languageCode: "fr")
-
-        // Then
-        XCTAssertEqual(self.sut.guideLanguageName(for: "de"), "German")
-    }
-
-    func testCloseGuideSheetHidesSheet() {
-        // Given
-        self.sut.openGuideSheet(languageCode: "en")
-        XCTAssertTrue(self.sut.showingGuideSheet)
-
-        // When
-        self.sut.closeGuideSheet()
-
-        // Then
-        XCTAssertFalse(self.sut.showingGuideSheet)
+        // A French device shows the English list, so names are English, too.
+        XCTAssertEqual(self.sut.sourceLanguageName(for: "de", userLanguageCode: "fr"), "German")
     }
 
     // MARK: Private

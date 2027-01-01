@@ -67,6 +67,98 @@ extension GuidedMeditationsListViewModelTests {
         XCTAssertNotNil(self.sut.pendingImport)
     }
 
+    // MARK: - Help pages
+
+    func testFollowingAPathOpensItsPageFromTheLibraryAndFromHelp() {
+        for start in [[], [LibraryRoute.help]] {
+            for (path, page) in [(LibraryPath.find, LibraryRoute.recommendations), (.own, .addRecordings)] {
+                self.sut.path = start
+
+                self.sut.follow(path)
+
+                XCTAssertEqual(self.sut.path, start + [page])
+            }
+        }
+    }
+
+    func testMeditatingInSilenceOpensNoPage() {
+        self.sut.follow(.silent)
+
+        XCTAssertEqual(self.sut.path, [])
+    }
+
+    func testTappingTwiceOpensAPageOnce() {
+        self.sut.open(.addRecordings)
+        self.sut.open(.addRecordings)
+
+        XCTAssertEqual(self.sut.path, [.addRecordings])
+    }
+
+    func testOpeningASourceLeavesTheLibraryOnTop() {
+        // Given
+        self.sut.path = [.help, .recommendations, .guide(.podcast)]
+
+        // When
+        self.sut.returnToLibrary()
+
+        // Then
+        XCTAssertEqual(self.sut.path, [])
+    }
+
+    func testAPickedFileReplacesTheGuideWithTheEditor() async {
+        // Given
+        self.sut.path = [.addRecordings, .guide(.files)]
+
+        // When
+        await self.sut.importMeditation(from: URL(fileURLWithPath: "/tmp/picked.mp3"))
+
+        // Then
+        XCTAssertEqual(self.sut.path, [.editor])
+    }
+
+    func testAnUnreadableFileLeavesTheGuideOpenBelowTheMessage() async {
+        // Given
+        self.sut.path = [.addRecordings, .guide(.files)]
+        self.mockMetadataService.extractShouldThrow = true
+
+        // When
+        await self.sut.importMeditation(from: URL(fileURLWithPath: "/tmp/broken.mp3"))
+
+        // Then
+        XCTAssertEqual(self.sut.path, [.addRecordings, .guide(.files)])
+        XCTAssertNotNil(self.sut.errorMessage)
+    }
+
+    func testASharedMeditationTakesThePlaceOfTheHelpPages() {
+        // Given
+        self.sut.path = [.help, .recommendations, .guide(.website)]
+
+        // When
+        self.shareMeditation()
+
+        // Then
+        XCTAssertEqual(self.sut.path, [.editor])
+    }
+
+    func testTheLibraryIsOnTopAfterAddingOrCancellingASharedMeditation() throws {
+        for adds in [true, false] {
+            // Given
+            self.sut.path = [.help, .addRecordings]
+            self.shareMeditation()
+            let draft = try XCTUnwrap(self.sut.meditationToEdit)
+
+            // When
+            if adds {
+                self.sut.handleEditSheetSave(draft)
+            } else {
+                self.sut.cancelImport()
+            }
+
+            // Then
+            XCTAssertEqual(self.sut.path, [], "adds: \(adds)")
+        }
+    }
+
     // MARK: - Helpers (shared with the other extensions)
 
     func makeLibraryMeditation(fileName: String = "own.mp3", name: String = "Meditation") -> GuidedMeditation {

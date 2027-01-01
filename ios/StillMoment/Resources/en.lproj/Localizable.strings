@@ -150,20 +150,42 @@
 "guided_meditations.empty.message" = "Bring meditations from your favorite teachers and build a collection that's truly yours.";
 "guided_meditations.empty.findSources" = "Where can I find meditations?";
 
-"guided_meditations.guide.title" = "Where to find meditations?";
-"guided_meditations.guide.intro" = "Good meditations are freely available on websites and in podcasts. You'll find a few recommendations below.";
-"guided_meditations.guide.close" = "Close";
-"guided_meditations.guide.openSource" = "Opens outside the app";
+// Ways into the collection (shared-152)
+"guided_meditations.path.section" = "How your collection grows";
+"guided_meditations.path.find.title" = "I'm looking for meditations";
+"guided_meditations.path.find.subtitle" = "Recommendations to get started";
+"guided_meditations.path.own.title" = "I already have recordings";
+"guided_meditations.path.own.subtitle" = "On your device, from a website, from a podcast";
+
+"guided_meditations.addRecordings.title" = "Add recordings";
+"guided_meditations.addRecordings.question" = "Where is your recording?";
+"guided_meditations.addRecordings.files.title" = "From your files";
+"guided_meditations.addRecordings.files.subtitle" = "Recordings already on your device";
+"guided_meditations.addRecordings.website.title" = "From a website";
+"guided_meditations.addRecordings.website.subtitle" = "For example from your course's page";
+"guided_meditations.addRecordings.podcast.title" = "From a podcast";
+"guided_meditations.addRecordings.podcast.subtitle" = "Add a single episode";
+
+"guided_meditations.help.title" = "Help";
+"guided_meditations.help.collection" = "In your collection";
+"guided_meditations.help.edit.title" = "How to edit a meditation";
+"guided_meditations.help.edit.subtitle" = "Swipe left, then “Edit”";
+"guided_meditations.help.delete.title" = "How to delete a meditation";
+"guided_meditations.help.delete.subtitle" = "Swipe left, then “Delete”";
+
+// Recommendations (shared-137, shared-152)
+"guided_meditations.recommendations.title" = "Recommendations";
+"guided_meditations.recommendations.intro" = "Good meditations are freely available on websites and in podcasts. You'll find a few recommendations below. Tap one and we'll show you briefly how it works.";
+"guided_meditations.recommendations.goodStart" = "Good start";
 "guided_meditations.guide.otherLanguage.title" = "Also in %@";
 "guided_meditations.guide.otherLanguage.collapsed" = "collapsed";
 "guided_meditations.guide.otherLanguage.expanded" = "expanded";
-"guided_meditations.guide.info" = "Content guide";
 
-// Content Guide - Import banners and how-to guides (shared-039b)
-"guided_meditations.guide.banner.browser.title" = "How to get a meditation from a website";
-"guided_meditations.guide.banner.browser.subtitle" = "Touch and hold link → Share → Still Moment.";
-"guided_meditations.guide.banner.files.title" = "How to get a meditation from your files";
-"guided_meditations.guide.banner.files.subtitle" = "“Add meditation” → Pick a recording.";
+// Guides (shared-039b, shared-133, shared-152)
+"guided_meditations.guide.openWebsite" = "Open website";
+"guided_meditations.guide.openPodcast" = "Open podcast";
+"guided_meditations.guide.openFiles" = "Open Files";
+"guided_meditations.guide.openSource" = "Opens outside the app";
 
 "guided_meditations.guide.howto.eyebrow" = "How-to";
 "guided_meditations.guide.howto.stepCount" = "Step %d of 3";
@@ -179,16 +201,13 @@
 
 "guided_meditations.guide.howto.files.title" = "How to get a meditation from your files";
 "guided_meditations.guide.howto.files.intro" = "Is the recording already on your iPhone? Then you can pick it directly.";
-"guided_meditations.guide.howto.files.step1.title" = "Tap “Add meditation”";
-"guided_meditations.guide.howto.files.step1.body" = "In Still Moment, tap “Add meditation” or “+” at the top right. The Files app opens.";
+"guided_meditations.guide.howto.files.step1.title" = "Open Files";
+"guided_meditations.guide.howto.files.step1.body" = "Tap “Open Files” below.";
 "guided_meditations.guide.howto.files.step2.title" = "Pick a recording";
 "guided_meditations.guide.howto.files.step2.body" = "Find the recording, for example in the Downloads folder, and tap it.";
 "guided_meditations.guide.howto.files.step3.title" = "Done";
-"guided_meditations.guide.howto.files.step3.body" = "Check the details, then tap “Add”.";
+"guided_meditations.guide.howto.files.step3.body" = "The meditation is added. You can adjust the title and name if you like.";
 
-// Content Guide - Apple Podcasts how-to (shared-133)
-"guided_meditations.guide.banner.podcasts.title" = "How to get a meditation from a podcast";
-"guided_meditations.guide.banner.podcasts.subtitle" = "Episode → Share → Still Moment.";
 "guided_meditations.guide.howto.podcasts.title" = "How to get a meditation from a podcast";
 "guided_meditations.guide.howto.podcasts.intro" = "Many teachers publish their meditations as a podcast. You can add a single episode to your collection.";
 "guided_meditations.guide.howto.podcasts.step1.title" = "Find the episode";
@@ -303,7 +322,7 @@
 "completion.button.done" = "Done";
 
 
-"accessibility.library.add.hint" = "Opens file picker to add a guided meditation";
+"accessibility.library.add.hint" = "Shows where you can add a recording from";
 "accessibility.library.import.hint" = "Opens file picker to add your first guided meditation";
 "accessibility.library.overflow" = "More options";
 "accessibility.library.overflow.hint" = "Opens menu with edit and delete options";

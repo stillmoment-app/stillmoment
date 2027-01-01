@@ -136,6 +136,19 @@ struct StillMomentApp: App {
                                 dependencies: self.dependencies
                             )
                         }
+                        // On the stack, so the message also shows above a page of the library
+                        .alert(
+                            NSLocalizedString("common.error", comment: ""),
+                            isPresented: .constant(self.guidedListViewModel.errorMessage != nil)
+                        ) {
+                            Button(NSLocalizedString("common.ok", comment: "")) {
+                                self.guidedListViewModel.errorMessage = nil
+                            }
+                        } message: {
+                            if let error = self.guidedListViewModel.errorMessage {
+                                Text(error)
+                            }
+                        }
                         .tabItem {
                             Label("tab.library", systemImage: "waveform")
                         }

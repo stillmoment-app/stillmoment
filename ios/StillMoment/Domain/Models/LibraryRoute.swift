@@ -12,6 +12,14 @@ enum LibraryRoute: Hashable {
     case player(GuidedMeditation)
     /// Edits the meditation the library names: a new one before it is stored, or an existing one
     case editor
+    case recommendations
+    /// Asks where the recording is
+    case addRecordings
+    case help
+    /// A guide without a source
+    case guide(ImportGuide)
+    /// The guide of a recommended source, with the way to it
+    case sourceGuide(MeditationSource)
 
     // MARK: Private
 

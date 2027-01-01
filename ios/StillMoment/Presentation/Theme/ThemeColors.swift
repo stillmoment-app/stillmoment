@@ -156,20 +156,15 @@ struct ThemeColors: Equatable, Hashable {
         )
     }
 
-    // MARK: - Banner Tokens (shared-039b)
+    // MARK: - Akzent-Toenungen (shared-039b)
 
-    /// Akzent-getoenter Hintergrund fuer Banner-Karten im Quellen-Sheet.
-    var accentBannerBackground: Color {
-        self.interactive.opacity(0.10)
-    }
-
-    /// Akzent-getoenter Border fuer Banner-Karten im Quellen-Sheet.
+    /// Akzent-getoenter Border fuer Filter-Chips.
     var accentBannerBorder: Color {
         self.interactive.opacity(0.28)
     }
 
     /// Akzent-getoenter Hintergrund fuer kreisrunde Icon-Bubbles
-    /// (Banner-Icon links, Step-Number-Badge in Anleitungen).
+    /// (Symbol der Wege, Step-Number-Badge in Anleitungen).
     var accentBubbleBackground: Color {
         self.interactive.opacity(0.18)
     }

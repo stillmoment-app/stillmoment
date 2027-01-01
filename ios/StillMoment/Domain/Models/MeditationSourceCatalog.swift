@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// The sources of one language, as shown together in the Content Guide.
+/// The sources of one language, as shown together among the recommendations.
 struct MeditationSourceGroup: Equatable {
     /// Language code of the sources (`"de"`, `"en"`, …).
     let languageCode: String

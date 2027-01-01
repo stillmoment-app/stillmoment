@@ -46,6 +46,7 @@ private struct ScreenTitleBarModifier: ViewModifier {
                 ToolbarItem(placement: .principal) {
                     Text(self.titleKey, bundle: .main)
                         .textStyle(.screenTitle, color: \.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
                 }
             }
     }
