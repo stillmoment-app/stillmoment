@@ -90,12 +90,16 @@ struct StillMomentApp: App {
         // -EmptyLibrary clears the library instead (for the empty-state screenshot);
         // a later launch without the flag re-seeds via seedIfNeeded.
         #if SCREENSHOTS_BUILD
-        if ProcessInfo.processInfo.arguments.contains("-EmptyLibrary") {
+        if Self.startsWithEmptyLibrary {
             try? dependencies.meditationService.saveMeditations([])
         } else {
             TestFixtureSeeder.seedIfNeeded(service: dependencies.meditationService)
         }
         #endif
+
+        // After seeding, so the screenshot library counts as filled; before the ViewModels,
+        // for the same reason as the seeding (shared-151).
+        Self.deliverBundledMeditation(dependencies: dependencies, userDefaults: storage.userDefaults)
 
         _timerViewModel = StateObject(wrappedValue: dependencies.makeTimerViewModel())
         let guidedListViewModel = dependencies.makeGuidedListViewModel()
@@ -343,6 +347,29 @@ struct StillMomentApp: App {
              .downloadStarted,
              .error:
             break
+        }
+    }
+
+    /// UI tests and the empty-state screenshot start without any meditation.
+    private static let emptyLibraryArgument = "-EmptyLibrary"
+
+    private static var startsWithEmptyLibrary: Bool {
+        ProcessInfo.processInfo.arguments.contains(self.emptyLibraryArgument)
+    }
+
+    /// Puts the meditation that ships with the app into an empty library, once per installation.
+    private static func deliverBundledMeditation(dependencies: AppDependencies, userDefaults: UserDefaults) {
+        guard !self.startsWithEmptyLibrary else {
+            return
+        }
+        let delivered = BundledMeditationDelivery.deliverIfNeeded(
+            userDefaults: userDefaults,
+            meditationService: dependencies.meditationService,
+            appLocalization: Bundle.main.preferredLocalizations.first
+        )
+        if let delivered {
+            // As after an import: the waveform is ready when the editor opens
+            dependencies.waveformProvider.precompute(for: delivered)
         }
     }
 

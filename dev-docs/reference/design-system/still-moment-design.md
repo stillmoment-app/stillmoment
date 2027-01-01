@@ -44,7 +44,7 @@ Screenshots in `screens/` (iPhone 17 Pro Max, de-DE, Dark Mode) — 15 Screens.
 | Screen | Datei | Rolle |
 |--------|-------|-------|
 | Bibliothek | `library.png` | Persönliche Sammlung eigener Audios, nach Lehrer gruppiert |
-| Leere Bibliothek | `empty-library.png` | Erststart vor dem ersten Import |
+| Leere Bibliothek | `empty-library.png` | Bibliothek ohne Meditationen; beim Erststart liegt auf iOS die mitgelieferte Meditation dort |
 | Suche | `library-search.png` | Volltextsuche über die Sammlung |
 | Import-Anleitung | `import-guide.png` | Woher eigene MP3s kommen (Browser/Dateien + Quellen) |
 | Player | `player.png` | Wiedergabe vor dem Raumbild (iOS): scrollendes Waveform, darunter Fortschrittslinie und Restzeit in Worten, Pause |

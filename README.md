@@ -52,6 +52,8 @@ PRs welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Apache 2.0 - [LICENSE](LICENSE)
 
+The two UCLA Mindful recordings in `ios/StillMoment/Resources/BundledMeditations/` are not covered by it; they are licensed under CC BY-NC-ND 4.0, see the [notice next to the files](ios/StillMoment/Resources/BundledMeditations/LICENSE-UCLA-Mindful.txt).
+
 ---
 
 **Organization**: [stillmoment-app](https://github.com/stillmoment-app) | **Maintainer**: [Helmut Zechmann](https://github.com/HelmutZechmann)

@@ -56,12 +56,31 @@ Konfiguriert in `Resources/BackgroundAudio/sounds.json`.
 
 ---
 
+## Mitgelieferte Meditation
+
+Die „Breathing Meditation" von [UCLA Mindful](https://www.uclahealth.org/uclamindful/guided-meditations), © The Regents of the University of California, Lizenz [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Deutsche Übersetzung: Cindy Hurley Leister.
+
+Die Lizenz erlaubt keine Bearbeitung: Beide Dateien liegen unveraendert in der App (kein Schnitt, kein Umkodieren, keine Tag-Aenderung). Ein Test vergleicht die Pruefsummen.
+
+| In-App Name | Datei | Adresse | SHA-256 |
+|---|---|---|---|
+| Breathing Meditation | `01_Breathing_Meditation.mp3` | https://d1cy5zxxhbcbkk.cloudfront.net/guided-meditations/01_Breathing_Meditation.mp3 | `a0323c1ee8f1233d287de1b4a167390713a9cd1ee3f12ef9cba74a421a76a2f7` |
+| Atem-Meditation | `German-Breath.mp3` | https://d1cy5zxxhbcbkk.cloudfront.net/guided-meditations/German-Breath.mp3 | `d31cb374939d7f49fcd08f68a959d6c696a7f8e059ff61cb09c7118e89bd727e` |
+
+Abgerufen am 2027-01-01.
+
+- iOS: `Resources/BundledMeditations/`, mit Lizenzhinweis `LICENSE-UCLA-Mindful.txt`
+- Android: noch nicht vorhanden
+
+---
+
 ## Lizenz-Zusammenfassung
 
 | Quelle | Lizenz | Attribution erforderlich |
 |---|---|---|
 | Pixabay | [Pixabay Content License](https://pixabay.com/service/license-summary/) | Nein |
 | Freesound (CC0) | [Creative Commons Zero](https://creativecommons.org/publicdomain/zero/1.0/) | Nein |
+| UCLA Mindful | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) | Ja |
 
 ---
 

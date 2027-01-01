@@ -9,12 +9,19 @@ import SwiftUI
 
 /// Static screen listing the source of all sounds used in the app.
 ///
-/// All sounds are from Pixabay (Pixabay Content License).
-/// Attribution is not legally required, but shown as voluntary transparency.
+/// Gongs, interval and background sounds are from Pixabay (Pixabay Content License):
+/// attribution is not legally required, but shown as voluntary transparency.
+/// The bundled meditation is under CC BY-NC-ND 4.0, which requires naming author, copyright
+/// and license; it is named whether or not it is still in the library (shared-151).
 /// Sources: `dev-docs/reference/audio-sources.md`
 struct SoundAttributionsView: View {
     @Environment(\.themeColors)
     private var theme
+
+    /// The recording in the language the app shows now
+    private let bundledMeditation = BundledMeditation.recording(
+        appLocalization: Bundle.main.preferredLocalizations.first
+    )
 
     var body: some View {
         ZStack {
@@ -25,6 +32,7 @@ struct SoundAttributionsView: View {
                 self.gongSoundsSection
                 self.intervalSoundsSection
                 self.backgroundSoundsSection
+                self.bundledMeditationSection
             }
             .screenScrollEdges()
             .scrollContentBackground(.hidden)
@@ -89,7 +97,56 @@ struct SoundAttributionsView: View {
         }
     }
 
+    private var bundledMeditationSection: some View {
+        Section {
+            self.bundledMeditationCredit
+            self.linkRow(
+                "app.settings.soundAttributions.bundledMeditation.license",
+                url: self.bundledMeditation.licenseURL,
+                identifier: "soundAttributions.bundledMeditation.license"
+            )
+            self.linkRow(
+                "app.settings.soundAttributions.bundledMeditation.source",
+                url: self.bundledMeditation.sourceURL,
+                identifier: "soundAttributions.bundledMeditation.source"
+            )
+        } header: {
+            Text("app.settings.soundAttributions.bundledMeditation.header", bundle: .main)
+                .textStyle(.section, color: \.sectionHeading)
+                .textCase(nil)
+        }
+    }
+
+    private var bundledMeditationCredit: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: self.bundledMeditation.title)
+                .textStyle(.body, color: \.textPrimary)
+            Text(verbatim: self.bundledMeditation.teacher)
+                .textStyle(.caption, color: \.textSecondary)
+            Text("app.settings.soundAttributions.bundledMeditation.copyright", bundle: .main)
+                .textStyle(.caption, color: \.textSecondary)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("soundAttributions.bundledMeditation.credit")
+        .cardRowBackground()
+    }
+
     // MARK: - Row Helper
+
+    @ViewBuilder
+    private func linkRow(_ title: LocalizedStringKey, url: URL?, identifier: String) -> some View {
+        if let url {
+            Link(destination: url) {
+                Text(title, bundle: .main)
+                    .textStyle(.body, color: \.interactive)
+            }
+            .accessibilityIdentifier(identifier)
+            .accessibilityHint(
+                NSLocalizedString("accessibility.appSettings.soundAttributions.bundledMeditation.hint", comment: "")
+            )
+            .cardRowBackground()
+        }
+    }
 
     private func soundRow(name: String, url: URL?) -> some View {
         HStack {

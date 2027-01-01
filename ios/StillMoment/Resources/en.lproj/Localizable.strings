@@ -72,6 +72,10 @@
 "app.settings.soundAttributions.forest.name" = "Forest Ambience";
 "app.settings.soundAttributions.cozyRain.name" = "Cozy Midnight Rain";
 "app.settings.soundAttributions.source" = "Pixabay";
+"app.settings.soundAttributions.bundledMeditation.header" = "Guided Meditation";
+"app.settings.soundAttributions.bundledMeditation.copyright" = "© The Regents of the University of California";
+"app.settings.soundAttributions.bundledMeditation.license" = "License: CC BY-NC-ND 4.0";
+"app.settings.soundAttributions.bundledMeditation.source" = "Source at UCLA Mindful";
 "app.settings.fontAttributions.title" = "Font Attributions";
 "app.settings.fontAttributions.page.title" = "Font Attributions";
 "app.settings.fontAttributions.fonts.header" = "Fonts";
@@ -80,6 +84,7 @@
 "app.settings.privacy.title" = "Privacy Policy";
 "app.settings.version.label" = "Version";
 "accessibility.appSettings.soundAttributions.hint" = "Opens sound attribution details";
+"accessibility.appSettings.soundAttributions.bundledMeditation.hint" = "Opens in browser";
 "accessibility.appSettings.fontAttributions.hint" = "Opens font attribution details";
 "accessibility.appSettings.privacy.hint" = "Opens privacy policy in browser";
 "app.settings.rateApp.title" = "Rate the App";
