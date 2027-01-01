@@ -223,6 +223,7 @@ struct GuidedMeditationsListView: View {
         .screenScrollEdges()
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+        .scrollsToHighlighted(self.viewModel.highlightedMeditationId)
     }
 
     private func meditationRow(for meditation: GuidedMeditation) -> some View {
@@ -253,7 +254,7 @@ struct GuidedMeditationsListView: View {
             }
         }
         .padding(.vertical, 4)
-        .cardRowBackground()
+        .cardRowBackground(isHighlighted: self.viewModel.highlightedMeditationId == meditation.id)
         .animation(.easeInOut(duration: 0.25), value: isThisPreviewing)
         .accessibilityIdentifier("library.row.meditation.\(meditation.id.uuidString)")
     }

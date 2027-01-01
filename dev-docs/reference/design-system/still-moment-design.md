@@ -37,16 +37,17 @@ währenddessen passiert nichts anderes.
 
 ## Screens
 
-Screenshots in `screens/` (iPhone 17 Pro Max, de-DE, Dark Mode) — 15 Screens.
+Screenshots in `screens/` (iPhone 17 Pro Max, de-DE, Dark Mode) — 16 Screens.
 
 ### Bibliothek (Tab 1 — Kern-Feature)
 
 | Screen | Datei | Rolle |
 |--------|-------|-------|
 | Bibliothek | `library.png` | Persönliche Sammlung eigener Audios, nach Lehrer gruppiert |
-| Leere Bibliothek | `empty-library.png` | Bibliothek ohne Meditationen; beim Erststart liegt auf iOS die mitgelieferte Meditation dort |
+| Erster Start | `library-start.png` | Nur die mitgelieferte Meditation (iOS): Einleitungssatz, Meditation, drei Wege; oben nur das „+" |
+| Leere Bibliothek | `empty-library.png` | Bibliothek ohne Meditationen (iOS): zwei Wege; oben nur das „+" |
 | Suche | `library-search.png` | Volltextsuche über die Sammlung |
-| Import-Anleitung | `import-guide.png` | Woher eigene MP3s kommen (Browser/Dateien + Quellen) |
+| Empfehlungen | `import-guide.png` | Woher Meditationen kommen (iOS): kuratierte Quellen, jede führt über ihre Anleitung nach außen |
 | Player | `player.png` | Wiedergabe vor dem Raumbild (iOS): scrollendes Waveform, darunter Fortschrittslinie und Restzeit in Worten, Pause |
 | Bearbeiten | `edit.png` | Metadaten (Titel, Lehrer), Dateibezug |
 | Trim-Editor | `trim-editor.png` | Wiedergabebereich (Anfang/Ende) zuschneiden |
@@ -117,7 +118,7 @@ ausschließlich semantische Rollen, nie direkte Werte. Das Theme kommt reaktiv �
 
 | Token | Formel |
 |-------|--------|
-| `accentBannerBackground` | `interactive` @ .10 |
+| `accentBannerBackground` (nur Android) | `interactive` @ .10 |
 | `accentBannerBorder` | `interactive` @ .28 |
 | `accentBubbleBackground` | `interactive` @ .18 |
 | `dialActiveArc` / `dialDropletCore` / `settingsValueAccent` | = `interactive` |

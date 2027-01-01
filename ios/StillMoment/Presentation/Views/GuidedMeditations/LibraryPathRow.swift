@@ -70,6 +70,16 @@ struct LibraryPathRow: View {
 
     @Environment(\.themeColors)
     private var theme
+    @Environment(\.dynamicTypeSize)
+    private var dynamicTypeSize
+
+    /// The largest text sizes need the full width; the symbol moves above the text
+    /// and the chevron goes.
+    private var iconAndTextLayout: AnyLayout {
+        self.dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+    }
 
     private var accessibilityLabel: String {
         [self.item.titleKey, self.item.subtitleKey]
@@ -79,17 +89,19 @@ struct LibraryPathRow: View {
 
     private func content(showsChevron: Bool) -> some View {
         HStack(alignment: .center, spacing: 14) {
-            self.iconBubble
-            VStack(alignment: .leading, spacing: 3) {
-                Text(LocalizedStringKey(self.item.titleKey))
-                    .textStyle(.body, color: \.textPrimary)
-                Text(LocalizedStringKey(self.item.subtitleKey))
-                    .textStyle(.caption, color: \.textSecondary)
+            self.iconAndTextLayout {
+                self.iconBubble
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(LocalizedStringKey(self.item.titleKey))
+                        .textStyle(.body, color: \.textPrimary)
+                    Text(LocalizedStringKey(self.item.subtitleKey))
+                        .textStyle(.caption, color: \.textSecondary)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            if showsChevron {
+            if showsChevron, !self.dynamicTypeSize.isAccessibilitySize {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(self.theme.textSecondary)

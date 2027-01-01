@@ -158,13 +158,13 @@ struct ThemeColors: Equatable, Hashable {
 
     // MARK: - Akzent-Toenungen (shared-039b)
 
-    /// Akzent-getoenter Border fuer Filter-Chips.
+    /// Akzent-getoenter Border fuer Filter-Chips und die Karte einer neuen Meditation.
     var accentBannerBorder: Color {
         self.interactive.opacity(0.28)
     }
 
     /// Akzent-getoenter Hintergrund fuer kreisrunde Icon-Bubbles
-    /// (Symbol der Wege, Step-Number-Badge in Anleitungen).
+    /// (Symbol der Wege, Step-Number-Badge in Anleitungen) und die Karte einer neuen Meditation.
     var accentBubbleBackground: Color {
         self.interactive.opacity(0.18)
     }

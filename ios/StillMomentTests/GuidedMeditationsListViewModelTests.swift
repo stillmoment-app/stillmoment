@@ -36,15 +36,7 @@ final class GuidedMeditationsListViewModelTests: XCTestCase {
         self.mockMeditationSourceRepository = MockMeditationSourceRepository()
         self.mockWaveformProvider = MockWaveformProvider()
         self.mockTranscriptProvider = MockMeditationTranscriptProvider()
-        self.sut = GuidedMeditationsListViewModel(
-            meditationService: self.mockMeditationService,
-            metadataService: self.mockMetadataService,
-            audioService: self.mockAudioService,
-            meditationSourceRepository: self.mockMeditationSourceRepository,
-            searchHistoryStore: MockSearchHistoryStore(),
-            waveformProvider: self.mockWaveformProvider,
-            transcriptProvider: self.mockTranscriptProvider
-        )
+        self.sut = self.makeViewModel()
     }
 
     override func tearDown() {
@@ -56,6 +48,19 @@ final class GuidedMeditationsListViewModelTests: XCTestCase {
         self.mockMetadataService = nil
         self.mockMeditationService = nil
         super.tearDown()
+    }
+
+    func makeViewModel(highlightDuration: TimeInterval = 3.5) -> GuidedMeditationsListViewModel {
+        GuidedMeditationsListViewModel(
+            meditationService: self.mockMeditationService,
+            metadataService: self.mockMetadataService,
+            audioService: self.mockAudioService,
+            meditationSourceRepository: self.mockMeditationSourceRepository,
+            searchHistoryStore: MockSearchHistoryStore(),
+            waveformProvider: self.mockWaveformProvider,
+            transcriptProvider: self.mockTranscriptProvider,
+            highlightDuration: highlightDuration
+        )
     }
 
     // MARK: - Initialization Tests

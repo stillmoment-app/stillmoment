@@ -29,7 +29,8 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         meditationSourceRepository: MeditationSourceRepositoryProtocol,
         searchHistoryStore: SearchHistoryStore,
         waveformProvider: WaveformProviderProtocol,
-        transcriptProvider: MeditationTranscriptProviderProtocol
+        transcriptProvider: MeditationTranscriptProviderProtocol,
+        highlightDuration: TimeInterval = 3.5
     ) {
         self.meditationService = meditationService
         self.metadataService = metadataService
@@ -38,6 +39,7 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         self.searchHistoryStore = searchHistoryStore
         self.waveformProvider = waveformProvider
         self.transcriptProvider = transcriptProvider
+        self.highlightDuration = highlightDuration
         self.searchHistory = searchHistoryStore.load()
 
         // Mirror the running preview's playback state for the UI scrub-slider (shared-098).
@@ -93,6 +95,8 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     @Published var path: [LibraryRoute] = []
     @Published var meditationToEdit: GuidedMeditation?
     @Published var previewingMeditationId: UUID?
+    /// The meditation that was just added. Changed in `GuidedMeditationsListViewModel+Highlight.swift`.
+    @Published var highlightedMeditationId: UUID?
 
     /// Aktuelle Wiedergabeposition der laufenden Vorhoer-Wiedergabe in Sekunden.
     /// Wird vom AudioService gefuettert, Ruecksetzung auf 0 bei Stop.
@@ -108,10 +112,12 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     @Published var pendingImport: PendingImport?
 
     // Internal rather than private: used in the extensions of this type
-    // (`+Preview.swift`, `+Recommendations.swift`).
+    // (`+Preview.swift`, `+Recommendations.swift`, `+Highlight.swift`).
     let meditationService: GuidedMeditationServiceProtocol
     let audioService: AudioServiceProtocol
     let meditationSourceRepository: MeditationSourceRepositoryProtocol
+    let highlightDuration: TimeInterval
+    var highlightTask: Task<Void, Never>?
 
     // MARK: - Suche (ios-041)
 
@@ -294,6 +300,7 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     /// Wird sowohl vom DocumentPicker-Pfad (`importMeditation(from:)`) als auch vom
     /// FileOpenHandler-Pfad (Share/Open-in) aufgerufen.
     func beginImport(url: URL, metadata: AudioMetadata, didStartAccessing: Bool) {
+        self.endHighlight()
         let prefill = ImportPrefill.compute(
             metadata: metadata,
             fileName: url.lastPathComponent,
@@ -363,6 +370,7 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             // operation (ios-062, like Android shared-106).
             let imported = try self.meditationService.addMeditation(from: pending.url, draft: edited)
             self.meditations = try self.meditationService.loadMeditations()
+            self.highlight(imported)
             // Precompute the waveform in the background so the trim editor opens instantly
             // later (shared-107). Fire-and-forget — the import does not wait for it.
             self.waveformProvider.precompute(for: imported)
@@ -386,6 +394,9 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         do {
             try self.meditationService.deleteMeditation(id: meditation.id)
             self.meditations.removeAll { $0.id == meditation.id }
+            if self.highlightedMeditationId == meditation.id {
+                self.endHighlight()
+            }
             // Drop the cached waveform alongside the audio file (shared-107).
             self.waveformProvider.removeCached(id: meditation.id)
             // ... and its stored spoken text (ios-067).

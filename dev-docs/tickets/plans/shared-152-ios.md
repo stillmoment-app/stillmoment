@@ -17,7 +17,9 @@ Die Akzeptanzkriterien sind in der Reihenfolge des Tickets von AK-1 bis AK-22 nu
 - **Symbole der Zeilen** (alle seit SF Symbols 1/2 vorhanden): `magnifyingglass` (Ich suche Meditationen), `folder` (Ich habe schon Aufnahmen, Aus deinen Dateien), `timer` (Still meditieren, wie der Tab), `safari` (Von einer Webseite), `antenna.radiowaves.left.and.right` (Aus einem Podcast), `square.and.pencil` und `trash` (Hinweise, wie die Wischaktionen).
 - **Leere Bibliothek:** „So wächst deine Sammlung" steht als erste Zeile in der Schrift des Einleitungssatzes (Entwurf), darunter die zwei Zeilen. Kein Einleitungssatz, kein Bild, kein großer Knopf.
 - **Die mitgelieferte Meditation wird beim ersten Start nicht hervorgehoben.** Der Nutzer hat sie nicht hinzugefügt, sie ist die einzige Zeile, und der Satz darüber („Eine erste ist schon da.") zeigt auf sie. shared-151 verlangt außerdem, dass sie ohne Kennzeichnung erscheint.
-- **Hervorhebung:** die Zeile ist mit `accentBubbleBackground` getönt (Entwurf), 3,5 Sekunden ab dem Speichern, dann blendet die Tönung in 0,6 Sekunden aus. Keine Bewegung, kein Pulsieren, kein Ton; damit verträglich mit „Bewegung reduzieren".
+- **Hervorhebung:** die Zeile ist mit `accentBubbleBackground` getönt (Entwurf) und mit `accentBannerBorder` umrandet, damit sie auch unten auf dem dunkleren Verlauf auffällt, 3,5 Sekunden ab dem Speichern, dann blendet die Tönung in 0,6 Sekunden aus. Keine Bewegung, kein Pulsieren, kein Ton; damit verträglich mit „Bewegung reduzieren".
+- **Aktiver Filter bei der Ankunft:** Er bleibt gesetzt. Passt die neue Meditation nicht dazu, zeigt die Liste sie erst ohne Filter.
+- **Größte Schriftstufen:** In den Zeilen der Wege rückt das Symbol über den Text, der Pfeil entfällt.
 - **Etikett „Guter Anfang"** steht nur in der aufgeklappten Liste der eigenen Sprache. Da nur Melissa Gein es trägt, sehen englische Geräte keines, auch nicht unter „Also in German".
 - **Englische Liste bleibt unverändert** (Reihenfolge, Beschreibungen, Adresse von UCLA Mindful). Der englische Entwurf weicht davon ab; das Ticket geht vor.
 - **Texte der Anleitungen:** Webseite und Podcast bleiben wörtlich wie in shared-150. Die Datei-Anleitung bekommt die vier Texte aus dem Ticket.
@@ -72,6 +74,11 @@ Pfade relativ zu `ios/StillMoment/`.
 | `Presentation/Views/GuidedMeditations/ImportGuideView.swift` | Presentation | Neu | Die eine Anleitungs-View: Text aus der Anleitung, Knopf und Adresse nur mit Quelle bzw. bei Dateien. Die Datei-Anleitung zeigt die Dateiauswahl (`DocumentPicker`) selbst |
 | `Presentation/Views/GuidedMeditations/HowToImportBrowserView.swift`, `HowToImportFilesView.swift`, `HowToImportPodcastsView.swift`, `ContentGuideSheet.swift` | Presentation | Entfernen | Gehen in `ImportGuideView` und `RecommendationsView` auf |
 | `Presentation/Views/GuidedMeditations/MeditationSourceCard.swift` | Presentation | Ändern | Zeile schiebt die Anleitung statt die Adresse zu öffnen; Etikett; Kennungen |
+| `Application/ViewModels/GuidedMeditationsListViewModel+Navigation.swift`, `+Recommendations.swift`, `+Highlight.swift` | Application | Neu | Schritte im Stapel, Empfehlungen je Sprache, Hervorhebung |
+| `Presentation/Views/GuidedMeditations/LibraryPage.swift` | Presentation | Neu | Die Seite zu jedem `LibraryRoute` |
+| `Presentation/Views/GuidedMeditations/LibraryIntroSection.swift`, `LibraryPathsSection.swift` | Presentation | Neu | Einleitungssatz und Wege als Abschnitte der Liste |
+| `Presentation/Views/GuidedMeditations/ImportGuide+Content.swift` | Presentation | Neu | Texte und Symbole der drei Anleitungen |
+| `Presentation/Views/Shared/View+ScrollToHighlighted.swift` | Presentation | Neu | Rollt die Liste zur neuen Meditation |
 | `Presentation/Views/Shared/CardRowBackground.swift` | Presentation | Erweitern | Tönung für die hervorgehobene Zeile |
 | `Presentation/Views/GuidedMeditations/SearchResultsListView.swift` | Presentation | Erweitern | Dieselbe Tönung in der flachen Liste (aktiver Filter) |
 | `Presentation/Views/GuidedMeditations/GuidedMeditationsListView.swift`, `LibrarySearchContentView.swift` | Presentation | Ändern | Der Player wird über den Stapel des ViewModels geöffnet |
@@ -223,7 +230,7 @@ Tests: `LibraryContentStateTests`, `BundledMeditationTests` (Domain); `GuidedMed
   Wenn: zum Timer-Tab und zurück gewechselt wird
   Dann: dieselbe Anleitung liegt oben
 
-Tests: `MeditationSourceRepositoryTests` (ausgelieferte Datei: Reihenfolge, UCLA-Einträge, eindeutige Kennungen, Anleitung je Quelle, Etikett), `MeditationSourceCatalogTests`, `LibraryRouteTests` (zurück zur Bibliothek), `GuidedMeditationsListViewModelTests` (Stapel nach jedem Auslöser), `LibraryHelpWordingTests` (Einleitung), `LibraryFlowUITests` (Weg bis zum Knopf, Zurück, Tab-Wechsel, zugeklappte andere Sprache; läuft englisch, also mit Tara Brach und „Open website"). Dass Safari bzw. Podcasts aufgeht: von Hand.
+Tests: `MeditationSourceRepositoryTests` (ausgelieferte Datei: Reihenfolge, UCLA-Einträge, eindeutige Kennungen, Anleitung je Quelle, Etikett), `MeditationSourceCatalogTests`, `LibraryRouteTests` (wohin jeder Weg führt), `GuidedMeditationsListViewModelTests` (Stapel nach jedem Auslöser), `LibraryHelpWordingTests` (Einleitung), `LibraryFlowUITests` (Weg bis zum Knopf, Zurück, Tab-Wechsel, zugeklappte andere Sprache; läuft englisch, also mit Tara Brach und „Open website"). Dass Safari bzw. Podcasts aufgeht: von Hand.
 
 ### AK-11 bis AK-15: Ich habe schon Aufnahmen
 
@@ -330,7 +337,7 @@ iOS 16 ist nicht prüfbar. Dokumentiert ist, dass der Stapel dem gebundenen Arra
 | `GuidedMeditationsListViewModelTests`, `…+ImportFlow` | Die beiden Stellen zu `showingDocumentPicker` entfallen; alles um `showingEditSheet` bleibt unverändert gültig |
 | `LibraryHelpWordingTests` | Datei-Anleitung nach Ticket; „letzter Schritt nennt den Bestätigen-Knopf" gilt für Webseite und Podcast; Test der Kästen entfällt; Test des Knopfs der leeren Bibliothek und des Leertexts werden zu Tests des Einleitungssatzes und der Wege; neu: Zitate „Dateien öffnen", „Bearbeiten", „Löschen" |
 | `MeditationSourceRepositoryTests`, `MeditationSourceCatalogTests`, `MockMeditationSourceRepository`, Previews | Neue Felder der Quelle |
-| `ThemeColorsTests` | Unverändert; `accentBanner*` nutzen weiter die Filter-Chips |
+| `ThemeColorsTests` | Ohne `accentBannerBackground`: Das Token hatte nur die entfallenen Kästen als Nutzer und entfällt auf iOS; `accentBannerBorder` nutzen weiter die Filter-Chips |
 | `LibraryFlowUITests` | Hilfsfunktionen warten auf `library.button.add`; „Kopf fehlt im Leerzustand" wird zu „leer: nur das „+", keine Suche, kein Hilfe-Knopf"; die vier Tests der Kästen und der Test der anderen Sprache laufen über die neuen Seiten und Kennungen, zurück über den Zurück-Knopf der Navigationsleiste |
 | `BundledMeditationUITests` | „ohne Kennzeichnung" prüft die Zeile der Meditation statt aller Zellen; der Leerstart prüft die zwei Wege |
 | `ScreenshotTests` | Hilfsfunktionen ohne `import.emptyState`; Screenshot 13 über Hilfe-Knopf → „Ich suche Meditationen"; Screenshot 16 wartet auf `library.path.find` |

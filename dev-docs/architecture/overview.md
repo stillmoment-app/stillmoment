@@ -82,6 +82,11 @@ werden von `StillMomentApp` per Initializer nach unten gereicht. Kein ViewModel,
 erzeugt Dienste selbst, so laufen zustandsbehaftete Dienste nie unbemerkt doppelt. Regeln:
 `.claude/rules/ios-dependency-injection.md`, durchgesetzt von `make check`.
 
+**Navigation der Bibliothek:** Den Stapel hält `GuidedMeditationsListViewModel` (`path`), der `NavigationStack`
+in `StillMomentApp` bindet daran. Player, Bearbeiten-Maske und Hilfe-Seiten sind alle Fälle von `LibraryRoute`.
+Jeder Übergang ist genau eine Zuweisung an `path`: Zwei Änderungen kurz nacheinander lassen den Stapel
+in einem kaputten Zustand zurück.
+
 ---
 
 ## Android Project Structure

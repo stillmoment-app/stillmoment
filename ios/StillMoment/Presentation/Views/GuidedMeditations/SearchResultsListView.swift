@@ -19,6 +19,7 @@ struct SearchResultsListView: View {
     let query: String
     /// Ausschnitt aus dem gesprochenen Text je Meditation — nur fuer Treffer, die ihn brauchen (ios-067).
     let snippets: [UUID: String]
+    let highlightedMeditationId: UUID?
     let previewingMeditationId: UUID?
     let previewCurrentTime: TimeInterval
     let previewDuration: TimeInterval
@@ -60,6 +61,7 @@ struct SearchResultsListView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
+        .scrollsToHighlighted(self.highlightedMeditationId)
     }
 
     /// „2 von 7 Meditationen" — die Plural-Form richtet sich nach dem Gesamtbestand.
@@ -107,7 +109,7 @@ struct SearchResultsListView: View {
             }
         }
         .padding(.vertical, 4)
-        .cardRowBackground()
+        .cardRowBackground(isHighlighted: self.highlightedMeditationId == meditation.id)
         .animation(.easeInOut(duration: 0.25), value: isThisPreviewing)
         .accessibilityIdentifier("library.search.row.\(meditation.id.uuidString)")
     }

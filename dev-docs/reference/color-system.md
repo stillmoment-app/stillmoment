@@ -102,9 +102,9 @@ Computed properties auf `ThemeColors`, abgeleitet aus `interactive` / `textPrima
 
 | Token | Ableitung | Verwendung |
 |-------|-----------|------------|
-| `.accentBannerBackground` | `interactive.opacity(0.10)` | Banner-Karten im Quellen-Sheet |
-| `.accentBannerBorder` | `interactive.opacity(0.28)` | Banner-Karten-Border |
-| `.accentBubbleBackground` | `interactive.opacity(0.18)` | Icon-Bubbles, Step-Number-Badges |
+| `.accentBannerBackground` | `interactive.opacity(0.10)` | Banner-Karten im Quellen-Sheet (nur Android) |
+| `.accentBannerBorder` | `interactive.opacity(0.28)` | Filter-Chips, Rand der Karte einer neuen Meditation (Android auch Banner-Karten) |
+| `.accentBubbleBackground` | `interactive.opacity(0.18)` | Icon-Bubbles, Step-Number-Badges, Karte einer neuen Meditation |
 | `.dialActiveArc` | `= interactive` | Aktiv-Bogen des Atemkreis-Pickers (shared-086) |
 | `.dialDropletCore` | `= interactive` | Drag-Tropfen Kern-Punkt |
 | `.dialDropletHalo` | `interactive.opacity(0.18)` | Pulsierender Halo um den Drag-Tropfen |
