@@ -184,24 +184,22 @@ bisher). Es ist nicht an `DEBUG` gebunden, wie `-DisablePreparation`.
 ### 4. Nachweis in den Einstellungen
 
 Neuer Abschnitt in `SoundAttributionsView` unter den Hintergrund-Klängen, Überschrift „Geführte Meditation" /
-„Guided Meditation". Eine Zeile, linksbündig untereinander:
+„Guided Meditation", mit drei Zeilen:
 
 | Zeile | DE | EN |
 |---|---|---|
-| Titel (`.body`, `textPrimary`) | Atem-Meditation | Breathing Meditation |
-| Urheber (`.caption`, `textSecondary`) | UCLA Mindful | UCLA Mindful |
-| Copyright (`.caption`, `textSecondary`) | © The Regents of the University of California | gleich |
-| Link Lizenz (`interactive`) | CC BY-NC-ND 4.0 → https://creativecommons.org/licenses/by-nc-nd/4.0/deed.de | → https://creativecommons.org/licenses/by-nc-nd/4.0/ |
-| Link Quelle (`interactive`) | Quelle → https://www.uclahealth.org/uclamindful/guided-meditations | Source → gleiche Adresse |
+| Nachweis: Titel (`.body`, `textPrimary`), Urheber und Copyright (`.caption`, `textSecondary`) | Atem-Meditation · UCLA Mindful · © The Regents of the University of California | Breathing Meditation · sonst gleich |
+| Link Lizenz (`interactive`) | Lizenz: CC BY-NC-ND 4.0 → https://creativecommons.org/licenses/by-nc-nd/4.0/deed.de | License: CC BY-NC-ND 4.0 → https://creativecommons.org/licenses/by-nc-nd/4.0/ |
+| Link Quelle (`interactive`) | Quelle bei UCLA Mindful → https://www.uclahealth.org/uclamindful/guided-meditations | Source at UCLA Mindful → gleiche Adresse |
 
-Der Titel kommt aus der Aufnahme in `BundledMeditation`, die zur aktuellen App-Sprache gehört (eine Quelle für
-Bibliothek und Nachweis). Alle übrigen Texte und die Lizenzadresse kommen aus `Localizable.strings` (Schlüssel
-`app.settings.soundAttributions.bundledMeditation.*`), auch die Eigennamen, wie heute „Pixabay". Farben aus `themeColors`, Textstile über `textStyle`.
+Titel, Urheber und beide Adressen kommen aus der Aufnahme in `BundledMeditation`, die zur aktuellen App-Sprache
+gehört (eine Quelle für Bibliothek und Nachweis). Überschrift, Copyright und Linktexte kommen aus
+`Localizable.strings` (Schlüssel `app.settings.soundAttributions.bundledMeditation.*`). Farben aus `themeColors`,
+Textstile über `textStyle`.
 
-Accessibility: Titel, Urheber und Copyright sind ein zusammengefasstes Element; die beiden Links bleiben einzeln
-ansteuerbar, mit Label („Lizenz CC BY-NC-ND 4.0", „Quelle bei UCLA Mindful") und Hinweis „Öffnet im Browser" wie bei
-`accessibility.appSettings.privacy.hint`. Identifier für den UI-Test: `soundAttributions.bundledMeditation.license`,
-`.source`.
+Accessibility: Die Nachweis-Zeile ist ein zusammengefasstes Element; jede Link-Zeile reagiert als Ganzes, ihr
+sichtbarer Text ist das Label, dazu der Hinweis „Öffnet im Browser". Identifier für den UI-Test:
+`soundAttributions.bundledMeditation.license`, `.source`.
 
 Der Nachweis folgt der aktuellen App-Sprache, der Eintrag in der Bibliothek der Sprache beim Anlegen.
 
