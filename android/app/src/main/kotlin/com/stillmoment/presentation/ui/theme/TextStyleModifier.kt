@@ -39,7 +39,7 @@ fun isBoldTextEnabled(): Boolean {
 /**
  * Wandelt einen Typografie-Token in ein Compose-`TextStyle`.
  *
- * Liest das System-Bold-Text-Setting und die Darstellung und mapped Familie/Gewicht ueber
+ * Liest das System-Bold-Text-Setting und mapped Familie/Gewicht ueber
  * [TextToken.effectiveFamily] / [TextToken.effectiveWeight]. Setzt Tracking,
  * Style, Basis-Groesse und optional `fontFeatureSettings = "tnum"` fuer
  * tabular figures.
@@ -70,11 +70,10 @@ fun isBoldTextEnabled(): Boolean {
 @ReadOnlyComposable
 fun TextToken.toComposeTextStyle(monospacedDigits: Boolean = false): ComposeTextStyle {
     val boldEnabled = isBoldTextEnabled()
-    val isDark = LocalStillMomentColors.current.isDark
     return ComposeTextStyle(
-        fontFamily = effectiveFamily(boldEnabled, isDark),
+        fontFamily = effectiveFamily(boldEnabled),
         fontSize = baseSize,
-        fontWeight = effectiveWeight(boldEnabled, isDark),
+        fontWeight = effectiveWeight(boldEnabled),
         fontStyle = style,
         letterSpacing = tracking,
         fontFeatureSettings = if (monospacedDigits) "tnum" else null,

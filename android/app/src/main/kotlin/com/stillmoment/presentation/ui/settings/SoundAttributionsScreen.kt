@@ -3,7 +3,6 @@ package com.stillmoment.presentation.ui.settings
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.stillmoment.R
 import com.stillmoment.presentation.ui.components.StillMomentTopAppBar
 import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
-import com.stillmoment.presentation.ui.theme.ScrollEndGap
 import com.stillmoment.presentation.ui.theme.StillMomentTheme
 import com.stillmoment.presentation.ui.theme.TextStyle
 import com.stillmoment.presentation.ui.theme.WarmGradientBackground
@@ -56,11 +54,10 @@ fun SoundAttributionsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             )
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier
-                    .fillMaxSize()
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 8.dp)
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = ScrollEndGap)
             ) {
                 GongSoundsSection()
                 IntervalSoundsSection()
@@ -140,7 +137,7 @@ private data class SoundEntry(val name: String, val url: String)
 private fun AttributionSection(header: String, sounds: ImmutableList<SoundEntry>, modifier: Modifier = Modifier) {
     val colors = LocalStillMomentColors.current
 
-    Column(modifier = modifier) {
+    Column(modifier = modifier.padding(bottom = 16.dp)) {
         Text(
             text = header,
             style = TextStyle.section.toComposeTextStyle(),

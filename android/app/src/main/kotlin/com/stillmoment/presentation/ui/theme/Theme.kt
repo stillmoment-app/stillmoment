@@ -44,7 +44,7 @@ data class StillMomentColors(
     val progress: Color,
     /** Toggle/Slider inactive track color (WCAG >= 3:1 vs cardBackground) */
     val controlTrack: Color,
-    /** Card background color — brighter than the top of the background gradient in both modes */
+    /** Card background color (Light ~= bgPrimary, Dark = own value) */
     val cardBackground: Color,
     /** Card border: warm-tinted in both modes (shared-094) */
     val cardBorder: Color,
@@ -89,12 +89,6 @@ data class StillMomentColors(
     /** Text on the bright sage bubble — fixed dark fir tone, same on both palettes. */
     val textOnPlayhead: Color,
     /**
-     * Alpha of switched-off rows in the timer settings. Higher on light, because dimmed text
-     * becomes unreadable faster on a light background than on a dark one.
-     * Matches iOS `theme.inactiveRowOpacity`.
-     */
-    val inactiveRowAlpha: Float,
-    /**
      * Whether this is the dark palette — i.e. the appearance the *app* shows, not the
      * device setting (android-083). Composables with their own light/dark values
      * (moon, player disc, search-bar focus border, lifted-card shadow) branch on this
@@ -104,14 +98,28 @@ data class StillMomentColors(
     val isDark: Boolean
 )
 
-private const val LIGHT_INACTIVE_ROW_ALPHA = 0.78f
-private const val DARK_INACTIVE_ROW_ALPHA = 0.45f
-
 /**
  * CompositionLocal providing the current StillMomentColors.
  * Access via `LocalStillMomentColors.current` in Composables.
  */
-val LocalStillMomentColors = staticCompositionLocalOf { resolveStillMomentColors(darkTheme = false) }
+val LocalStillMomentColors = staticCompositionLocalOf {
+    buildStillMomentColors(
+        progress = SmLightProgress,
+        controlTrack = SmLightControlTrack,
+        cardBackground = SmLightCardBackground,
+        cardBorder = SmLightCardBorder,
+        interactive = SmLightInteractive,
+        textPrimary = SmLightTextPrimary,
+        divider = SmLightDivider,
+        playGradientTop = SmLightPlayGradientTop,
+        playGradientBot = SmLightPlayGradientBot,
+        cardShadow = SmLightCardShadow,
+        textOnInteractive = SmLightTextOnInteractive,
+        playheadAccent = SmLightPlayheadAccent,
+        playheadAccentHi = SmLightPlayheadAccentHi,
+        isDark = false
+    )
+}
 
 /**
  * Resolve StillMomentColors for the given dark mode state.
@@ -132,7 +140,6 @@ internal fun resolveStillMomentColors(darkTheme: Boolean): StillMomentColors = i
         textOnInteractive = SmDarkTextOnInteractive,
         playheadAccent = SmDarkPlayheadAccent,
         playheadAccentHi = SmDarkPlayheadAccentHi,
-        inactiveRowAlpha = DARK_INACTIVE_ROW_ALPHA,
         isDark = true
     )
 } else {
@@ -150,7 +157,6 @@ internal fun resolveStillMomentColors(darkTheme: Boolean): StillMomentColors = i
         textOnInteractive = SmLightTextOnInteractive,
         playheadAccent = SmLightPlayheadAccent,
         playheadAccentHi = SmLightPlayheadAccentHi,
-        inactiveRowAlpha = LIGHT_INACTIVE_ROW_ALPHA,
         isDark = false
     )
 }
@@ -175,7 +181,6 @@ private fun buildStillMomentColors(
     textOnInteractive: Color,
     playheadAccent: Color,
     playheadAccentHi: Color,
-    inactiveRowAlpha: Float,
     isDark: Boolean
 ): StillMomentColors = StillMomentColors(
     interactive = interactive,
@@ -200,7 +205,6 @@ private fun buildStillMomentColors(
     playheadAccent = playheadAccent,
     playheadAccentHi = playheadAccentHi,
     textOnPlayhead = SmTextOnPlayhead,
-    inactiveRowAlpha = inactiveRowAlpha,
     isDark = isDark
 )
 
@@ -214,6 +218,7 @@ private fun buildStillMomentColors(
 private val StillMomentLightScheme =
     lightColorScheme(
         primary = SmLightInteractive,
+        // shared-094: warm cream on the play gradient (was pure white before).
         onPrimary = SmLightTextOnInteractive,
         primaryContainer = SmLightAccentBg,
         onPrimaryContainer = SmLightTextPrimary,

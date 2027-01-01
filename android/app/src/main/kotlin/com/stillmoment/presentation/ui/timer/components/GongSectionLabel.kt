@@ -45,6 +45,6 @@ fun VibrationHelper(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp)
-            .padding(top = 12.dp)
+            .padding(top = 12.dp, bottom = 4.dp)
     )
 }

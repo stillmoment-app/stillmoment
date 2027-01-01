@@ -23,12 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.stillmoment.presentation.ui.theme.LocalStillMomentColors
-import com.stillmoment.presentation.ui.theme.SmLightBgSecondary
-import com.stillmoment.presentation.ui.theme.SmLightCardBackground
-import com.stillmoment.presentation.ui.theme.SmLightPlayGradientTop
-import com.stillmoment.presentation.ui.theme.SmLightTextPrimary
 import com.stillmoment.presentation.ui.theme.StillMomentTheme
-import com.stillmoment.presentation.ui.theme.WarmGradientBackground
 import kotlin.math.roundToInt
 
 private const val ANIMATION_MS = 1000
@@ -38,36 +33,52 @@ private const val DISC_GRADIENT_CENTER_RATIO = 0.35f
 private const val HALO_INNER_ALPHA_FALLOFF = 0.5f
 private val DEFAULT_OUTER_SIZE = 220.dp
 
-/**
- * Farben des Monds. Sie gehoeren zu genau dieser Grafik und stehen deshalb hier statt im
- * Theme. Hell folgen sie der hellen Palette, damit der Mond auf dem Sandgrund nicht als
- * fremder Fleck steht.
- */
-internal data class MoonColors(
+// --- Mondfarben (Handoff: claude_code_handoff_running_timer_mondphase) ---
+// Werte 1:1 aus der iOS-Implementation (MoonPhaseView.swift) gespiegelt, damit
+// beide Plattformen den gleichen Mond zeigen.
+
+private val DiscFromLight = Color(0xFFFFF3DD)
+private val DiscMidLight = Color(0xFFE8C896)
+private val DiscToLight = Color(0xFF9A6A42)
+private val ShadowLight = Color(0xFF3A2418)
+private val HaloFromLight = Color(0xFFFCE8C8)
+private val HaloToLight = Color(0xFFB85F46)
+
+private val DiscFromDark = Color(0xFFF4E2C8)
+private val DiscMidDark = Color(0xFFD5A878)
+private val DiscToDark = Color(0xFF8B5F3E)
+private val ShadowDark = Color(0xFF1A100C)
+private val HaloFromDark = Color(0xFFF2C8A8)
+private val HaloToDark = Color(0xFFC77D63)
+
+private data class MoonPalette(
     val discFrom: Color,
     val discMid: Color,
     val discTo: Color,
     val shadow: Color,
     val haloFrom: Color,
     val haloTo: Color,
-) {
-    companion object {
-        val Light = MoonColors(
-            discFrom = SmLightCardBackground,
-            discMid = Color(0xFFE6D5BE),
-            discTo = Color(0xFFA3866C),
-            shadow = SmLightTextPrimary,
-            haloFrom = SmLightBgSecondary,
-            haloTo = SmLightPlayGradientTop,
-        )
+)
 
-        val Dark = MoonColors(
-            discFrom = Color(0xFFF4E2C8),
-            discMid = Color(0xFFD5A878),
-            discTo = Color(0xFF8B5F3E),
-            shadow = Color(0xFF1A100C),
-            haloFrom = Color(0xFFF2C8A8),
-            haloTo = Color(0xFFC77D63),
+@Composable
+private fun rememberMoonPalette(): MoonPalette {
+    return if (LocalStillMomentColors.current.isDark) {
+        MoonPalette(
+            discFrom = DiscFromDark,
+            discMid = DiscMidDark,
+            discTo = DiscToDark,
+            shadow = ShadowDark,
+            haloFrom = HaloFromDark,
+            haloTo = HaloToDark,
+        )
+    } else {
+        MoonPalette(
+            discFrom = DiscFromLight,
+            discMid = DiscMidLight,
+            discTo = DiscToLight,
+            shadow = ShadowLight,
+            haloFrom = HaloFromLight,
+            haloTo = HaloToLight,
         )
     }
 }
@@ -86,10 +97,10 @@ internal data class MoonColors(
  *    Verlassen des Mondes verschwindet — am Sitzungsende kein dunkler Rest
  *    links neben dem Mond.
  *
- * Farben: [MoonColors]. Light/Dark folgt der App-Darstellung
+ * Farben sind aus dem Handoff `claude_code_handoff_running_timer_mondphase`
+ * final und in dieser Composable hardcoded. Light/Dark folgt der App-Darstellung
  * (`LocalStillMomentColors.current.isDark`), nicht der Geraeteeinstellung.
- * Pendant zu iOS' `MoonPhaseView`; dort steht der Mond vor dem Himmelsbild, hier auf dem
- * Verlauf, deshalb hat er hell eigene Farben.
+ * Pendant zu iOS' `MoonPhaseView` (1:1-Hex-Werte).
  *
  * Mond ist Dekoration — kein eigenes `contentDescription`/`semantics`-Block.
  * TalkBack liest die Zeit-Anzeige unabhaengig.
@@ -107,7 +118,7 @@ fun MoonPhase(
     modifier: Modifier = Modifier,
     outerSize: Dp = DEFAULT_OUTER_SIZE,
 ) {
-    val colors = if (LocalStillMomentColors.current.isDark) MoonColors.Dark else MoonColors.Light
+    val palette = rememberMoonPalette()
     val density = LocalDensity.current
 
     val outerSizePx = with(density) { outerSize.toPx() }
@@ -135,8 +146,8 @@ fun MoonPhase(
         contentAlignment = Alignment.Center,
     ) {
         MoonHalo(
-            haloFrom = colors.haloFrom,
-            haloTo = colors.haloTo,
+            haloFrom = palette.haloFrom,
+            haloTo = palette.haloTo,
             alpha = animatedHaloAlpha,
             containerSize = containerSize,
         )
@@ -144,7 +155,7 @@ fun MoonPhase(
         MoonDiscWithShadow(
             outerSize = outerSize,
             shadowOffsetPx = animatedShadowOffsetPx,
-            colors = colors,
+            palette = palette,
         )
     }
 }
@@ -168,20 +179,20 @@ private fun MoonHalo(haloFrom: Color, haloTo: Color, alpha: Float, containerSize
 }
 
 @Composable
-private fun MoonDiscWithShadow(outerSize: Dp, shadowOffsetPx: Float, colors: MoonColors) {
+private fun MoonDiscWithShadow(outerSize: Dp, shadowOffsetPx: Float, palette: MoonPalette) {
     Box(
         modifier = Modifier
             .size(outerSize)
             .clip(CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        MoonDisc(outerSize = outerSize, colors = colors)
-        ShadowDisc(outerSize = outerSize, offsetPx = shadowOffsetPx, color = colors.shadow)
+        MoonDisc(outerSize = outerSize, palette = palette)
+        ShadowDisc(outerSize = outerSize, offsetPx = shadowOffsetPx, color = palette.shadow)
     }
 }
 
 @Composable
-private fun MoonDisc(outerSize: Dp, colors: MoonColors) {
+private fun MoonDisc(outerSize: Dp, palette: MoonPalette) {
     val density = LocalDensity.current
     val outerSizePx = with(density) { outerSize.toPx() }
     val centerOffsetPx = outerSizePx * DISC_GRADIENT_CENTER_RATIO
@@ -193,9 +204,9 @@ private fun MoonDisc(outerSize: Dp, colors: MoonColors) {
             .background(
                 brush = Brush.radialGradient(
                     colorStops = arrayOf(
-                        0f to colors.discFrom,
-                        0.6f to colors.discMid,
-                        1f to colors.discTo,
+                        0f to palette.discFrom,
+                        0.6f to palette.discMid,
+                        1f to palette.discTo,
                     ),
                     center = Offset(centerOffsetPx, centerOffsetPx),
                     radius = radiusPx,
@@ -217,36 +228,27 @@ private fun ShadowDisc(outerSize: Dp, offsetPx: Float, color: Color) {
 
 // MARK: - Previews
 
-@Preview(name = "Moon - Neumond (Light)")
+@Preview(name = "Moon - Neumond (Light)", showBackground = true, backgroundColor = 0xFFFFE3D6)
 @Composable
 private fun MoonPhaseNeumondLightPreview() {
     StillMomentTheme {
-        Box {
-            WarmGradientBackground(modifier = Modifier.matchParentSize())
-            MoonPhase(progress = 0f, reduceMotion = true)
-        }
+        MoonPhase(progress = 0f, reduceMotion = true)
     }
 }
 
-@Preview(name = "Moon - Halbmond (Light)")
+@Preview(name = "Moon - Halbmond (Light)", showBackground = true, backgroundColor = 0xFFFFE3D6)
 @Composable
 private fun MoonPhaseHalbmondLightPreview() {
     StillMomentTheme {
-        Box {
-            WarmGradientBackground(modifier = Modifier.matchParentSize())
-            MoonPhase(progress = 0.5f, reduceMotion = true)
-        }
+        MoonPhase(progress = 0.5f, reduceMotion = true)
     }
 }
 
-@Preview(name = "Moon - Vollmond (Light)")
+@Preview(name = "Moon - Vollmond (Light)", showBackground = true, backgroundColor = 0xFFFFE3D6)
 @Composable
 private fun MoonPhaseVollmondLightPreview() {
     StillMomentTheme {
-        Box {
-            WarmGradientBackground(modifier = Modifier.matchParentSize())
-            MoonPhase(progress = 1f, reduceMotion = true)
-        }
+        MoonPhase(progress = 1f, reduceMotion = true)
     }
 }
 

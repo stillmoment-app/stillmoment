@@ -3,44 +3,44 @@ package com.stillmoment.presentation.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Still Moment Color Palette.
+ * Still Moment Color Palette — Kerzenschein 2.0 (shared-094).
  *
- * - Light: Ruhiges Papier — sand background that gets warmer towards the bottom, near-white
- *   cards, dark ink, rich terracotta.
- * - Dark: Lifted Warm — warm card lift, warm border, no shadow.
+ * All values taken 1:1 from iOS ThemeColors+Palettes.swift (shared-094 stand).
+ * - Light: Sunrise Confident — saturated cream/peach/apricot, warm earthy ink.
+ * - Dark: Lifted Warm — warmer card lift, warm border, no shadow.
  *
- * Keep the light values in lock-step with iOS `ThemeColors+Palettes.swift`, so both platforms
- * look the same.
+ * Cross-platform-ref: keep values in lock-step with iOS so the visual story
+ * stays identical on both platforms.
  */
 
-// region Light — Ruhiges Papier
+// region Light — Sunrise Confident (shared-094)
 
-val SmLightTextPrimary = Color(0xFF2B1A12) // dark warm ink
-val SmLightTextSecondary = Color(0xFF6B5146) // muted earth-brown
-val SmLightTextOnInteractive = Color(0xFFFFFDF9) // = card background
-val SmLightInteractive = Color(0xFFA83F27) // rich terracotta
-val SmLightProgress = Color(0xFFA83F27) // = interactive
-val SmLightControlTrack = Color(0xFF947D6F)
-val SmLightBgPrimary = Color(0xFFF9F1E4) // light paper
-val SmLightBgSecondary = Color(0xFFF5E3CC)
-val SmLightAccentBg = Color(0xFFEBC6A0) // warm sand, bottom stop of the gradient
-val SmLightRingTrack = Color(0xFFDCCBB8)
-val SmLightCardBackground = Color(0xFFFFFDF9) // near-white — carries the lift
-val SmLightCardBorder = Color(0x1A462819) // rgba(70, 40, 25, 0.10)
+val SmLightTextPrimary = Color(0xFF3A2418) // warm ink, deeper than shared-093
+val SmLightTextSecondary = Color(0xFF7A4E3C) // earth-brown
+val SmLightTextOnInteractive = Color(0xFFFFF6E6) // warm cream on the play gradient
+val SmLightInteractive = Color(0xFFA2503E) // deeper, earthier
+val SmLightProgress = Color(0xFFA2503E) // = interactive
+val SmLightControlTrack = Color(0xFF94806F) // unchanged hue family
+val SmLightBgPrimary = Color(0xFFFBEEDB) // saturated cream
+val SmLightBgSecondary = Color(0xFFF6CDA8) // true peach
+val SmLightAccentBg = Color(0xFFE8A074) // warm apricot, deeper stop
+val SmLightRingTrack = Color(0xFFC8A796)
+val SmLightCardBackground = Color(0xFFFFF6E6) // lighter than bgPrimary — carries the lift
+val SmLightCardBorder = Color(0x1C78371C) // rgba(120, 55, 28, 0.11) — warm hint
 val SmLightError = Color(0xFFBA1A1A)
-val SmLightDivider = Color(0x24462819) // rgba(70, 40, 25, 0.14)
-val SmLightPlayGradientTop = Color(0xFFC2553A)
-val SmLightPlayGradientBot = Color(0xFF9A3620)
-val SmLightCardShadow = Color(0x14462819) // rgba(70, 40, 25, 0.08)
+val SmLightDivider = Color(0x2478371C) // rgba(120, 55, 28, 0.14) — warm accent family
+val SmLightPlayGradientTop = Color(0xFFB85F46)
+val SmLightPlayGradientBot = Color(0xFF7E3A2D)
+val SmLightCardShadow = Color(0x1478371C) // rgba(120, 55, 28, 0.08) — soft warm shadow
 
 // Trim editor (shared-107): sage playhead accent — a DIFFERENT colour family than
-// the terracotta `interactive` so the playhead is never confusable with the trim marks.
-val SmLightPlayheadAccent = Color(0xFF5E7A6B) // deep sage, readable on the light background
+// the copper `interactive` so the playhead is never confusable with the trim marks.
+val SmLightPlayheadAccent = Color(0xFF5E7A6B) // deep sage, readable on cream
 val SmLightPlayheadAccentHi = Color(0xFF7FA08E) // bright sage variant
 
 // endregion
 
-// region Dark — Lifted Warm
+// region Dark — Lifted Warm (shared-094)
 
 val SmDarkTextPrimary = Color(0xFFE5DCCD)
 val SmDarkTextSecondary = Color(0xFFA68A80)

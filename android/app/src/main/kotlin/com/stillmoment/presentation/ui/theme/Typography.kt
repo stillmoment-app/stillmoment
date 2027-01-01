@@ -24,9 +24,9 @@ import com.stillmoment.presentation.ui.theme.TextStyle as TextToken
  * - `labelLarge` → `.bodyEmphasis`
  * - `labelMedium` / `labelSmall` → `.micro`
  *
- * Diese Bindung ist statisch — sie reagiert weder auf das Bold-Text-Setting
- * noch auf die Darstellung (Material's `Typography` ist kein `Composable`). Beides
- * greift fuer alle Texte, die die [TextStyle.toComposeTextStyle]-API direkt nutzen.
+ * Diese Bindung ist statisch — sie reagiert nicht auf das Bold-Text-Setting
+ * (Material's `Typography` ist kein `Composable`). Bold-Text greift weiterhin
+ * fuer alle Texte, die die [TextStyle.toComposeTextStyle]-API direkt nutzen.
  */
 val StillMomentTypography: Typography = buildTypography()
 
