@@ -45,7 +45,7 @@ struct BackgroundSoundSelectionView: View {
                 .padding(.horizontal, 18)
                 .padding(.top, 6)
             }
-            .scrollsBetweenBars()
+            .screenScrollEdges()
         }
         .screenTitleBar("praxis.editor.background.title")
         .onDisappear {

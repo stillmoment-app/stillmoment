@@ -56,7 +56,7 @@ struct SearchResultsListView: View {
                 self.countHeader
             }
         }
-        .scrollsBetweenBars()
+        .screenScrollEdges()
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)

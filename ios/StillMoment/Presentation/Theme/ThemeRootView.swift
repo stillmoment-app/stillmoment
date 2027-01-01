@@ -40,8 +40,8 @@ struct ThemeRootView<Content: View>: View {
     /// Hintergrundfarbe der Tab-Leiste.
     ///
     /// Bis iOS 18 ist die Leiste damit durchgehend und deckend. Ab iOS 26 zeichnet das
-    /// System sie als schwebende Glas-Leiste; scrollende Inhalte enden deshalb mit
-    /// `scrollsBetweenBars()` ueber ihr, statt unter ihr durchzuscheinen.
+    /// System sie als schwebende Glas-Leiste, durch die scrollende Inhalte hindurchscheinen
+    /// (`screenScrollEdges()`).
     private var tabBarTint: Color {
         self.resolvedColors.tabBarBackground
     }

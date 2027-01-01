@@ -26,7 +26,7 @@ struct SoundAttributionsView: View {
                 self.intervalSoundsSection
                 self.backgroundSoundsSection
             }
-            .scrollsBetweenBars()
+            .screenScrollEdges()
             .scrollContentBackground(.hidden)
             .screenTitleBar("app.settings.soundAttributions.page.title")
         }

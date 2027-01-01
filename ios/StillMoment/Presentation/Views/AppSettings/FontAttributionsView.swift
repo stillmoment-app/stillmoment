@@ -27,7 +27,7 @@ struct FontAttributionsView: View {
                 self.fontsSection
                 self.licenseSection
             }
-            .scrollsBetweenBars()
+            .screenScrollEdges()
             .scrollContentBackground(.hidden)
             .screenTitleBar("app.settings.fontAttributions.page.title")
         }

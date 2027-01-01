@@ -279,7 +279,7 @@ struct GuidedMeditationsListView: View {
                 }
             }
         }
-        .scrollsBetweenBars()
+        .screenScrollEdges()
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
     }

@@ -47,7 +47,7 @@ struct AppSettingsView: View {
                 self.debugSection
                 #endif
             }
-            .scrollsBetweenBars()
+            .screenScrollEdges()
             .scrollContentBackground(.hidden)
             .screenTitleBar("tab.settings")
         }

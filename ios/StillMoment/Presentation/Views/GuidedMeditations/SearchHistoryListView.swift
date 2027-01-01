@@ -57,7 +57,7 @@ struct SearchHistoryListView: View {
                 }
             }
         }
-        .scrollsBetweenBars()
+        .screenScrollEdges()
     }
 
     private func historyRow(term: String) -> some View {
