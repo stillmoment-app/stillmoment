@@ -42,9 +42,6 @@ struct StillMomentApp: App {
     /// First launch (no stored value) lands on AppTab.defaultTab (shared-084).
     @AppStorage private var selectedTab: String
 
-    /// Navigation path for library tab (enables programmatic navigation)
-    @State private var libraryPath = NavigationPath()
-
     /// Scene phase for inbox polling
     @Environment(\.scenePhase)
     private var scenePhase
@@ -133,9 +130,8 @@ struct StillMomentApp: App {
                 RootContainerView {
                     TabView(selection: self.$selectedTab) {
                         // Guided Meditations Library Tab — Library = Kernfeature (shared-084).
-                        NavigationStack(path: self.$libraryPath) {
+                        NavigationStack(path: self.$guidedListViewModel.path) {
                             GuidedMeditationsListView(
-                                navigationPath: self.$libraryPath,
                                 viewModel: self.guidedListViewModel,
                                 dependencies: self.dependencies
                             )
@@ -340,9 +336,18 @@ struct StillMomentApp: App {
     private func handleInboxResult(_ result: InboxResult) {
         switch result {
         case .audioFile,
-             .downloadCompleted,
-             .audioImportFailed:
+             .downloadCompleted:
             self.selectedTab = AppTab.library.rawValue
+        case let .audioImportFailed(error):
+            self.selectedTab = AppTab.library.rawValue
+            if error.hasEndedMeditation {
+                // The message appears in the same moment; an animated way back would get lost
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    self.guidedListViewModel.closePlayer()
+                }
+            }
         case .empty,
              .downloadStarted,
              .error:

@@ -78,7 +78,9 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     @Published var isMigrating = false
     @Published var errorMessage: String?
     @Published var showingDocumentPicker = false
-    @Published var showingEditSheet = false
+    /// The pages on top of the library. Changed in `GuidedMeditationsListViewModel+Navigation.swift`
+    /// and by the navigation stack itself when the user goes back.
+    @Published var path: [LibraryRoute] = []
     @Published var showingGuideSheet = false
     /// Curated sources by language for the Content Guide; the first group is the user's own language.
     @Published var guideSourceGroups: [MeditationSourceGroup] = []
@@ -390,14 +392,6 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     /// Shows the document picker for importing
     func showDocumentPicker() {
         self.showingDocumentPicker = true
-    }
-
-    /// Shows the edit sheet for a meditation
-    ///
-    /// - Parameter meditation: Meditation to edit
-    func showEditSheet(for meditation: GuidedMeditation) {
-        self.meditationToEdit = meditation
-        self.showingEditSheet = true
     }
 
     /// Updates a meditation with new metadata

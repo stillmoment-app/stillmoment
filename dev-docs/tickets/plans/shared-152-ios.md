@@ -22,7 +22,7 @@ Die Akzeptanzkriterien sind in der Reihenfolge des Tickets von AK-1 bis AK-22 nu
 - **Englische Liste bleibt unverändert** (Reihenfolge, Beschreibungen, Adresse von UCLA Mindful). Der englische Entwurf weicht davon ab; das Ticket geht vor.
 - **Texte der Anleitungen:** Webseite und Podcast bleiben wörtlich wie in shared-150. Die Datei-Anleitung bekommt die vier Texte aus dem Ticket.
 - **„Webseite öffnen" / „Podcast öffnen"** öffnet die Quelle und legt die Bibliothek wieder nach oben (Entwurf). Im häufigsten Ablauf — Anleitung lesen, Quelle öffnen, dort teilen, zurück in die App — trifft die Meditation damit auf die Bibliothek ohne geschobene Seiten. Wer die Schritte nachlesen will, öffnet die Empfehlung erneut.
-- **Ankunft einer Meditation bei geschobenen Seiten:** Die Seiten der Hilfe weichen der Bearbeiten-Maske. Nach „Hinzufügen" oder „Abbrechen" liegt die Bibliothek oben. Ein offener Player bleibt unter der Maske liegen.
+- **Ankunft einer Meditation bei geschobenen Seiten:** Die Seiten der Hilfe weichen der Bearbeiten-Maske. Nach „Hinzufügen" oder „Abbrechen" liegt die Bibliothek oben. Ein offener Player ebenso: Eine ankommende Datei beendet die laufende Meditation (wie bisher im Player festgelegt), nach der Maske liegt die Bibliothek oben.
 - **„Dateien öffnen"** zeigt die Dateiauswahl über der Anleitung. Nach der Auswahl ersetzt die Maske die Anleitung; nach Abbruch liegt die Anleitung unverändert oben.
 - **Screenshot 13** behält Namen und Rolle und zeigt „Empfehlungen", den Nachfolger von „Wo finde ich Meditationen?".
 
@@ -61,7 +61,7 @@ Pfade relativ zu `ios/StillMoment/`.
 | `Domain/Models/MeditationSource.swift` | Domain | Erweitern | Jede Quelle nennt ihre Anleitung und ob sie „Guter Anfang" ist |
 | `Resources/MeditationSources/meditation_sources.json` | Ressource | Ändern | Deutsche Reihenfolge, Anleitung je Quelle, Etikett bei Melissa Gein, neuer Eintrag `ucla-mindful-de` |
 | `Infrastructure/Services/MeditationSourceRepository.swift` | Infrastructure | Erweitern | Liest Anleitung und Etikett; eine Quelle ohne gültige Anleitung fällt wie bei ungültiger Adresse heraus |
-| `Domain/Models/LibraryRoute.swift` | Domain | Neu | Was im Stapel der Bibliothek liegen kann: Player, Bearbeiten-Maske, Empfehlungen, Aufnahmen hinzufügen, Hilfe, Anleitung (mit oder ohne Quelle). Dazu die Regeln „Maske öffnen" und „zurück zur Bibliothek" als pure Funktionen über dem Stapel |
+| `Domain/Models/LibraryRoute.swift` | Domain | Neu | Was im Stapel der Bibliothek liegen kann: Player, Bearbeiten-Maske, Empfehlungen, Aufnahmen hinzufügen, Hilfe, Anleitung (mit oder ohne Quelle). Dazu die Regeln „Maske öffnen", „Maske schließen" und „Player schließen" als pure Funktionen über dem Stapel |
 | `Application/ViewModels/GuidedMeditationsListViewModel.swift` | Application | Ändern | Hält den Stapel (`path`); `showingEditSheet` wird daraus abgeleitet; Zustand der Bibliothek; Hervorhebung; Suche und Filter fallen, wenn der Kopf verschwindet. `showingDocumentPicker`, `showingGuideSheet`, `openGuideSheet`, `closeGuideSheet` entfallen |
 | `Presentation/Views/GuidedMeditations/GuidedMeditationsListView.swift` | Presentation | Ändern | Eine Liste für alle drei Zustände; Leerzustand mit Bild und Knopf entfällt; ein `navigationDestination(for: LibraryRoute.self)` für alle Seiten; Dateiauswahl, Quellen-Blatt und die eigene Pfad-Bindung entfallen |
 | `Presentation/Views/GuidedMeditations/LibraryHeaderView.swift`, `LibraryActionPill.swift` | Presentation | Ändern | Kopf nur mit „+" oder vollständig; Hilfe links vom „+" |
@@ -122,12 +122,15 @@ Die Erkennung der Aufnahme sitzt in `BundledMeditation`, weil nur dieser Typ die
 | Hilfe-Knopf | + Hilfe |
 | Tipp auf eine Empfehlung | + Anleitung der Quelle, mit Quelle |
 | Tipp auf einen der drei Wege in „Aufnahmen hinzufügen" | + Anleitung, ohne Quelle |
-| „Webseite öffnen" / „Podcast öffnen" | ohne die Seiten der Hilfe |
-| Meditation kommt an (`beginImport`), Bearbeiten aus der Liste | ohne die Seiten der Hilfe, + Maske |
+| „Webseite öffnen" / „Podcast öffnen" | leer |
+| Meditation kommt an (`beginImport`), Bearbeiten aus der Liste | nur die Maske |
+| Datei kommt an und wird abgelehnt (schon da, nicht lesbar) | ohne Player |
 | „Hinzufügen", „Abbrechen" in der Maske | ohne Maske |
 | Play in der Liste oder in den Suchtreffern | + Player |
 
-Die beiden Regeln mit Inhalt („Maske öffnen" und „zurück zur Bibliothek": Seiten der Hilfe fallen, ein Player bleibt) sind pure Funktionen in `LibraryRoute` und dort getestet.
+Die Regeln mit Inhalt sind pure Funktionen in `LibraryRoute` und dort getestet.
+
+**Player und ankommende Datei:** Der Player schließt sich nicht mehr selbst (`dismiss()`), wenn eine Datei ankommt; die Maske nimmt seinen Platz in derselben Zuweisung ein. Zwei Schritte kurz nacheinander verliert der Stapel: mit `dismiss()` verschwindet die Maske samt Datei, mit „leeren, dann Maske" bleibt auf iOS 26 eine leere Seite stehen. Wird die Datei abgelehnt, nimmt `StillMomentApp` den Player ohne Animation vom Stapel, weil im selben Moment die Meldung erscheint.
 
 `showingEditSheet` bleibt als Name erhalten und wird aus dem Stapel abgeleitet (lesen: liegt die Maske im Stapel; schreiben: Maske anfügen bzw. entfernen). `InboxHandler` (`isEditorOpen`), der Aufräumer beim Schließen der Maske in der View, der Blick von `StillMomentApp` auf wartende Einträge und die bestehenden Tests arbeiten damit unverändert.
 
@@ -283,7 +286,10 @@ Tests: `GuidedMeditationsListViewModelTests+ImportFlow` (Dateiauswahl über `imp
   Dann: die Maske liegt oben, darunter die Bibliothek; nach „Hinzufügen" ist die Meditation in der Liste hervorgehoben, nach „Abbrechen" liegt die Bibliothek oben
 - Gegeben: der Player ist offen
   Wenn: eine geteilte Meditation ankommt
-  Dann: die Maske liegt über dem Player; nach dem Schließen liegt der Player oben
+  Dann: die Meditation endet, die Maske liegt oben; nach dem Schließen liegt die Bibliothek oben
+- Gegeben: der Player ist offen
+  Wenn: eine geteilte Aufnahme ankommt, die schon in der Sammlung ist
+  Dann: die Meldung erscheint, darunter liegt die Bibliothek
 
 Neue Tests in `LibraryRouteTests` und `GuidedMeditationsListViewModelTests+ImportFlow`. Unverändert grün bleiben müssen:
 

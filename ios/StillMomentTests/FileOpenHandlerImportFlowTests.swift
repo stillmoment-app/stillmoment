@@ -148,6 +148,25 @@ final class FileOpenHandlerImportFlowTests: XCTestCase {
         XCTAssertFalse(self.sut.shouldStopMeditation)
     }
 
+    /// Danach richtet sich, ob der Player nach der Meldung noch offen ist (shared-152).
+    func testImportFile_rejectedFile_tellsWhetherItEndedTheMeditation() async {
+        let files: [(url: String, metadataFails: Bool)] = [
+            ("/tmp/document.pdf", false),
+            ("/tmp/meditation.mp3", true)
+        ]
+        for file in files {
+            self.sut.shouldStopMeditation = false
+            self.mockMetadataService.extractShouldThrow = file.metadataFails
+
+            guard case let .failure(error) = await self.sut.importFile(from: URL(fileURLWithPath: file.url)) else {
+                XCTFail("\(file.url) should be rejected")
+                continue
+            }
+
+            XCTAssertEqual(error.hasEndedMeditation, self.sut.shouldStopMeditation, file.url)
+        }
+    }
+
     // MARK: - Vorschlaege aus dem Podcast-Verzeichnis (shared-128)
 
     func testImportFile_preferredValuesWinOverFileTags() async {

@@ -125,8 +125,9 @@ struct GuidedMeditationPlayerView: View {
             self.viewModel.close()
             // An incoming file interrupts the session and takes us to the
             // import flow — the completion screen is done with (shared-080).
+            // The library takes the player off its stack once the file has been read;
+            // `dismiss()` here would run into the opening editor and close it, too.
             self.marker.clear()
-            self.dismiss()
         }
     }
 

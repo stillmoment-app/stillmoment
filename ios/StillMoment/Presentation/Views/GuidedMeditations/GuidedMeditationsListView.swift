@@ -20,11 +20,9 @@ struct GuidedMeditationsListView: View {
     // MARK: Lifecycle
 
     init(
-        navigationPath: Binding<NavigationPath> = .constant(NavigationPath()),
         viewModel: GuidedMeditationsListViewModel,
         dependencies: AppDependencies
     ) {
-        _navigationPath = navigationPath
         _viewModel = StateObject(wrappedValue: viewModel)
         self.dependencies = dependencies
         _settings = State(initialValue: dependencies.guidedSettingsRepository.load())
@@ -88,8 +86,8 @@ struct GuidedMeditationsListView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
-        .navigationDestination(isPresented: self.$viewModel.showingEditSheet) {
-            self.editSheetContent
+        .navigationDestination(for: LibraryRoute.self) { route in
+            self.page(for: route)
         }
         .onChange(of: self.viewModel.showingEditSheet) { isPresented in
             // Editor als Vollbild-Screen (shared-110): jedes Verlassen laeuft ueber
@@ -99,13 +97,6 @@ struct GuidedMeditationsListView: View {
                 return
             }
             self.handleEditSheetDismiss()
-        }
-        .navigationDestination(for: GuidedMeditation.self) { meditation in
-            GuidedMeditationPlayerView(
-                meditation: meditation,
-                preparationTimeSeconds: self.settings.preparationTimeSeconds,
-                dependencies: self.dependencies
-            )
         }
         .alert(
             NSLocalizedString("common.error", comment: ""),
@@ -168,7 +159,6 @@ struct GuidedMeditationsListView: View {
     @StateObject private var viewModel: GuidedMeditationsListViewModel
     @State private var meditationToDelete: GuidedMeditation?
     @State private var settings: GuidedMeditationSettings
-    @Binding private var navigationPath: NavigationPath
 
     private let dependencies: AppDependencies
 
@@ -190,6 +180,20 @@ struct GuidedMeditationsListView: View {
     }
 
     // MARK: - Subviews
+
+    @ViewBuilder
+    private func page(for route: LibraryRoute) -> some View {
+        switch route {
+        case let .player(meditation):
+            GuidedMeditationPlayerView(
+                meditation: meditation,
+                preparationTimeSeconds: self.settings.preparationTimeSeconds,
+                dependencies: self.dependencies
+            )
+        case .editor:
+            self.editSheetContent
+        }
+    }
 
     private var editSheetContent: some View {
         ThemeRootView {
@@ -227,8 +231,7 @@ struct GuidedMeditationsListView: View {
         LibrarySearchContentView(
             viewModel: self.viewModel,
             onOpenMeditation: { meditation in
-                self.viewModel.stopPreview()
-                self.navigationPath.append(meditation)
+                self.viewModel.openPlayer(for: meditation)
             },
             onStartPreview: { meditation in
                 self.viewModel.startPreview(for: meditation)
@@ -330,8 +333,7 @@ struct GuidedMeditationsListView: View {
                 if isThisPreviewing {
                     self.viewModel.stopPreview()
                 } else {
-                    self.viewModel.stopPreview()
-                    self.navigationPath.append(meditation)
+                    self.viewModel.openPlayer(for: meditation)
                 }
             }
             .onLongPressGesture(minimumDuration: 0.5) {
