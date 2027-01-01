@@ -2,7 +2,7 @@
 id: shared-150
 title: "Hilfe-Texte in einfacher Sprache"
 status:
-  ios: todo
+  ios: done
   android: todo
 phase: 4-Polish
 priority: mittel
