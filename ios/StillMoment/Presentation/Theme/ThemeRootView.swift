@@ -37,11 +37,11 @@ struct ThemeRootView<Content: View>: View {
             .preferredColorScheme(self.themeManager.preferredColorScheme)
     }
 
-    /// Tabbar-Hintergrund nach Handover (shared-094).
+    /// Hintergrundfarbe der Tab-Leiste.
     ///
-    /// Durchgehende, opake Bar (kein iOS-26-Pill) — passend zur App-Philosophie
-    /// und vermeidet den iOS-26-Scroll-Edge-Effekt, bei dem Content unter
-    /// transparenten Bars durchschimmern wuerde.
+    /// Bis iOS 18 ist die Leiste damit durchgehend und deckend. Ab iOS 26 zeichnet das
+    /// System sie als schwebende Glas-Leiste, durch die scrollende Inhalte hindurchscheinen
+    /// (`screenScrollEdges()`).
     private var tabBarTint: Color {
         self.resolvedColors.tabBarBackground
     }

@@ -63,7 +63,7 @@ struct GuidedMeditationSettingsSection: View {
             }
         } header: {
             Text("app.settings.guidedMeditations.header", bundle: .main)
-                .textStyle(.section, color: \.textSecondary)
+                .textStyle(.section, color: \.sectionHeading)
                 .textCase(nil)
         }
     }

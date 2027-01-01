@@ -124,6 +124,7 @@ struct GuidedMeditationEditSheet: View {
                     }
                 }
             }
+            .screenScrollEdges()
             .scrollContentBackground(.hidden)
             .modifier(CompactSectionSpacingModifier())
         }

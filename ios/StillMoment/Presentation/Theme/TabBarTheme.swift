@@ -8,8 +8,9 @@
 import SwiftUI
 import UIKit
 
-/// Gives the UIKit tab bar the theme's colors: opaque background, accent for the active tab,
-/// dimmed text color for the others.
+/// Gives the UIKit tab bar the theme's colors: background, accent for the active tab,
+/// dimmed text color for the others. The background is opaque up to iOS 18; from iOS 26 the
+/// system draws the bar as floating glass and scrolling content shows through it.
 ///
 /// The tab bar does not read `@Environment(\.themeColors)`. It gets each color in both versions
 /// instead and picks the matching one itself whenever light and dark change. So the theme never

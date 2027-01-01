@@ -45,6 +45,9 @@ private struct TextStyleModifier: ViewModifier {
     @Environment(\.themeColors)
     private var theme
 
+    @Environment(\.colorScheme)
+    private var colorScheme
+
     func body(content: Content) -> some View {
         let font = self.resolvedFont
         content
@@ -56,7 +59,7 @@ private struct TextStyleModifier: ViewModifier {
 
     private var resolvedFont: Font {
         Font.custom(
-            self.style.effectiveFontName(legibility: self.legibility),
+            self.style.effectiveFontName(legibility: self.legibility, colorScheme: self.colorScheme),
             size: self.style.baseSize,
             relativeTo: self.style.textStyle
         )

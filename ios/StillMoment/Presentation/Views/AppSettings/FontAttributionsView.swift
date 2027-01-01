@@ -27,6 +27,7 @@ struct FontAttributionsView: View {
                 self.fontsSection
                 self.licenseSection
             }
+            .screenScrollEdges()
             .scrollContentBackground(.hidden)
             .screenTitleBar("app.settings.fontAttributions.page.title")
         }
@@ -41,7 +42,7 @@ struct FontAttributionsView: View {
             self.fontRow(name: "Geist", author: "Vercel")
         } header: {
             Text("app.settings.fontAttributions.fonts.header", bundle: .main)
-                .textStyle(.section, color: \.textSecondary)
+                .textStyle(.section, color: \.sectionHeading)
                 .textCase(nil)
         }
     }
@@ -61,7 +62,7 @@ struct FontAttributionsView: View {
             .cardRowBackground()
         } header: {
             Text("app.settings.fontAttributions.license.header", bundle: .main)
-                .textStyle(.section, color: \.textSecondary)
+                .textStyle(.section, color: \.sectionHeading)
                 .textCase(nil)
         }
     }

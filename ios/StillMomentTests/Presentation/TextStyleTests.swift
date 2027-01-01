@@ -8,6 +8,7 @@
 //
 
 import SwiftUI
+import UIKit
 import XCTest
 @testable import StillMoment
 
@@ -49,39 +50,6 @@ final class TextStyleTests: XCTestCase {
         XCTAssertEqual(TextStyle.eyebrow.baseSize, 11)
     }
 
-    // MARK: - Font-Familie (Newsreader = Serif "spricht", Geist = Sans "steuert")
-
-    func testSerifTokensUseNewsreader() {
-        // Display, Title, ScreenTitle, Section, BodyItalic → Newsreader (Serif).
-        let serifTokens: [TextStyle] = [.display, .title, .screenTitle, .section, .bodyItalic]
-        for token in serifTokens {
-            XCTAssertTrue(
-                token.fontName.contains("Newsreader"),
-                "Serif token \(token) should use Newsreader, got \(token.fontName)"
-            )
-        }
-    }
-
-    func testSansTokensUseGeist() {
-        // Body, BodyEmphasis, Caption, Micro, Eyebrow → Geist (Sans).
-        let sansTokens: [TextStyle] = [.body, .bodyEmphasis, .caption, .micro, .eyebrow]
-        for token in sansTokens {
-            XCTAssertTrue(
-                token.fontName.contains("Geist"),
-                "Sans token \(token) should use Geist, got \(token.fontName)"
-            )
-        }
-    }
-
-    func testBodyEmphasisUsesGeistMedium() {
-        // CTAs sollen klar staerker ranken als normaler Body — Medium 500.
-        XCTAssertEqual(TextStyle.bodyEmphasis.fontName, "Geist-Medium")
-    }
-
-    func testBodyItalicUsesNewsreaderItalic() {
-        XCTAssertEqual(TextStyle.bodyItalic.fontName, "Newsreader16pt-Italic")
-    }
-
     // MARK: - Tracking & Casing
 
     func testEyebrowHasTrackedCaps() {
@@ -107,41 +75,70 @@ final class TextStyleTests: XCTestCase {
         XCTAssertEqual(TextStyle.micro.tracking, 0)
     }
 
-    // MARK: - Bold-Text-Setting Bump
+    // MARK: - Schnitt je Darstellung und "Fetter Text"
 
-    func testBoldTextBumpsGeistRegularToMedium() {
-        XCTAssertEqual(TextStyle.body.effectiveFontName(legibility: .bold), "Geist-Medium")
-        XCTAssertEqual(TextStyle.caption.effectiveFontName(legibility: .bold), "Geist-Medium")
+    func testSectionHeadingIsRegularOnLightAndLightOnDark() {
+        for legibility in [LegibilityWeight.regular, nil] {
+            XCTAssertEqual(
+                TextStyle.section.effectiveFontName(legibility: legibility, colorScheme: .light),
+                "Newsreader16pt-Regular"
+            )
+            XCTAssertEqual(
+                TextStyle.section.effectiveFontName(legibility: legibility, colorScheme: .dark),
+                "Newsreader16pt-Light"
+            )
+        }
     }
 
-    func testBoldTextBumpsGeistMediumToSemiBold() {
-        // Setzt voraus, dass Geist-SemiBold im Bundle liegt (Schritt 1).
-        XCTAssertEqual(TextStyle.bodyEmphasis.effectiveFontName(legibility: .bold), "Geist-SemiBold")
+    func testBoldTextMakesSectionHeadingOneStepHeavierInBothAppearances() {
+        XCTAssertEqual(
+            TextStyle.section.effectiveFontName(legibility: .bold, colorScheme: .light),
+            "Newsreader16pt-Medium"
+        )
+        XCTAssertEqual(
+            TextStyle.section.effectiveFontName(legibility: .bold, colorScheme: .dark),
+            "Newsreader16pt-Regular"
+        )
     }
 
-    func testBoldTextBumpsNewsreaderLightToRegular() {
-        XCTAssertEqual(TextStyle.title.effectiveFontName(legibility: .bold), "Newsreader16pt-Regular")
-        XCTAssertEqual(TextStyle.screenTitle.effectiveFontName(legibility: .bold), "Newsreader16pt-Regular")
-        XCTAssertEqual(TextStyle.section.effectiveFontName(legibility: .bold), "Newsreader16pt-Regular")
+    func testOtherTokensLookTheSameInBothAppearances() {
+        // Token: (Standard, "Fetter Text"). Kursiv hat keinen fetteren Schnitt.
+        let expected: [TextStyle: (regular: String, bold: String)] = [
+            .display: ("Newsreader16pt-Light", "Newsreader16pt-Regular"),
+            .title: ("Newsreader16pt-Light", "Newsreader16pt-Regular"),
+            .screenTitle: ("Newsreader16pt-Light", "Newsreader16pt-Regular"),
+            .body: ("Geist-Regular", "Geist-Medium"),
+            .bodyEmphasis: ("Geist-Medium", "Geist-SemiBold"),
+            .bodyItalic: ("Newsreader16pt-Italic", "Newsreader16pt-Italic"),
+            .caption: ("Geist-Regular", "Geist-Medium"),
+            .micro: ("Geist-Regular", "Geist-Medium"),
+            .eyebrow: ("Geist-Regular", "Geist-Medium")
+        ]
+        for token in TextStyle.allCases where token != .section {
+            for colorScheme in ColorScheme.allCases {
+                XCTAssertEqual(
+                    token.effectiveFontName(legibility: .regular, colorScheme: colorScheme),
+                    expected[token]?.regular,
+                    "\(token), \(colorScheme)"
+                )
+                XCTAssertEqual(
+                    token.effectiveFontName(legibility: .bold, colorScheme: colorScheme),
+                    expected[token]?.bold,
+                    "\(token), \(colorScheme), Fetter Text"
+                )
+            }
+        }
     }
 
-    func testBoldTextKeepsItalic() {
-        // Newsreader-Bold-Italic-Cut existiert im Bundle nicht — Italic bleibt Italic.
-        XCTAssertEqual(TextStyle.bodyItalic.effectiveFontName(legibility: .bold), "Newsreader16pt-Italic")
-    }
-
-    func testRegularLegibilityReturnsDefaultFont() {
+    func testEveryFontCutIsAvailableInTheApp() {
+        // Fehlt ein Schnitt, zeigt iOS stillschweigend die Systemschrift.
         for token in TextStyle.allCases {
-            XCTAssertEqual(
-                token.effectiveFontName(legibility: .regular),
-                token.fontName,
-                "Token \(token) should return default font when legibilityWeight is .regular"
-            )
-            XCTAssertEqual(
-                token.effectiveFontName(legibility: nil),
-                token.fontName,
-                "Token \(token) should return default font when legibilityWeight is nil"
-            )
+            for colorScheme in ColorScheme.allCases {
+                for legibility in [LegibilityWeight.regular, .bold] {
+                    let name = token.effectiveFontName(legibility: legibility, colorScheme: colorScheme)
+                    XCTAssertNotNil(UIFont(name: name, size: token.baseSize), name)
+                }
+            }
         }
     }
 }

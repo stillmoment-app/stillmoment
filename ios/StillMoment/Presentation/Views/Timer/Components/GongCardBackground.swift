@@ -23,7 +23,7 @@ struct GongCardBackground: ViewModifier {
             .background(
                 RoundedRectangle(cornerRadius: Self.cornerRadius)
                     .fill(self.theme.cardBackground)
-                    .modifier(LiftedCardShadow(isDark: self.colorScheme == .dark))
+                    .modifier(LiftedCardShadow(theme: self.theme, isDark: self.colorScheme == .dark))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: Self.cornerRadius)

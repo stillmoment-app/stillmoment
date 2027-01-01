@@ -132,8 +132,8 @@ final class WCAGContrastTests: XCTestCase {
     }
 
     /// Body-Text-relevante interactive/error-Kombinationen mit 4.5:1.
-    /// `interactive` als Settings-Wert rechts oder als Button-Label braucht
-    /// volle Body-Text-Lesbarkeit.
+    /// `interactive` als Text auf einer Karte und Text auf einem `interactive`-Knopf
+    /// brauchen volle Body-Text-Lesbarkeit.
     private func bodyTextInteractiveChecks(_ palette: ThemeColors) -> [ContrastCheck] {
         [
             ContrastCheck(
@@ -174,6 +174,12 @@ final class WCAGContrastTests: XCTestCase {
                 background: palette.backgroundSecondary,
                 foregroundName: "interactive",
                 backgroundName: "backgroundSecondary"
+            ),
+            ContrastCheck(
+                foreground: palette.interactive,
+                background: palette.accentBackground,
+                foregroundName: "interactive",
+                backgroundName: "accentBackground"
             )
         ]
     }
@@ -216,6 +222,23 @@ final class WCAGContrastTests: XCTestCase {
         self.assertAllCombinations(.dark, name: "Dark")
     }
 
+    func testLightTextIsReadableAtTheBottomOfTheGradient() {
+        // Das untere Ende ist hell die dunkelste Stelle des Grunds.
+        let palette = ThemeColors.light
+        for (text, name) in [(palette.textPrimary, "textPrimary"), (palette.textSecondary, "textSecondary")] {
+            self.assertContrast(
+                ContrastCheck(
+                    foreground: text,
+                    background: palette.accentBackground,
+                    foregroundName: name,
+                    backgroundName: "accentBackground"
+                ),
+                minimumRatio: self.normalTextMinContrast,
+                palette: "Light"
+            )
+        }
+    }
+
     // MARK: - Control Track Contrast (WCAG SC 1.4.11)
 
     func testControlTrackContrastAgainstCardBackground() {
@@ -251,9 +274,8 @@ final class WCAGContrastTests: XCTestCase {
     }
 
     func testLightModeCardBorderIsWarmTinted() {
-        // Nach shared-094 traegt der Light-Border einen warmen Hauch (Kupfer/Erde)
-        // mit niedriger Opacity, damit Karten gegen alle drei Gradient-Stops lesbar
-        // bleiben. Border ist nicht clear, sondern warm-getoent.
+        // Der helle Kartenrand ist ein warmer Erdton mit niedriger Deckkraft: Er zeichnet
+        // die Kante der fast weissen Karte nach, ohne hart zu wirken.
         let palette = ThemeColors.light
         let uiColor = UIColor(palette.cardBorder)
         var red: CGFloat = 0

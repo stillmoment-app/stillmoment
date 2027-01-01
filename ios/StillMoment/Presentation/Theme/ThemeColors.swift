@@ -48,9 +48,8 @@ struct ThemeColors: Equatable, Hashable {
     let playGradientBot: Color
 
     /// Schatten unter gehobenen Capsule-Pillen und Karten in Light Mode.
-    /// In Dark Mode `.clear` — dort traegt die Karte stattdessen einen
-    /// `cardBorder`-Stroke (Border-Strategie), weil Shadows auf dunklem
-    /// Hintergrund keinen sichtbaren Effekt haben.
+    /// In Dark Mode `.clear`: Pillen haben dort keinen Schatten, Karten einen
+    /// schwarzen aus `LiftedCardShadow`; die Kante zeichnet `cardBorder`.
     let cardShadow: Color
 
     // MARK: - Feedback Colors
@@ -97,6 +96,16 @@ struct ThemeColors: Equatable, Hashable {
 
     /// Weicher Schein um den Lichtpunkt; enthaelt schon seine staerkste Deckkraft.
     let nowPointGlow: Color
+
+    // MARK: - Abstufung
+
+    /// Ueberschriften der Abschnitte in Einstellungen und Nachweisen. Hell dunkler als
+    /// `textSecondary`: Die feine Serifenschrift wirkt auf hellem Grund sonst blass.
+    let sectionHeading: Color
+
+    /// Deckkraft abgeschalteter Zeilen der Timer-Einstellungen. Hell hoeher, weil
+    /// abgeschwaechter Text auf hellem Grund schneller unlesbar wird als auf dunklem.
+    let inactiveRowOpacity: Double
 
     /// Farbe des Schleiers. Stellen und Deckkraefte traegt die Kulisse (`BackdropPicture`).
     var backdropScrim: Color {

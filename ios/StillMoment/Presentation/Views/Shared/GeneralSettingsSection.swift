@@ -39,7 +39,7 @@ struct GeneralSettingsSection: View {
             .cardRowBackground()
         } header: {
             Text("settings.general.header", bundle: .main)
-                .textStyle(.section, color: \.textSecondary)
+                .textStyle(.section, color: \.sectionHeading)
                 .textCase(nil)
         }
     }

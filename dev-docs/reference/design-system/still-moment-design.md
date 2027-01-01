@@ -73,40 +73,43 @@ Screenshots in `screens/` (iPhone 17 Pro Max, de-DE, Dark Mode) — 15 Screens.
 
 ## Farb-Tokens
 
-Eine warme Palette („Candlelight") in zwei Varianten — **Hell** und **Dunkel**. Views referenzieren
+Eine warme Palette in zwei Varianten — **Hell** („Ruhiges Papier": Sandgrund, fast weiße Karten, Terrakotta)
+und **Dunkel**. Die hellen Werte gelten für iOS; Android hat hell eine eigene Palette
+(„Sunrise Confident", Werte in `Color.kt`). Views referenzieren
 ausschließlich semantische Rollen, nie direkte Werte. Das Theme kommt reaktiv über
 `@Environment(\.themeColors)` (statische `Color`-Properties wären nicht reaktiv).
 
 ### Text & Interaktiv
 
-| Rolle | Hell | Dunkel | Verwendung |
+| Rolle | Hell (iOS) | Dunkel | Verwendung |
 |-------|------|--------|------------|
-| `textPrimary` | `#3A2418` | `#E5DCCD` | Haupttext, Überschriften |
-| `textSecondary` | `#7A4E3C` | `#A68A80` | Nebentext, Section-Header, Hinweise |
-| `interactive` | `#A2503E` | `#C77D63` | Buttons, Icons, Slider, Links, Lehrer-Name |
-| `textOnInteractive` | `#FFF6E6` | `#1A100C` | Text auf farbigen Buttons |
-| `progress` | `#A2503E` | `#C77D63` | Timer-Ring, Fortschritt (= `interactive`) |
-| `controlTrack` | `#949379` | `#826F60` | Inaktive Toggle-/Slider-Bahn (≥ 3:1) |
+| `textPrimary` | `#2B1A12` | `#E5DCCD` | Haupttext, Überschriften |
+| `textSecondary` | `#6B5146` | `#A68A80` | Nebentext, Hinweise |
+| `sectionHeading` | `#2B1A12` | `#A68A80` | Abschnittsüberschriften in Einstellungen und Nachweisen (nur iOS; Android nimmt `textPrimary`) |
+| `interactive` | `#A83F27` | `#C77D63` | Buttons, Icons, Slider, Links, Lehrer-Name |
+| `textOnInteractive` | `#FFFDF9` | `#1A100C` | Text auf farbigen Buttons |
+| `progress` | `#A83F27` | `#C77D63` | Timer-Ring, Fortschritt (= `interactive`) |
+| `controlTrack` | `#947D6F` | `#826F60` | Inaktive Toggle-/Slider-Bahn (≥ 3:1) |
 | `error` | `#BA1A1A` | `#E06161` | Fehlermeldungen |
 
 ### Flächen & Hintergründe
 
-| Rolle | Hell | Dunkel | Verwendung |
+| Rolle | Hell (iOS) | Dunkel | Verwendung |
 |-------|------|--------|------------|
-| `backgroundPrimary` | `#FBEEDB` | `#1A100C` | Primärer Screen-Hintergrund |
-| `backgroundSecondary` | `#F6CDA8` | `#321F19` | Sekundär, Gradient-Stop |
-| `cardBackground` | `#FFF6E6` | `#2E211A` | Karten, TabBar (= `tabBarBackground`) |
-| `cardBorder` | `rgba(120,55,28,.11)` | `#4E382C` | Karten-Rahmen |
-| `ringTrack` | `#C8B5A1` | `#A16C4E` | Timer-Ring Hintergrund |
-| `accentBackground` | `#E8A074` | `#5D3A2F` | Dekorativer Akzent, Gradient-Stop |
+| `backgroundPrimary` | `#F9F1E4` | `#1A100C` | Primärer Screen-Hintergrund |
+| `backgroundSecondary` | `#F5E3CC` | `#321F19` | Sekundär, Gradient-Stop |
+| `cardBackground` | `#FFFDF9` | `#2E211A` | Karten, TabBar (= `tabBarBackground`) |
+| `cardBorder` | `rgba(70,40,25,.10)` | `#4E382C` | Karten-Rahmen |
+| `ringTrack` | `#DCCBB8` | `#A16C4E` | Timer-Ring Hintergrund |
+| `accentBackground` | `#EBC6A0` | `#5D3A2F` | Dekorativer Akzent, Gradient-Stop |
 
 ### Refinement-Tokens
 
-| Rolle | Hell | Dunkel | Verwendung |
+| Rolle | Hell (iOS) | Dunkel | Verwendung |
 |-------|------|--------|------------|
-| `divider` | `rgba(120,55,28,.14)` | `rgba(242,228,211,.10)` | Trennlinien (Akzent-Familie) |
-| `playGradientTop` | `#B85F46` | `#D68A6E` | Play-Button Gradient oben |
-| `playGradientBot` | `#7E3A2D` | `#B06A4F` | Play-Button Gradient unten |
+| `divider` | `rgba(70,40,25,.14)` | `rgba(242,228,211,.10)` | Trennlinien (Akzent-Familie) |
+| `playGradientTop` | `#C2553A` | `#D68A6E` | Play-Button Gradient oben |
+| `playGradientBot` | `#9A3620` | `#B06A4F` | Play-Button Gradient unten |
 | `playheadAccent` | `#5E7A6B` | `#8AA896` | Sage-Akzent Abspielposition (Trim) |
 | `playheadAccentHi` | `#7FA08E` | `#A7C2B1` | Heller Sage-Akzent (Greifer, Linie) |
 
@@ -127,7 +130,7 @@ ausschließlich semantische Rollen, nie direkte Werte. Das Theme kommt reaktiv �
 
 ### Opacity-Skala
 
-`overlay .20` · `shadow .30` · `secondary .50` · `tertiary .70` · `cardShadow .08`
+`overlay .20` · `shadow .30` · `secondary .50` · `tertiary .70`
 
 Alle Text-auf-Hintergrund-Kombinationen erfüllen **WCAG 2.1 AA** (automatisiert getestet in
 `WCAGContrastTests.swift`).
@@ -144,7 +147,7 @@ Jeder Token bindet über `UIFontMetrics` an einen System-TextStyle und skaliert 
 | `display` | Newsreader Light | 88pt** | largeTitle | 0 | — | Timer-Countdown, Dial |
 | `title` | Newsreader Light | 30pt | largeTitle | −0.4 | — | Player-Track-Titel |
 | `screenTitle` | Newsreader Light | 26pt | title | −0.4 | — | Screen-Header |
-| `section` | Newsreader Light | 20pt | title3 | 0 | — | Sektions-/Dialog-Titel |
+| `section` | Newsreader Regular (iOS hell), sonst Light | 20pt | title3 | 0 | — | Sektions-/Dialog-Titel |
 | `body` | Geist Regular | 17pt | body | 0 | — | Standardtext |
 | `bodyEmphasis` | Geist Medium | 17pt | body | 0 | — | Primäre CTAs, Tab aktiv |
 | `bodyItalic` | Newsreader Italic | 17pt | body | 0 | — | Lehrer-Name, Eigennamen |
@@ -162,7 +165,8 @@ Jeder Token bindet über `UIFontMetrics` an einen System-TextStyle und skaliert 
 |----------|-------------------|--------|
 | Geist Regular | Geist Medium | body, caption, micro, eyebrow |
 | Geist Medium | Geist SemiBold | bodyEmphasis |
-| Newsreader Light | Newsreader Regular | display, title, screenTitle, section |
+| Newsreader Light | Newsreader Regular | display, title, screenTitle, section (außer iOS hell) |
+| Newsreader Regular | Newsreader Medium | section (iOS hell) |
 | Newsreader Italic | Newsreader Italic | bodyItalic (kein Bold-Italic-Schnitt) |
 
 ---
@@ -174,7 +178,7 @@ Jeder Token bindet über `UIFontMetrics` an einen System-TextStyle und skaliert 
 - **Kein Tab-Wechsel während einer Meditation.** Läuft Timer oder Wiedergabe, ist Navigation gesperrt. Immer nur eine View vorne.
 - **Hierarchie via Farbe, nicht via Token.** Zehn Typo-Tokens genügen. Braucht ein Screen einen elften, ist der Screen falsch entworfen.
 - **Semantische Farben, nie direkte Werte.** `.textPrimary` statt `.warmBlack`. Theme reaktiv über das Environment.
-- **Hell = Schatten, Dunkel = Rahmen.** Im Dark Mode sind Schatten wirkungslos; Karten bekommen einen feinen Border.
+- **Hell trägt der Schatten, dunkel der Rahmen.** Karten haben auf iOS immer beides; auf dunklem Grund ist der Schatten kaum zu sehen, dort zeichnet der hellere Rahmen die Kante.
 - **Sanfte, lineare Bewegung.** Timer-Ring ohne Easing, kein Bounce. Ruhe vor Effekt.
 - **Warme, nicht-technische Sprache.** Zielgruppe ist nicht technisch. Keine Dringlichkeit — eine Pause, keine Notification.
 - **Beide Plattformen verhalten sich identisch.** Gleiche Features, UX, Edge-Cases (iOS SwiftUI ↔ Android Compose).

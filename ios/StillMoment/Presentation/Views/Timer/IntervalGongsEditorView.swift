@@ -52,8 +52,8 @@ struct IntervalGongsEditorView: View {
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 6)
-                .padding(.bottom, 28)
             }
+            .screenScrollEdges()
         }
         .screenTitleBar("praxis.editor.intervalGongs.title")
         .onDisappear {

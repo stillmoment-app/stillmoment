@@ -116,9 +116,6 @@ private enum DynamicTypeStop: String, CaseIterable, Identifiable {
 private struct TokenRow: View {
     let token: TextStyle
 
-    @Environment(\.legibilityWeight)
-    private var legibility
-
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
@@ -134,8 +131,10 @@ private struct TokenRow: View {
             .padding(.top, 10)
 
             HStack(spacing: 0) {
-                SampleCell(token: self.token, palette: .light)
-                SampleCell(token: self.token, palette: .dark)
+                SampleCell(token: self.token)
+                    .environment(\.colorScheme, .light)
+                SampleCell(token: self.token)
+                    .environment(\.colorScheme, .dark)
             }
         }
     }
@@ -145,26 +144,40 @@ private struct TokenRow: View {
     }
 
     private var specDescription: String {
-        let effective = self.token.effectiveFontName(legibility: self.legibility)
-        return "\(self.token.textStyle) · \(Int(self.token.baseSize))pt · \(effective)"
+        "\(self.token.textStyle) · \(Int(self.token.baseSize))pt"
     }
 }
 
 // MARK: - Sample-Zelle
 
+/// Probe in der Darstellung aus dem Environment, darunter der Schnitt, in dem sie gesetzt ist.
 private struct SampleCell: View {
     let token: TextStyle
-    let palette: ThemeColors
+
+    @Environment(\.colorScheme)
+    private var colorScheme
+
+    @Environment(\.legibilityWeight)
+    private var legibility
 
     var body: some View {
-        Text(self.sampleText)
-            .textStyle(self.token)
-            .foregroundColor(self.palette.textPrimary)
-            .lineLimit(2)
-            .multilineTextAlignment(.leading)
-            .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-            .background(self.palette.backgroundPrimary)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(self.sampleText)
+                .textStyle(self.token)
+                .foregroundColor(self.palette.textPrimary)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+            Text(self.token.effectiveFontName(legibility: self.legibility, colorScheme: self.colorScheme))
+                .font(.system(size: 9, design: .monospaced))
+                .foregroundColor(self.palette.textSecondary)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+        .background(self.palette.backgroundPrimary)
+    }
+
+    private var palette: ThemeColors {
+        ThemeColors.resolve(colorScheme: self.colorScheme)
     }
 
     private var sampleText: String {

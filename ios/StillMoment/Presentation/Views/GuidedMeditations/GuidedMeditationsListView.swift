@@ -42,7 +42,6 @@ struct GuidedMeditationsListView: View {
                 self.emptyStateView
             } else {
                 self.searchableLibraryContent
-                    .bottomFadeMask()
             }
 
             if self.viewModel.isMigrating {
@@ -280,9 +279,9 @@ struct GuidedMeditationsListView: View {
                 }
             }
         }
+        .screenScrollEdges()
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .bottomFadeContentInset()
     }
 
     private func meditationRow(for meditation: GuidedMeditation) -> some View {

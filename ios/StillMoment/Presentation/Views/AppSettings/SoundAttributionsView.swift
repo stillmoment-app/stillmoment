@@ -26,6 +26,7 @@ struct SoundAttributionsView: View {
                 self.intervalSoundsSection
                 self.backgroundSoundsSection
             }
+            .screenScrollEdges()
             .scrollContentBackground(.hidden)
             .screenTitleBar("app.settings.soundAttributions.page.title")
         }
@@ -53,7 +54,7 @@ struct SoundAttributionsView: View {
             )
         } header: {
             Text("app.settings.soundAttributions.gongs.header", bundle: .main)
-                .textStyle(.section, color: \.textSecondary)
+                .textStyle(.section, color: \.sectionHeading)
                 .textCase(nil)
         }
     }
@@ -66,7 +67,7 @@ struct SoundAttributionsView: View {
             )
         } header: {
             Text("app.settings.soundAttributions.interval.header", bundle: .main)
-                .textStyle(.section, color: \.textSecondary)
+                .textStyle(.section, color: \.sectionHeading)
                 .textCase(nil)
         }
     }
@@ -83,7 +84,7 @@ struct SoundAttributionsView: View {
             )
         } header: {
             Text("app.settings.soundAttributions.background.header", bundle: .main)
-                .textStyle(.section, color: \.textSecondary)
+                .textStyle(.section, color: \.sectionHeading)
                 .textCase(nil)
         }
     }
