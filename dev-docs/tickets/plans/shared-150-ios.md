@@ -237,8 +237,8 @@ Ganzes verglichen: Titel, Einleitung, drei Schritt-Titel, drei Schritt-Texte in 
   → `testEachBannerCarriesTheTitleOfItsGuide`
 
 - Gegeben: die Anleitung für Dateien, deutsch oder englisch
-  Dann: Schritt 1 nennt den Knopf der leeren Sammlung (`guided_meditations.import`)
-  → `testFirstStepOfFilesGuideNamesTheButtonOfTheEmptyCollection`
+  Dann: Schritt 1 nennt den Knopf der leeren Sammlung (`guided_meditations.import`) und das „+" der gefüllten
+  → `testFirstStepOfFilesGuideNamesBothWaysToAdd`
 
 ### AK-4: Quellenbeschreibungen
 
@@ -322,7 +322,7 @@ Banner-Titel sind länger und brechen um. Nach der Textänderung einmal ausführ
 ## Dokumentation
 
 - **CHANGELOG.md**, `[Unreleased]` → „Changed (iOS)": ein Eintrag, dass die Anleitungen und die Beschreibungen der
-  empfohlenen Quellen in einfacher Sprache stehen, überall „hinzufügen" statt „importieren" steht und sich am Ablauf
+  empfohlenen Quellen in einfacher Sprache stehen, auf dem Weg einer Meditation in die App „hinzufügen" statt „importieren" steht, die Bibliothek überall „Sammlung" heißt und sich am Ablauf
   nichts ändert. Dazu der Satz, dass sich das Bild der Anleitungen im Store mit dem nächsten Release ändert.
 - **Glossar**, Abschnitt „Bibliothek": Die Zeile „Bibliothek" nennt als Beleg den App-Text „deine persönliche
   Bibliothek", den es nicht mehr gibt. Neu: Bibliothek ist der Fachbegriff in Code, Doku und Schlüsseln; in Texten für
@@ -350,4 +350,4 @@ Banner-Titel sind länger und brechen um. Nach der Textänderung einmal ausführ
 
 ## Offene Fragen
 
-- [ ] **Store-Texte und Website** sagen weiter „importieren" und „aus dem Browser". Eigenes Ticket?
+- [ ] **Store-Texte und Website** sagen weiter „importieren", „aus dem Browser" und „Bibliothek" bzw. „library". Eigenes Ticket.

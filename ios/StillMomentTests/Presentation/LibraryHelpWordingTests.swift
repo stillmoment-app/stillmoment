@@ -159,14 +159,17 @@ final class LibraryHelpWordingTests: XCTestCase {
         }
     }
 
-    // MARK: - Schritt 1 der Datei-Anleitung und die leere Sammlung
+    // MARK: - Schritt 1 der Datei-Anleitung und die Wege zum Hinzufuegen
 
-    func testFirstStepOfFilesGuideNamesTheButtonOfTheEmptyCollection() throws {
+    /// Leere Sammlung: nur der Knopf. Gefuellte Sammlung: nur das „+" oben rechts.
+    func testFirstStepOfFilesGuideNamesBothWaysToAdd() throws {
         for language in self.languages {
             let button = try self.quotedAppText("guided_meditations.import", language: language)
             let firstStep = try XCTUnwrap(self.guide("files", language: language).steps.first)
             XCTAssertTrue(firstStep.title.contains(button), "\(language): \(firstStep.title)")
             XCTAssertTrue(firstStep.body.contains(button), "\(language): \(firstStep.body)")
+            let plus = self.quoted("+", language: language)
+            XCTAssertTrue(firstStep.body.contains(plus), "\(language): \(firstStep.body)")
         }
     }
 
@@ -302,7 +305,11 @@ final class LibraryHelpWordingTests: XCTestCase {
     /// Text der App, wie ihn die Anleitungen zitieren: in den Anfuehrungszeichen der Sprache.
     private func quotedAppText(_ key: String, language: String) throws -> String {
         let text = try XCTUnwrap(self.appTexts(language: language)[key], "\(language): \(key)")
-        return language == "de" ? "„\(text)“" : "“\(text)”"
+        return self.quoted(text, language: language)
+    }
+
+    private func quoted(_ text: String, language: String) -> String {
+        language == "de" ? "„\(text)“" : "“\(text)”"
     }
 
     private func appTexts(language: String) throws -> [String: String] {

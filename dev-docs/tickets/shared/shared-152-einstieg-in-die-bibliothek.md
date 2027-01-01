@@ -91,7 +91,7 @@ Heute zeigt die leere Bibliothek viel Text und einen Hilfe-Link, den man leicht 
 - Die Abmachung mit den Lehrenden: Die App schickt Leute auf deren Seiten, dort holen sie sich die Aufnahme. Deshalb führt jede Empfehlung nach außen.
 - Kein gespeichertes „schon gesehen": Der Zustand der Bibliothek entscheidet, was sie zeigt. Ein Begrüßungsbildschirm wurde verworfen, weil er vor dem ersten Ton eine Hürde aufbaut.
 - Ein Text je Anleitung: Die Fassungen mit und ohne Knopf unterscheiden sich nur durch Knopf und Adresse. Die Texte kommen aus shared-150.
-- Die Anleitung für Dateien beginnt heute mit dem „+"-Knopf. Das stimmt nicht mehr, sobald das „+" die drei Wege öffnet; daher der neue Schritt 1.
+- Die Anleitung für Dateien beginnt heute mit dem Knopf „Meditation hinzufügen" oder dem „+". Das stimmt nicht mehr, sobald das „+" die drei Wege öffnet; daher der neue Schritt 1.
 - „Still meditieren" fehlt in der leeren Bibliothek bewusst: Wer dort landet, hat die mitgelieferte Meditation selbst gelöscht und kennt den Timer.
 - Eine Quelle kann in der deutschen und in der englischen Liste stehen (UCLA Mindful). Beide Einträge müssen für sich unterscheidbar bleiben, auch für Vorlese- und Testkennungen.
 - Welche Anleitung zu einer Quelle gehört (Webseite oder Podcast), muss je Quelle feststehen.
