@@ -71,7 +71,7 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `TranscriptSnapshot` | Value Object | Bibliothek | Momentaufnahme aller erkannten Texte für die Suche (nur iOS, siehe Gesprochener Text) |
 | `TrimEditorState` | Value Object | Bibliothek | Zustand des Zuschnitt-Editors |
 | Vibration statt Gong | Konzept | Timer | Spürbares Signal anstelle eines hörbaren |
-| Weg (`LibraryPath`) | Enum | Bibliothek | Wie es von der Bibliothek aus weitergeht: suchen, Aufnahmen hinzufügen, still meditieren (nur iOS) |
+| Weg (`LibraryPath`) | Enum | Bibliothek | Wie es von der Bibliothek aus weitergeht: suchen oder Aufnahmen hinzufügen (nur iOS) |
 | Wellenform (`MeditationWaveform`) | Value Object | Bibliothek | Vorberechnete Amplituden für den Zuschnitt-Editor |
 | Wiedergabe-Bereich | Konzept | Bibliothek | Die Trim-Punkte als nicht-destruktiver Bereich |
 | Zoom im Zuschnitt-Editor | Konzept | Bibliothek | Ausschnittsvergrößerung beim Setzen der Marken |
@@ -167,7 +167,7 @@ App-Sprache, auch wenn die Meditation gelöscht ist.
 #### Zustand der Bibliothek (`LibraryContentState`)
 
 **Typ:** Enum — nur iOS
-**Muster:** Zustandsautomat
+**Muster:** abgeleiteter Wert
 
 **Beschreibung:**
 Was die Bibliothek um die Meditationen herum zeigt. Folgt allein aus ihrem Inhalt; nichts wird
@@ -176,13 +176,13 @@ gespeichert.
 | Wert | Inhalt | Zeigt |
 |------|--------|-------|
 | `empty` | keine Meditation | die Wege „Ich suche Meditationen" und „Ich habe schon Aufnahmen" |
-| `onlyBundledMeditation` | nur die mitgelieferte Meditation | Einleitungssatz, Meditation, alle drei Wege |
+| `onlyBundledMeditation` | nur die mitgelieferte Meditation | Einleitungssatz, Meditation, dieselben zwei Wege |
 | `ownCollection` | alles andere | die Liste mit Suche, Filter und Hilfe-Knopf |
 
 Der „+"-Knopf ist immer da. Verschwindet die Suche durch Löschen, fallen Suchtext und Filter weg.
 
-Ein **Weg** (`LibraryPath`) ist „Ich suche Meditationen", „Ich habe schon Aufnahmen" oder „Still
-meditieren"; die ersten beiden stehen auch auf der Seite „Hilfe", der dritte wechselt zum Timer.
+Ein **Weg** (`LibraryPath`) ist „Ich suche Meditationen" oder „Ich habe schon Aufnahmen"; beide
+stehen auch auf der Seite „Hilfe".
 
 **Dateireferenzen:**
 - iOS: `ios/StillMoment/Domain/Models/LibraryContentState.swift`, `Domain/Models/LibraryPath.swift`

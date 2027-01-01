@@ -239,6 +239,43 @@ final class WCAGContrastTests: XCTestCase {
         }
     }
 
+    /// „Guter Anfang" steht auf getoenter Flaeche, die Karte darunter laesst den Verlauf durch.
+    func testLabelOnAccentBubbleIsReadableOnEveryGround() {
+        for (palette, name) in [(ThemeColors.light, "Light"), (.dark, "Dark")] {
+            let grounds = [
+                (palette.cardBackground, "cardBackground"),
+                (palette.backgroundPrimary, "backgroundPrimary"),
+                (palette.backgroundSecondary, "backgroundSecondary"),
+                (palette.accentBackground, "accentBackground")
+            ]
+            for (ground, groundName) in grounds {
+                self.assertContrast(
+                    ContrastCheck(
+                        foreground: palette.textPrimary,
+                        background: self.layered(palette.accentBubbleBackground, over: ground),
+                        foregroundName: "textPrimary",
+                        backgroundName: "accentBubbleBackground over \(groundName)"
+                    ),
+                    minimumRatio: self.normalTextMinContrast,
+                    palette: name
+                )
+            }
+        }
+    }
+
+    private func layered(_ top: Color, over ground: Color) -> Color {
+        let (upper, lower) = (self.extractRGB(from: top), self.extractRGB(from: ground))
+        let alpha = UIColor(top).cgColor.alpha
+        func mix(_ above: CGFloat, _ below: CGFloat) -> Double {
+            Double(above * alpha + below * (1 - alpha))
+        }
+        return Color(
+            red: mix(upper.red, lower.red),
+            green: mix(upper.green, lower.green),
+            blue: mix(upper.blue, lower.blue)
+        )
+    }
+
     // MARK: - Control Track Contrast (WCAG SC 1.4.11)
 
     func testControlTrackContrastAgainstCardBackground() {

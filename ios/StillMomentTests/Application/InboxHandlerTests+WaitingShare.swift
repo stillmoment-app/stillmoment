@@ -62,12 +62,12 @@ extension InboxHandlerTests {
     /// Die Bibliothek uebernimmt den Import und zeigt das Bearbeiten-Blatt
     func openEditor() {
         _ = self.mockFileOpenHandler.takePendingImport()
-        self.isEditorOpen = true
+        self.hasOpenImportInLibrary = true
     }
 
     /// Das Bearbeiten-Blatt wird gespeichert oder verworfen — die App schaut danach in die Inbox
     func closeEditor() async -> InboxResult {
-        self.isEditorOpen = false
+        self.hasOpenImportInLibrary = false
         return await self.sut.processInbox()
     }
 
@@ -140,7 +140,7 @@ extension InboxHandlerTests {
         // Given — ein Blatt fuer eine vorhandene Meditation ist offen
         let talk25402 = try self.talk25402
         let file25402 = try self.prepareDownload(talk25402)
-        self.isEditorOpen = true
+        self.hasOpenImportInLibrary = true
         try self.shareLink(talk25402)
 
         // When

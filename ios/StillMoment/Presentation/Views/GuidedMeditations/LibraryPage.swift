@@ -22,9 +22,13 @@ struct LibraryPage: View {
                 meditation: meditation,
                 preparationTimeSeconds: self.preparationTimeSeconds,
                 dependencies: self.dependencies
-            )
+            ) {
+                self.viewModel.closePlayer()
+            }
         case .editor:
             self.editor
+                .onAppear { self.viewModel.isEditorOnScreen = true }
+                .onDisappear { self.viewModel.isEditorOnScreen = false }
         case .recommendations:
             RecommendationsView(
                 groups: self.viewModel.recommendedSources(languageCode: self.languageCode),
@@ -44,20 +48,23 @@ struct LibraryPage: View {
                 self.viewModel.follow(path)
             }
         case let .guide(guide):
-            ImportGuideView(guide: guide) { url in
+            ImportGuideView(guide: guide, isImporting: self.viewModel.isImportingFile) { url in
                 Task {
                     await self.viewModel.importMeditation(from: url)
                 }
             }
         case let .sourceGuide(source):
             ImportGuideView(source: source) {
-                UIApplication.shared.open(source.url)
+                self.openURL(source.url)
                 self.viewModel.returnToLibrary()
             }
         }
     }
 
     // MARK: Private
+
+    @Environment(\.openURL)
+    private var openURL
 
     private var languageCode: String {
         Locale.current.language.languageCode?.identifier ?? "en"

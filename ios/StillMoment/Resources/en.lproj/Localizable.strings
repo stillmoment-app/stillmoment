@@ -142,14 +142,12 @@
 "guided_meditations.edit" = "Edit";
 
 // Ways into the collection (shared-152)
-"guided_meditations.intro" = "Your private collection of meditations from teachers you like. No subscription, no account. A first one is already here.";
+"guided_meditations.intro" = "Your private collection of meditations from teachers you like. You bring them yourself. No subscription, no account. One is already waiting for you.";
 "guided_meditations.path.section" = "How your collection grows";
 "guided_meditations.path.find.title" = "I'm looking for meditations";
 "guided_meditations.path.find.subtitle" = "Recommendations to get started";
 "guided_meditations.path.own.title" = "I already have recordings";
 "guided_meditations.path.own.subtitle" = "On your device, from a website, from a podcast";
-"guided_meditations.path.silent.title" = "Meditate in silence";
-"guided_meditations.path.silent.subtitle" = "Timer with a gong, no recording needed";
 
 "guided_meditations.addRecordings.title" = "Add recordings";
 "guided_meditations.addRecordings.question" = "Where is your recording?";
@@ -318,10 +316,10 @@
 "accessibility.library.add.hint" = "Shows where you can add a recording from";
 "accessibility.library.overflow" = "More options";
 "accessibility.library.overflow.hint" = "Opens menu with edit and delete options";
+"accessibility.library.added" = "%@ added";
+"accessibility.library.play" = "Start meditation";
 "accessibility.library.preview" = "Preview meditation";
-"accessibility.library.preview.hint" = "Press and hold to listen to a preview of this meditation";
 "accessibility.library.stop" = "Stop preview";
-"accessibility.library.stop.hint" = "Stops the running preview";
 "accessibility.library.preview.position" = "Preview position";
 "accessibility.sound.select.hint" = "Selects this sound and plays a preview";
 "accessibility.gong.preview" = "Preview %@";

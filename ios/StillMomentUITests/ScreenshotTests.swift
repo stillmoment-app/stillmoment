@@ -219,17 +219,17 @@ final class ScreenshotTests: XCTestCase {
         // Navigate to Library tab
         self.navigateToLibraryTab()
 
-        // Open the player via the play button. It is an image that carries the row's
+        // Open the player via the play button. It is a button that carries the row's
         // identifier (library.row.meditation.<id>); a tap navigates into the player,
         // a long press would start an in-list preview instead.
-        let playButtons = self.app.images.matching(
+        let playButtons = self.app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH 'library.row.meditation'")
         )
         let firstPlayButton = playButtons.firstMatch
-        let emptyState = self.app.buttons["library.path.find"]
+        let wayOn = self.app.buttons["library.path.find"]
         XCTAssertTrue(
             firstPlayButton.waitForExistence(timeout: 5.0),
-            "No meditation play button found. Empty state visible: \(emptyState.exists)"
+            "No meditation play button found. Ways on visible: \(wayOn.exists)"
         )
         firstPlayButton.tap()
 

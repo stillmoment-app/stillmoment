@@ -96,7 +96,12 @@ struct SearchResultsListView: View {
                     }
                 }
                 Spacer()
-                self.playButton(for: meditation)
+                MeditationPlayButton(
+                    isPreviewing: isThisPreviewing,
+                    onOpen: { self.onOpenMeditation(meditation) },
+                    onStartPreview: { self.onStartPreview(meditation) },
+                    onStopPreview: self.onStopPreview
+                )
             }
 
             if isThisPreviewing {
@@ -126,26 +131,5 @@ struct SearchResultsListView: View {
                 ),
                 snippet
             ))
-    }
-
-    private func playButton(for meditation: GuidedMeditation) -> some View {
-        let isThisPreviewing = self.previewingMeditationId == meditation.id
-        return PlayButtonCircle(isPlaying: isThisPreviewing)
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                if isThisPreviewing {
-                    self.onStopPreview()
-                } else {
-                    self.onStopPreview()
-                    self.onOpenMeditation(meditation)
-                }
-            }
-            .onLongPressGesture(minimumDuration: 0.5) {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                self.onStartPreview(meditation)
-            }
-            .accessibilityLabel(isThisPreviewing ? "accessibility.library.stop" : "accessibility.library.preview")
-            .accessibilityIdentifier("library.search.button.preview.\(meditation.id.uuidString)")
     }
 }

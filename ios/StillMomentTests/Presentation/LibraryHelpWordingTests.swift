@@ -203,10 +203,8 @@ final class LibraryHelpWordingTests: XCTestCase {
             "path.find.subtitle": "Empfehlungen für den Anfang",
             "path.own.title": "Ich habe schon Aufnahmen",
             "path.own.subtitle": "Auf dem Gerät, von einer Webseite, aus einem Podcast",
-            "path.silent.title": "Still meditieren",
-            "path.silent.subtitle": "Timer mit Gong, ganz ohne Aufnahme",
             "intro": "Deine private Sammlung mit Meditationen von Lehrenden, die dir gefallen. "
-                + "Ohne Abo, ohne Konto. Eine erste ist schon da.",
+                + "Du bringst sie selbst mit. Ohne Abo, ohne Konto. Eine liegt schon für dich bereit.",
             "recommendations.title": "Empfehlungen",
             "recommendations.intro": "Gute Meditationen gibt es frei verfügbar auf Webseiten und in Podcasts. "
                 + "Ein paar Empfehlungen findest du unten. "
@@ -233,6 +231,18 @@ final class LibraryHelpWordingTests: XCTestCase {
         for (key, text) in agreed {
             XCTAssertEqual(try self.text("guided_meditations.\(key)", language: "de"), text, key)
         }
+    }
+
+    /// VoiceOver says so, since the highlight cannot be seen.
+    func testArrivalIsAnnouncedWithTheNameOfTheMeditation() throws {
+        XCTAssertEqual(
+            try String(format: self.text("accessibility.library.added", language: "de"), "Body Scan"),
+            "Body Scan hinzugefügt"
+        )
+        XCTAssertEqual(
+            try String(format: self.text("accessibility.library.added", language: "en"), "Body Scan"),
+            "Body Scan added"
+        )
     }
 
     func testEachGuideLeadsOnWithItsOwnButton() {
@@ -320,7 +330,7 @@ final class LibraryHelpWordingTests: XCTestCase {
 
     private let languages = ["de", "en"]
 
-    /// Schluss jeder Anleitung: was in der Maske nach dem Teilen oder der Dateiauswahl zu tun ist.
+    /// Schluss der Anleitungen fuer Webseite und Podcast: was nach dem Teilen in der Maske zu tun ist.
     private let germanEnding = "Prüfe die Angaben und tippe auf „Hinzufügen“."
     private let englishEnding = "Check the details, then tap “Add”."
 

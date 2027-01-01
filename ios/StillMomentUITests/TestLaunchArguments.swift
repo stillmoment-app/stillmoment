@@ -17,4 +17,8 @@ enum TestLaunchArguments {
     /// build the argument also clears the library.
     /// Must match `StillMomentApp.emptyLibraryArgument` in the app.
     static let emptyLibrary = "-EmptyLibrary"
+
+    /// Puts one meditation of the user's own into the library; only together with
+    /// `useTestStorage`. Must match `UITestLibrary.ownMeditationArgument` in the app.
+    static let ownMeditation = "-OwnMeditation"
 }

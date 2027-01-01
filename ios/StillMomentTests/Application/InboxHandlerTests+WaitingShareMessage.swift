@@ -41,7 +41,10 @@ extension InboxHandlerTests {
         let result = await self.sut.closeMessage()
 
         // Then
-        XCTAssertEqual(first, .audioImportFailed(.alreadyImported(name: "Vortrag", teacher: "Lehrerin")))
+        XCTAssertEqual(
+            first,
+            .audioImportFailed(.alreadyImported(name: "Vortrag", teacher: "Lehrerin"), endedMeditation: true)
+        )
         XCTAssertEqual(resultWhileMessage, .empty)
         XCTAssertEqual(result, .downloadCompleted(file25402))
         XCTAssertNil(self.sut.importError)
@@ -178,7 +181,7 @@ extension InboxHandlerTests {
 
         // Then — die Meldung steht, die uebernommene Kopie ist weg, die Inbox ist leer
         let alreadyThere = FileOpenError.alreadyImported(name: "Vortrag", teacher: "Lehrerin")
-        XCTAssertEqual(result, .audioImportFailed(alreadyThere))
+        XCTAssertEqual(result, .audioImportFailed(alreadyThere, endedMeditation: true))
         XCTAssertEqual(self.sut.importError, alreadyThere)
         XCTAssertEqual(try self.waitingEntries(), [])
         XCTAssertNil(self.mockFileOpenHandler.pendingImportSignal)
@@ -266,7 +269,10 @@ extension InboxHandlerTests {
         let result = await self.appBecomesActive()
 
         // Then
-        XCTAssertEqual(result, .audioImportFailed(.alreadyImported(name: "Vortrag", teacher: "Lehrerin")))
+        XCTAssertEqual(
+            result,
+            .audioImportFailed(.alreadyImported(name: "Vortrag", teacher: "Lehrerin"), endedMeditation: true)
+        )
     }
 
     func testFileOpenedInUnsupportedFormatIsReportedRightAwayAndNeverWaits() throws {

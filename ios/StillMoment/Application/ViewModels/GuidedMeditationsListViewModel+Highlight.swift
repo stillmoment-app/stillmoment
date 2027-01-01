@@ -8,6 +8,10 @@
 import Foundation
 
 extension GuidedMeditationsListViewModel {
+    var highlightedMeditation: GuidedMeditation? {
+        self.meditations.first { $0.id == self.highlightedMeditationId }
+    }
+
     /// Highlights a meditation for `highlightDuration`. The time runs here and not in the view:
     /// SwiftUI does not promise when a row appears after the editor closes.
     func highlight(_ meditation: GuidedMeditation) {

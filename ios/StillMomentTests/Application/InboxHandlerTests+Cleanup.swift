@@ -63,8 +63,30 @@ extension InboxHandlerTests {
         let result = await self.sut.processInbox()
 
         // Then
-        XCTAssertEqual(result, .audioImportFailed(.importFailed))
+        XCTAssertEqual(result, .audioImportFailed(.importFailed, endedMeditation: true))
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.deletingLastPathComponent().path))
+    }
+
+    /// Die Datei laesst sich nicht aus der Inbox holen: Der Import hat nie begonnen, eine
+    /// laufende Meditation laeuft weiter (shared-152).
+    func testFileThatCannotBeTakenOverDoesNotEndTheMeditation() async throws {
+        // Given — ein Platzhalter-Dateimanager, der nichts verschieben kann
+        let handler = InboxHandler(
+            fileOpenHandler: self.mockFileOpenHandler,
+            downloadService: self.mockDownloadService,
+            episodeResolver: self.mockEpisodeResolver,
+            fileManager: ImmovableFileManager(),
+            inboxDirectoryURL: self.inboxDirectory,
+            hasOpenImportInLibrary: self.editorState
+        )
+        try Data([0xFF]).write(to: self.inboxDirectory.appendingPathComponent("folge.mp3"))
+
+        // When
+        let result = await handler.processInbox()
+
+        // Then
+        XCTAssertEqual(result, .audioImportFailed(.importFailed, endedMeditation: false))
+        XCTAssertFalse(self.mockFileOpenHandler.shouldStopMeditation)
     }
 
     func testSuccessfulDownloadKeepsFileForEditDialog() async throws {
@@ -167,5 +189,12 @@ extension InboxHandlerTests {
         } else {
             XCTFail("Expected .audioFile result, got \(result)")
         }
+    }
+}
+
+/// Lists and removes files, but cannot move any
+private final class ImmovableFileManager: FileManager {
+    override func moveItem(at _: URL, to _: URL) throws {
+        throw CocoaError(.fileWriteNoPermission)
     }
 }

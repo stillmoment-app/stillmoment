@@ -150,7 +150,6 @@ final class LibraryFlowUITests: XCTestCase {
         self.assertText("library.button.add", reads: "Add meditation")
         XCTAssertTrue(self.app.staticTexts["How your collection grows"].exists)
 
-        XCTAssertFalse(self.app.buttons["library.path.silent"].exists, "Whoever gets here knows the timer")
         XCTAssertFalse(self.app.staticTexts["library.intro"].exists)
         XCTAssertFalse(self.app.textFields["library.search.field"].exists, "Nothing to search")
         XCTAssertFalse(self.app.buttons["library.button.help"].exists, "The ways on are already there")
@@ -317,5 +316,54 @@ final class LibraryFlowUITests: XCTestCase {
 
         germanRow.tap()
         XCTAssertTrue(otherSource.waitForNonExistence(timeout: 2.0), "German sources should fold again")
+    }
+
+    // MARK: - Flow Test 7: Own collection (shared-152)
+
+    private func relaunchWithOwnMeditation() {
+        self.app.terminate()
+        self.app.launchArguments.append(TestLaunchArguments.ownMeditation)
+        self.app.launch()
+        self.navigateToLibraryTab()
+        XCTAssertTrue(self.app.staticTexts["Evening Rest"].waitForExistence(timeout: 5.0))
+    }
+
+    func testHelpOfAFilledLibraryShowsTwoWaysOnAndTwoHints() {
+        self.relaunchWithOwnMeditation()
+        XCTAssertFalse(self.app.buttons["library.path.find"].exists, "The ways on have moved to the help")
+
+        self.tapButton("library.button.help")
+        XCTAssertTrue(self.app.navigationBars.staticTexts["Help"].waitForExistence(timeout: 3.0))
+        self.assertText(
+            "library.help.path.find",
+            reads: "I'm looking for meditations, Recommendations to get started"
+        )
+        self.assertText(
+            "library.help.path.own",
+            reads: "I already have recordings, On your device, from a website, from a podcast"
+        )
+        self.assertText("library.help.hint.edit", reads: "How to edit a meditation, Swipe left, then “Edit”")
+        self.assertText("library.help.hint.delete", reads: "How to delete a meditation, Swipe left, then “Delete”")
+
+        self.tapButton("library.help.path.find")
+        XCTAssertTrue(self.app.buttons["library.recommendations.row.tara-brach"].waitForExistence(timeout: 3.0))
+        self.goBack()
+        XCTAssertTrue(self.app.buttons["library.help.path.find"].waitForExistence(timeout: 3.0))
+    }
+
+    func testPlusOfAFilledLibraryOpensAddRecordings() {
+        self.relaunchWithOwnMeditation()
+        self.tapButton("library.button.add")
+        XCTAssertTrue(self.app.buttons["library.addRecordings.files"].waitForExistence(timeout: 3.0))
+    }
+
+    func testPlayButtonSaysThatItStartsTheMeditation() {
+        self.relaunchWithOwnMeditation()
+        let playButton = self.app.buttons["Start meditation"]
+        XCTAssertTrue(playButton.waitForExistence(timeout: 3.0))
+
+        playButton.tap()
+
+        XCTAssertTrue(self.app.staticTexts["player.text.remainingTime"].waitForExistence(timeout: 12.0))
     }
 }

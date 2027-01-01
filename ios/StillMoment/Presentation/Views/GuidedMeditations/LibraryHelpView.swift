@@ -16,7 +16,7 @@ struct LibraryHelpView: View {
     var body: some View {
         LibraryHelpPage(titleKey: "guided_meditations.help.title") {
             self.sectionTitle("guided_meditations.path.section")
-            LibraryPathCard(items: [LibraryPath.find, .own].map { path in
+            LibraryPathCard(items: LibraryPath.allCases.map { path in
                 LibraryPathItem(path: path, id: "library.help.path.\(path.rawValue)") {
                     self.onOpenPath(path)
                 }

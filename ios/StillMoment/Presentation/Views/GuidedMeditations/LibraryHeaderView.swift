@@ -7,9 +7,8 @@
 //  Sitzt via `.safeAreaInset(edge: .top)` ueber dem Library-Inhalt und bleibt
 //  beim Scrollen sichtbar. Links eine Such-Pille (TextField + Lupe + Clear-X),
 //  rechts entweder die Aktion-Pille (Hilfe/+, im Idle) oder ein "Abbrechen"-Button
-//  (im aktiven Such-Fokus). Ohne eigene Sammlung bleibt nur das "+" (shared-152). Der `@FocusState` propagiert direkt
-//  an
-//  `viewModel.isSearching` und ersetzt die alte `.searchable()`-Bridge.
+//  (im aktiven Such-Fokus). Ohne eigene Sammlung bleibt nur das "+" (shared-152).
+//  Der `@FocusState` propagiert direkt an `viewModel.isSearching` und ersetzt die alte `.searchable()`-Bridge.
 //
 
 import SwiftUI

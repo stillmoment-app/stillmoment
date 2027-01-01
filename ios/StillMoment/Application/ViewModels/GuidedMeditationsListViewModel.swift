@@ -88,6 +88,13 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     }
 
     @Published var isLoading = false
+    /// Whether the library's tab is shown, whatever page lies on top. Each page reports that it
+    /// appears, since the library below does not appear then.
+    @Published var isOnScreen = false
+    /// Whether the editor is still to be seen; it outlasts `showingEditSheet` by the way back
+    @Published var isEditorOnScreen = false
+    /// A file from the document picker is being read; its editor opens next
+    @Published var isImportingFile = false
     @Published var isMigrating = false
     @Published var errorMessage: String?
     /// The pages on top of the library. Changed in `GuidedMeditationsListViewModel+Navigation.swift`
@@ -250,76 +257,22 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     private func performLoad() async {
         self.isLoading = true
         defer { self.isLoading = false }
-        self.errorMessage = nil
+        let loadFailedMessage = NSLocalizedString(
+            "error.meditationsLoadFailed",
+            comment: "Failed to load meditations"
+        )
 
         do {
             self.meditations = try self.meditationService.loadMeditations()
+            // Only the own message: the library also reloads right after an import has failed
+            if self.errorMessage == loadFailedMessage {
+                self.errorMessage = nil
+            }
             Logger.guidedMeditation.info("Loaded \(self.meditations.count) meditations")
         } catch {
             Logger.guidedMeditation.error("Failed to load meditations", error: error)
-            self.errorMessage = NSLocalizedString("error.meditationsLoadFailed", comment: "Failed to load meditations")
+            self.errorMessage = loadFailedMessage
         }
-    }
-
-    /// Startet einen Import via DocumentPicker.
-    ///
-    /// Extrahiert Metadaten und uebergibt an `beginImport` — die Persistenz erfolgt
-    /// erst beim Save im Edit-Sheet (`handleEditSheetSave`).
-    func importMeditation(from url: URL) async {
-        self.isLoading = true
-        self.errorMessage = nil
-
-        Logger.guidedMeditation.info("Importing meditation", metadata: ["file": url.lastPathComponent])
-
-        let didStartAccessing = url.startAccessingSecurityScopedResource()
-
-        do {
-            let metadata = try await metadataService.extractMetadata(from: url)
-            Logger.guidedMeditation.debug(
-                "Extracted metadata",
-                metadata: [
-                    "artist": metadata.artist ?? "none",
-                    "title": metadata.title ?? "none",
-                    "duration": metadata.duration
-                ]
-            )
-            self.beginImport(url: url, metadata: metadata, didStartAccessing: didStartAccessing)
-        } catch {
-            if didStartAccessing {
-                url.stopAccessingSecurityScopedResource()
-            }
-            Logger.guidedMeditation.error("Failed to import meditation", error: error)
-            self.errorMessage = NSLocalizedString("error.importFailed", comment: "Failed to import meditation")
-        }
-
-        self.isLoading = false
-    }
-
-    /// Oeffnet das Edit-Sheet mit einem Draft fuer einen ausstehenden Import.
-    ///
-    /// Wird sowohl vom DocumentPicker-Pfad (`importMeditation(from:)`) als auch vom
-    /// FileOpenHandler-Pfad (Share/Open-in) aufgerufen.
-    func beginImport(url: URL, metadata: AudioMetadata, didStartAccessing: Bool) {
-        self.endHighlight()
-        let prefill = ImportPrefill.compute(
-            metadata: metadata,
-            fileName: url.lastPathComponent,
-            knownTeachers: Array(Set(self.meditations.map(\.teacher)))
-        )
-        let draft = GuidedMeditation(
-            localFilePath: "",
-            fileName: url.lastPathComponent,
-            duration: metadata.duration,
-            teacher: prefill.teacher ?? "",
-            name: prefill.name ?? ""
-        )
-        self.pendingImport = PendingImport(
-            url: url,
-            didStartAccessing: didStartAccessing,
-            draftId: draft.id
-        )
-        self.meditationToEdit = draft
-        self.showingEditSheet = true
     }
 
     /// Cancel im Edit-Sheet im Import-Modus: verwirft Draft, gibt Security-Scope frei.
@@ -370,6 +323,8 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             // operation (ios-062, like Android shared-106).
             let imported = try self.meditationService.addMeditation(from: pending.url, draft: edited)
             self.meditations = try self.meditationService.loadMeditations()
+            // An active filter could hide the new meditation
+            self.resetDurationFilter()
             self.highlight(imported)
             // Precompute the waveform in the background so the trim editor opens instantly
             // later (shared-107). Fire-and-forget — the import does not wait for it.
@@ -516,7 +471,7 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         didSet { self.updateSearchHits() }
     }
 
-    private let metadataService: AudioMetadataServiceProtocol
+    let metadataService: AudioMetadataServiceProtocol
     private let searchHistoryStore: SearchHistoryStore
     private let waveformProvider: WaveformProviderProtocol
     private let transcriptProvider: MeditationTranscriptProviderProtocol

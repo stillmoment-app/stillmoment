@@ -56,12 +56,41 @@ extension GuidedMeditationsListViewModelTests {
 
         // When
         self.shareMeditation(fileName: "second.mp3")
-        XCTAssertNil(self.sut.highlightedMeditationId, "The next arrival ends the highlight")
+        XCTAssertEqual(self.highlightedFileName, "first.mp3", "A waiting file opens its editor right away")
         try self.confirmEditor()
         await firstTask?.value
 
         // Then
         XCTAssertEqual(self.highlightedFileName, "second.mp3")
+    }
+
+    func testAddingAMeditationEndsTheDurationFilterSoItCanBeSeen() async throws {
+        // Given
+        await self.loadLibrary([self.makeBundledMeditation(), self.makeLibraryMeditation()])
+        self.sut.selectDurationFilter(.from5To15)
+        XCTAssertTrue(self.sut.isFilterActive)
+
+        // When
+        self.shareMeditation()
+        try self.confirmEditor()
+
+        // Then
+        XCTAssertFalse(self.sut.isFilterActive)
+        XCTAssertEqual(self.highlightedFileName, "shared.mp3")
+        XCTAssertTrue(self.sut.visibleMeditations.contains { $0.fileName == "shared.mp3" })
+    }
+
+    func testCancellingKeepsTheDurationFilter() async {
+        // Given
+        await self.loadLibrary([self.makeBundledMeditation(), self.makeLibraryMeditation()])
+        self.sut.selectDurationFilter(.from5To15)
+
+        // When
+        self.shareMeditation()
+        self.sut.cancelImport()
+
+        // Then
+        XCTAssertTrue(self.sut.isFilterActive)
     }
 
     func testDeletingTheHighlightedMeditationEndsTheHighlight() throws {

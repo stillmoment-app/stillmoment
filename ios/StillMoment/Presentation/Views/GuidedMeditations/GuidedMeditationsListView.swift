@@ -21,12 +21,10 @@ struct GuidedMeditationsListView: View {
 
     init(
         viewModel: GuidedMeditationsListViewModel,
-        dependencies: AppDependencies,
-        onMeditateInSilence: @escaping () -> Void
+        dependencies: AppDependencies
     ) {
         _viewModel = StateObject(wrappedValue: viewModel)
         self.dependencies = dependencies
-        self.onMeditateInSilence = onMeditateInSilence
         _settings = State(initialValue: dependencies.guidedSettingsRepository.load())
     }
 
@@ -43,10 +41,7 @@ struct GuidedMeditationsListView: View {
             if self.viewModel.isMigrating {
                 self.migrationOverlay
             } else if self.viewModel.isLoading {
-                ProgressView()
-                    .scaleEffect(1.5)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(self.theme.textPrimary.opacity(.opacityOverlay))
+                LoadingOverlay()
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -68,6 +63,7 @@ struct GuidedMeditationsListView: View {
                 dependencies: self.dependencies,
                 preparationTimeSeconds: self.settings.preparationTimeSeconds
             )
+            .onAppear { self.viewModel.isOnScreen = true }
         }
         .onChange(of: self.viewModel.showingEditSheet) { isPresented in
             // Editor als Vollbild-Screen (shared-110): jedes Verlassen laeuft ueber
@@ -102,6 +98,7 @@ struct GuidedMeditationsListView: View {
             }
         }
         .onAppear {
+            self.viewModel.isOnScreen = true
             self.settings = self.dependencies.guidedSettingsRepository.load()
         }
         .task {
@@ -117,6 +114,10 @@ struct GuidedMeditationsListView: View {
         .onChange(of: self.fileOpenHandler.pendingImportSignal) { _ in
             self.takeOverPendingImport()
         }
+        .onChange(of: self.viewModel.canOpenArrivingFile) { _ in
+            self.takeOverPendingImport()
+        }
+        .announcesArrival(of: self.viewModel.highlightedMeditation)
     }
 
     // MARK: Private
@@ -129,12 +130,14 @@ struct GuidedMeditationsListView: View {
     @State private var settings: GuidedMeditationSettings
 
     private let dependencies: AppDependencies
-    private let onMeditateInSilence: () -> Void
 
     /// Pending-Import-Flow: ViewModel berechnet Prefill, oeffnet Edit-Sheet — genau einmal,
-    /// weil `takePendingImport()` das Signal dabei loescht.
+    /// weil `takePendingImport()` das Signal dabei loescht. Bis
+    /// `canOpenArrivingFile` bleibt es liegen.
     private func takeOverPendingImport() {
-        guard let signal = self.fileOpenHandler.takePendingImport() else {
+        guard self.viewModel.canOpenArrivingFile,
+              let signal = self.fileOpenHandler.takePendingImport()
+        else {
             return
         }
         self.viewModel.beginImport(
@@ -215,9 +218,6 @@ struct GuidedMeditationsListView: View {
 
             LibraryPathsSection(state: self.viewModel.contentState) { path in
                 self.viewModel.follow(path)
-                if path == .silent {
-                    self.onMeditateInSilence()
-                }
             }
         }
         .screenScrollEdges()
@@ -240,7 +240,12 @@ struct GuidedMeditationsListView: View {
 
                 Spacer()
 
-                self.playButton(for: meditation)
+                MeditationPlayButton(
+                    isPreviewing: isThisPreviewing,
+                    onOpen: { self.viewModel.openPlayer(for: meditation) },
+                    onStartPreview: { self.viewModel.startPreview(for: meditation) },
+                    onStopPreview: { self.viewModel.stopPreview() }
+                )
             }
 
             if isThisPreviewing {
@@ -257,32 +262,6 @@ struct GuidedMeditationsListView: View {
         .cardRowBackground(isHighlighted: self.viewModel.highlightedMeditationId == meditation.id)
         .animation(.easeInOut(duration: 0.25), value: isThisPreviewing)
         .accessibilityIdentifier("library.row.meditation.\(meditation.id.uuidString)")
-    }
-
-    /// Play button with two interactions:
-    /// - Tap → start meditation (navigate to player) or stop preview
-    /// - Long press → start preview
-    private func playButton(for meditation: GuidedMeditation) -> some View {
-        let isThisPreviewing = self.viewModel.previewingMeditationId == meditation.id
-
-        return PlayButtonCircle(isPlaying: isThisPreviewing)
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                if isThisPreviewing {
-                    self.viewModel.stopPreview()
-                } else {
-                    self.viewModel.openPlayer(for: meditation)
-                }
-            }
-            .onLongPressGesture(minimumDuration: 0.5) {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                self.viewModel.startPreview(for: meditation)
-            }
-            .accessibilityLabel(isThisPreviewing ? "accessibility.library.stop" : "accessibility.library.preview")
-            .accessibilityHint(isThisPreviewing ? "accessibility.library.stop.hint" :
-                "accessibility.library.preview.hint")
-            .accessibilityIdentifier("library.button.preview.\(meditation.id.uuidString)")
     }
 }
 

@@ -24,11 +24,8 @@ extension GuidedMeditationsListViewModel {
         self.path.append(route)
     }
 
-    func follow(_ path: LibraryPath) {
-        guard let route = path.route else {
-            return
-        }
-        self.open(route)
+    func follow(_ libraryPath: LibraryPath) {
+        self.open(libraryPath.route)
     }
 
     func returnToLibrary() {
@@ -45,6 +42,14 @@ extension GuidedMeditationsListViewModel {
     /// first and opening the editor a moment later breaks the navigation stack (seen on iOS 26).
     func closePlayer() {
         self.path = self.path.closingPlayer()
+    }
+
+    /// Another tab is shown. That ends a guided meditation, so its player goes, too: left on the
+    /// stack, it would come back with the editor of an arriving file and close it again.
+    func leaveTab() {
+        self.isOnScreen = false
+        self.resetSearchAndFilter()
+        self.closePlayer()
     }
 
     /// Shows the edit sheet for a meditation

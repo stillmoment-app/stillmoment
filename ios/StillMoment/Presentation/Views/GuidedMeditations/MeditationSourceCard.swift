@@ -60,10 +60,12 @@ private struct MeditationSourceRow: View {
             HStack(alignment: .center, spacing: 12) {
                 self.texts
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(self.theme.textSecondary)
-                    .opacity(.opacitySecondary)
+                if !self.dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(self.theme.textSecondary)
+                        .opacity(.opacitySecondary)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
@@ -89,6 +91,8 @@ private struct MeditationSourceRow: View {
 
     @Environment(\.themeColors)
     private var theme
+    @Environment(\.dynamicTypeSize)
+    private var dynamicTypeSize
 
     private var texts: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -131,7 +135,7 @@ private struct MeditationSourceRow: View {
     @ViewBuilder private var goodStartLabel: some View {
         if self.showsGoodStart {
             Text("guided_meditations.recommendations.goodStart")
-                .textStyle(.micro, color: \.interactive)
+                .textStyle(.micro, color: \.textPrimary)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
                 .background(Capsule().fill(self.theme.accentBubbleBackground))

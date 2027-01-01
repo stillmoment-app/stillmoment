@@ -34,12 +34,11 @@ enum LibraryContentState: Equatable {
         self == .onlyBundledMeditation
     }
 
-    /// The ways on, in display order. Whoever deleted the bundled meditation knows the timer,
-    /// so the empty library leaves it out.
+    /// The ways on, in display order.
     var paths: [LibraryPath] {
         switch self {
-        case .empty: [.find, .own]
-        case .onlyBundledMeditation: [.find, .own, .silent]
+        case .empty,
+             .onlyBundledMeditation: LibraryPath.allCases
         case .ownCollection: []
         }
     }

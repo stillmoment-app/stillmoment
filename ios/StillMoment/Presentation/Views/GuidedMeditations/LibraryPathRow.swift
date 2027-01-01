@@ -34,7 +34,6 @@ private extension LibraryPath {
         switch self {
         case .find: "magnifyingglass"
         case .own: "folder"
-        case .silent: "timer"
         }
     }
 }

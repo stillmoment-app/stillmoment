@@ -49,7 +49,6 @@ final class LibraryRouteTests: XCTestCase {
     func testEachPathLeadsToItsPage() {
         XCTAssertEqual(LibraryPath.find.route, .recommendations)
         XCTAssertEqual(LibraryPath.own.route, .addRecordings)
-        XCTAssertNil(LibraryPath.silent.route, "The timer is not a page of the library")
     }
 
     // MARK: Private

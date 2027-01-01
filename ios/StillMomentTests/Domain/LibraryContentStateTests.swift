@@ -13,13 +13,13 @@ final class LibraryContentStateTests: XCTestCase {
 
     // MARK: - Only the meditation that ships with the app
 
-    func testOnlyTheBundledMeditationShowsTheIntroAndAllThreePaths() {
+    func testOnlyTheBundledMeditationShowsTheIntroAndBothPaths() {
         for fileName in ["German-Breath.mp3", "01_Breathing_Meditation.mp3"] {
             let state = LibraryContentState(meditations: [self.meditation(fileName: fileName)])
 
             XCTAssertEqual(state, .onlyBundledMeditation, fileName)
             XCTAssertTrue(state.showsIntro)
-            XCTAssertEqual(state.paths, [.find, .own, .silent])
+            XCTAssertEqual(state.paths, [.find, .own])
             XCTAssertFalse(state.showsSearchAndHelp)
         }
     }

@@ -12,9 +12,11 @@ import SwiftUI
 struct ImportGuideView: View {
     // MARK: Lifecycle
 
-    init(guide: ImportGuide, onPickFile: @escaping (URL) -> Void) {
+    /// - Parameter isImporting: A picked file is being read
+    init(guide: ImportGuide, isImporting: Bool = false, onPickFile: @escaping (URL) -> Void) {
         self.guide = guide
         self.source = nil
+        self.isImporting = isImporting
         self.onOpenSource = {}
         self.onPickFile = onPickFile
     }
@@ -23,6 +25,7 @@ struct ImportGuideView: View {
     init(source: MeditationSource, onOpenSource: @escaping () -> Void) {
         self.guide = source.guide
         self.source = source
+        self.isImporting = false
         self.onOpenSource = onOpenSource
         self.onPickFile = { _ in }
     }
@@ -46,6 +49,10 @@ struct ImportGuideView: View {
                 .padding(.top, 8)
             }
             .screenScrollEdges()
+
+            if self.isImporting {
+                LoadingOverlay()
+            }
         }
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: self.$showingFilePicker) {
@@ -62,6 +69,7 @@ struct ImportGuideView: View {
 
     private let guide: ImportGuide
     private let source: MeditationSource?
+    private let isImporting: Bool
     private let onOpenSource: () -> Void
     private let onPickFile: (URL) -> Void
 
@@ -144,8 +152,10 @@ struct ImportGuideView: View {
     private func button(action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(LocalizedStringKey(self.guide.openButtonKey))
+                .multilineTextAlignment(.center)
         }
         .warmPrimaryButton()
+        .disabled(self.isImporting)
         .accessibilityIdentifier("library.guide.open")
     }
 }

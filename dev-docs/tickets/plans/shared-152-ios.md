@@ -11,14 +11,16 @@ Die Akzeptanzkriterien sind in der Reihenfolge des Tickets von AK-1 bis AK-22 nu
 - **Nur die mitgelieferte Meditation** heißt: genau ein Eintrag, dessen `fileName` einer der beiden Dateinamen ist, die `BundledMeditation` kennt (deutsch oder englisch). Titel und Lehrer zählen nicht. Wer dieselbe Datei selbst von UCLA holt, landet im selben Zustand; das ist gewollt, es ist dieselbe Aufnahme.
 - **Seiten im Stapel der Bibliothek.** „Empfehlungen", „Aufnahmen hinzufügen", „Hilfe" und die Anleitungen werden wie im Entwurf geschoben: Zurück-Pfeil der Navigationsleiste, Titel über `screenTitleBar` wie auf den Unterseiten des Timers, Tab-Leiste sichtbar.
 - **Kopf der Bibliothek je Zustand.** Leer und „nur die mitgelieferte": nur das „+". Eigene Sammlung: Suche, Filterzeile, Hilfe-Knopf und „+".
-- **Tab-Wechsel:** Geschobene Seiten bleiben liegen, wie es iOS bei Tabs üblich ist; wer zurückkommt, steht auf derselben Seite. „Still meditieren" gibt es nur in der Bibliothek selbst, dort liegt nichts im Stapel.
+- **Tab-Wechsel:** Geschobene Seiten bleiben liegen, wie es iOS bei Tabs üblich ist; wer zurückkommt, steht auf derselben Seite. Nur der Player geht: Der Tab-Wechsel beendet die Meditation.
 - **Reihenfolge der Knöpfe:** Hilfe links, „+" rechts (Entwurf). So sitzt das „+" in allen drei Zuständen an derselben Stelle.
 - **Symbol des Hilfe-Knopfs:** `info.circle`, wie heute und wie im Entwurf (Kreis mit „i"). Vorgelesen als „Hilfe".
-- **Symbole der Zeilen** (alle seit SF Symbols 1/2 vorhanden): `magnifyingglass` (Ich suche Meditationen), `folder` (Ich habe schon Aufnahmen, Aus deinen Dateien), `timer` (Still meditieren, wie der Tab), `safari` (Von einer Webseite), `antenna.radiowaves.left.and.right` (Aus einem Podcast), `square.and.pencil` und `trash` (Hinweise, wie die Wischaktionen).
+- **Symbole der Zeilen** (alle seit SF Symbols 1/2 vorhanden): `magnifyingglass` (Ich suche Meditationen), `folder` (Ich habe schon Aufnahmen, Aus deinen Dateien), `safari` (Von einer Webseite), `antenna.radiowaves.left.and.right` (Aus einem Podcast), `square.and.pencil` und `trash` (Hinweise, wie die Wischaktionen).
 - **Leere Bibliothek:** „So wächst deine Sammlung" steht als erste Zeile in der Schrift des Einleitungssatzes (Entwurf), darunter die zwei Zeilen. Kein Einleitungssatz, kein Bild, kein großer Knopf.
-- **Die mitgelieferte Meditation wird beim ersten Start nicht hervorgehoben.** Der Nutzer hat sie nicht hinzugefügt, sie ist die einzige Zeile, und der Satz darüber („Eine erste ist schon da.") zeigt auf sie. shared-151 verlangt außerdem, dass sie ohne Kennzeichnung erscheint.
+- **Die mitgelieferte Meditation wird beim ersten Start nicht hervorgehoben.** Der Nutzer hat sie nicht hinzugefügt, sie ist die einzige Zeile, und der Satz darüber („Eine liegt schon für dich bereit.") zeigt auf sie. shared-151 verlangt außerdem, dass sie ohne Kennzeichnung erscheint.
 - **Hervorhebung:** die Zeile ist mit `accentBubbleBackground` getönt (Entwurf) und mit `accentBannerBorder` umrandet, damit sie auch unten auf dem dunkleren Verlauf auffällt, 3,5 Sekunden ab dem Speichern, dann blendet die Tönung in 0,6 Sekunden aus. Keine Bewegung, kein Pulsieren, kein Ton; damit verträglich mit „Bewegung reduzieren".
-- **Aktiver Filter bei der Ankunft:** Er bleibt gesetzt. Passt die neue Meditation nicht dazu, zeigt die Liste sie erst ohne Filter.
+- **Aktiver Filter bei der Ankunft:** Jedes erfolgreiche Hinzufügen setzt den Dauer-Filter zurück, ob die neue Meditation dazu passt oder nicht. Abbrechen der Maske lässt ihn stehen.
+- **Ansage für VoiceOver:** „… hinzugefügt" mit dem Namen der Meditation, das Gegenstück zur Hervorhebung.
+- **Ein Import nach dem anderen:** Solange eine gewählte Datei gelesen wird, eine Maske offen ist oder eine Meldung steht, wartet eine geteilte Datei und wird danach geöffnet. Eine weitere Datei aus der Dateiauswahl wird in dieser Zeit nicht angenommen; „Dateien öffnen" ist währenddessen gesperrt und die Anleitung zeigt die Ladeanzeige.
 - **Größte Schriftstufen:** In den Zeilen der Wege rückt das Symbol über den Text, der Pfeil entfällt.
 - **Etikett „Guter Anfang"** steht nur in der aufgeklappten Liste der eigenen Sprache. Da nur Melissa Gein es trägt, sehen englische Geräte keines, auch nicht unter „Also in German".
 - **Englische Liste bleibt unverändert** (Reihenfolge, Beschreibungen, Adresse von UCLA Mindful). Der englische Entwurf weicht davon ab; das Ticket geht vor.
@@ -34,11 +36,10 @@ Deutsch wörtlich aus dem Ticket. Englisch nach dem englischen Entwurf:
 
 | Stelle | Deutsch | Englisch |
 |--------|---------|----------|
-| Einleitungssatz | Deine private Sammlung mit Meditationen von Lehrenden, die dir gefallen. Ohne Abo, ohne Konto. Eine erste ist schon da. | Your private collection of meditations from teachers you like. No subscription, no account. A first one is already here. |
+| Einleitungssatz | Deine private Sammlung mit Meditationen von Lehrenden, die dir gefallen. Du bringst sie selbst mit. Ohne Abo, ohne Konto. Eine liegt schon für dich bereit. | Your private collection of meditations from teachers you like. You bring them yourself. No subscription, no account. One is already waiting for you. |
 | Abschnitt | So wächst deine Sammlung | How your collection grows |
 | Zeile 1 | Ich suche Meditationen · Empfehlungen für den Anfang | I'm looking for meditations · Recommendations to get started |
 | Zeile 2 | Ich habe schon Aufnahmen · Auf dem Gerät, von einer Webseite, aus einem Podcast | I already have recordings · On your device, from a website, from a podcast |
-| Zeile 3 | Still meditieren · Timer mit Gong, ganz ohne Aufnahme | Meditate in silence · Timer with a gong, no recording needed |
 | Empfehlungen | Empfehlungen · Gute Meditationen gibt es frei verfügbar auf Webseiten und in Podcasts. Ein paar Empfehlungen findest du unten. Tippe auf eine, dann zeigen wir dir kurz, wie es geht. | Recommendations · Good meditations are freely available on websites and in podcasts. You'll find a few recommendations below. Tap one and we'll show you briefly how it works. |
 | Etikett | Guter Anfang | Good start (zurzeit nirgends sichtbar) |
 | Knöpfe | Webseite öffnen · Podcast öffnen · Dateien öffnen | Open website · Open podcast · Open Files |
@@ -58,7 +59,7 @@ Pfade relativ zu `ios/StillMoment/`.
 |-------|-------|--------|--------------|
 | `Domain/Models/BundledMeditation.swift` | Domain | Erweitern | Erkennt am Dateinamen, ob ein Eintrag eine der beiden mitgelieferten Aufnahmen ist |
 | `Domain/Models/LibraryContentState.swift` | Domain | Neu | Die drei Zustände, berechnet aus der Liste der Meditationen; sagt, ob Einleitungssatz, welche Wege, Suche und Hilfe-Knopf erscheinen |
-| `Domain/Models/LibraryPath.swift` | Domain | Neu | Die Wege „Ich suche Meditationen", „Ich habe schon Aufnahmen", „Still meditieren" und welche Hilfe-Seite ein Weg öffnet |
+| `Domain/Models/LibraryPath.swift` | Domain | Neu | Die Wege „Ich suche Meditationen", „Ich habe schon Aufnahmen" und welche Hilfe-Seite ein Weg öffnet |
 | `Domain/Models/ImportGuide.swift` | Domain | Neu | Die drei Anleitungen: Dateien, Webseite, Podcast |
 | `Domain/Models/MeditationSource.swift` | Domain | Erweitern | Jede Quelle nennt ihre Anleitung und ob sie „Guter Anfang" ist |
 | `Resources/MeditationSources/meditation_sources.json` | Ressource | Ändern | Deutsche Reihenfolge, Anleitung je Quelle, Etikett bei Melissa Gein, neuer Eintrag `ucla-mindful-de` |
@@ -89,7 +90,7 @@ Pfade relativ zu `ios/StillMoment/`.
 
 **Entfallende Kennungen:** `library.button.import.emptyState`, `library.button.findSources.emptyState`, `library.button.guide`, `library.guideSheet.*`.
 
-**Neue Kennungen:** `library.button.add` (jeder Zustand), `library.button.help`, `library.intro`, `library.path.find` / `.own` / `.silent`, `library.help.path.find` / `.own`, `library.help.hint.edit` / `.delete`, `library.recommendations.row.<id>`, `library.recommendations.language.<code>`, `library.addRecordings.files` / `.website` / `.podcast`, `library.guide.<files|website|podcast>.title`, `library.guide.open`, `library.guide.address`, `library.guide.podcast.note`.
+**Neue Kennungen:** `library.button.add` (jeder Zustand), `library.button.help`, `library.intro`, `library.path.find` / `.own`, `library.help.path.find` / `.own`, `library.help.hint.edit` / `.delete`, `library.recommendations.row.<id>`, `library.recommendations.language.<code>`, `library.addRecordings.files` / `.website` / `.podcast`, `library.guide.<files|website|podcast>.title`, `library.guide.open`, `library.guide.address`, `library.guide.podcast.note`.
 
 ## API-Recherche
 
@@ -133,19 +134,22 @@ Die Erkennung der Aufnahme sitzt in `BundledMeditation`, weil nur dieser Typ die
 | Meditation kommt an (`beginImport`), Bearbeiten aus der Liste | nur die Maske |
 | Datei kommt an und wird abgelehnt (schon da, nicht lesbar) | ohne Player |
 | „Hinzufügen", „Abbrechen" in der Maske | ohne Maske |
+| Anderer Tab | ohne Player |
 | Play in der Liste oder in den Suchtreffern | + Player |
 
 Die Regeln mit Inhalt sind pure Funktionen in `LibraryRoute` und dort getestet.
 
-**Player und ankommende Datei:** Der Player schließt sich nicht mehr selbst (`dismiss()`), wenn eine Datei ankommt; die Maske nimmt seinen Platz in derselben Zuweisung ein. Zwei Schritte kurz nacheinander verliert der Stapel: mit `dismiss()` verschwindet die Maske samt Datei, mit „leeren, dann Maske" bleibt auf iOS 26 eine leere Seite stehen. Wird die Datei abgelehnt, nimmt `StillMomentApp` den Player ohne Animation vom Stapel, weil im selben Moment die Meldung erscheint.
+**Player und ankommende Datei:** Der Player schließt sich nicht mehr selbst (`dismiss()`), wenn eine Datei ankommt; die Maske nimmt seinen Platz in derselben Zuweisung ein. Zwei Schritte kurz nacheinander verliert der Stapel: mit `dismiss()` verschwindet die Maske samt Datei, mit „leeren, dann Maske" bleibt auf iOS 26 eine leere Seite stehen. Wird die Datei abgelehnt, nimmt `StillMomentApp` den Player ohne Animation vom Stapel, weil im selben Moment die Meldung erscheint; konnte die Datei gar nicht übernommen werden, läuft die Meditation weiter und der Player bleibt (`InboxResult.audioImportFailed`, `endedMeditation`).
 
-`showingEditSheet` bleibt als Name erhalten und wird aus dem Stapel abgeleitet (lesen: liegt die Maske im Stapel; schreiben: Maske anfügen bzw. entfernen). `InboxHandler` (`isEditorOpen`), der Aufräumer beim Schließen der Maske in der View, der Blick von `StillMomentApp` auf wartende Einträge und die bestehenden Tests arbeiten damit unverändert.
+Der Player verlässt den Stapel über `closePlayer()` statt über `dismiss()`, das die gerade oberste Seite schlösse, auch eine eben geöffnete Maske.
+
+**Wann die Maske einer ankommenden Datei aufgehen darf**, sagt `canOpenArrivingFile`: Die Bibliothek ist auf dem Bildschirm, die letzte Maske ist ganz verschwunden, kein Import ist offen. Sonst bleibt die Seite schwarz (iOS 17) oder erscheint nicht.
+
+`showingEditSheet` bleibt als Name erhalten und wird aus dem Stapel abgeleitet (lesen: liegt die Maske im Stapel; schreiben: Maske anfügen bzw. entfernen). Der Aufräumer beim Schließen der Maske in der View und die bestehenden Tests arbeiten damit unverändert. `InboxHandler` und `StillMomentApp` fragen `hasOpenImport`, das auch eine Datei aus der Dateiauswahl und eine stehende Meldung kennt.
 
 **Dateiauswahl:** Das „+" öffnet sie nicht mehr direkt, ihr einziger Einstieg ist „Dateien öffnen". Das Blatt hängt deshalb an der Datei-Anleitung, der sichtbaren Seite, und nicht an der verdeckten Wurzel des Stapels. Die gewählte Datei geht an `importMeditation(from:)`; dessen `beginImport` ersetzt die Anleitung durch die Maske. Bei Abbruch ändert sich nichts.
 
-**Meldungen:** Die Fehlermeldung der Bibliothek (`errorMessage`) wandert von der Wurzelseite an den Stapel in `StillMomentApp`, neben die Meldungen des Teilens. Sonst bliebe ein Fehler beim Lesen einer gewählten Datei unter der Anleitung verborgen.
-
-**„Still meditieren"** schiebt nichts: die View ruft den Tab-Wechsel auf, den `StillMomentApp` ihr mitgibt.
+**Meldungen:** Die Fehlermeldung der Bibliothek (`errorMessage`) wandert von der Wurzelseite an die Wurzel der App in `StillMomentApp`, neben die Meldungen des Teilens. Sonst bliebe ein Fehler beim Lesen einer gewählten Datei unter der Anleitung verborgen. Nach einem gescheiterten Speichern erscheint sie, sobald die Maske verschwunden ist (`shownErrorMessage`): Früher gezeigt, hielte sie die Maske auf iOS 26 fest. Das Neuladen der Bibliothek löscht nur die eigene Meldung.
 
 ### 3. Eine Anleitung, eine View
 
@@ -167,7 +171,7 @@ Kennung ist die `id`, eindeutig über alle Sprachen: `ucla-mindful` (englisch, u
 
 Alle drei Wege (Dateiauswahl, Teilen aus dem Browser, Teilen aus Apple Podcasts) enden in `beginImport` und werden in `saveImportedMeditation` gespeichert. Dort setzt das ViewModel `highlightedMeditationId` und nimmt sie nach Ablauf der Dauer selbst zurück. Die Dauer ist ein Parameter des Initializers, damit Tests nicht warten. Die Zeit läuft im ViewModel und nicht an `onAppear` oder `.task` der View, deren Reihenfolge beim Zurückkehren aus der Maske nicht zugesichert ist.
 
-Die Hervorhebung endet außerdem, wenn die Meditation gelöscht wird oder eine weitere ankommt. Die View tönt die Zeile und rollt sie ohne Animation ins Bild. Weil die Ankunft die Seiten der Hilfe aus dem Stapel nimmt, liegt nach dem Speichern die Bibliothek oben.
+Die Hervorhebung endet außerdem, wenn die Meditation gelöscht wird oder eine weitere gespeichert ist; eine wartende Datei, deren Maske aufgeht, beendet sie nicht. Die View tönt die Zeile und rollt sie ohne Animation ins Bild. Weil die Ankunft die Seiten der Hilfe aus dem Stapel nimmt, liegt nach dem Speichern die Bibliothek oben.
 
 ### 6. Kein Kopf ohne Ausweg
 
@@ -188,11 +192,11 @@ Wechselt die Bibliothek durch Löschen in einen Zustand ohne Suche (leer oder nu
 
 - Gegeben: die Bibliothek enthält nur die deutsche mitgelieferte Aufnahme
   Wenn: die Bibliothek erscheint
-  Dann: über der Meditation steht der Einleitungssatz, darunter „So wächst deine Sammlung" mit den drei Wegen in der Reihenfolge des Tickets; Suche, Filter und Hilfe-Knopf fehlen, das „+" ist da
+  Dann: über der Meditation steht der Einleitungssatz, darunter „So wächst deine Sammlung" mit den zwei Wegen in der Reihenfolge des Tickets; Suche, Filter und Hilfe-Knopf fehlen, das „+" ist da
 - Gegeben: wie oben, aber die englische Aufnahme, oder Titel und Lehrer wurden geändert
   Dann: derselbe Zustand
 - Gegeben: die Bibliothek ist leer
-  Dann: „So wächst deine Sammlung" mit „Ich suche Meditationen" und „Ich habe schon Aufnahmen"; kein Einleitungssatz, kein „Still meditieren"
+  Dann: „So wächst deine Sammlung" mit „Ich suche Meditationen" und „Ich habe schon Aufnahmen"; kein Einleitungssatz
 - Gegeben: genau eine eigene Meditation, oder die mitgelieferte und eine weitere
   Dann: die gewohnte Liste mit Suche, Filter, Hilfe-Knopf und „+", ohne Satz und ohne Wege
 - Gegeben: die mitgelieferte und zwei eigene Meditationen
@@ -201,11 +205,8 @@ Wechselt die Bibliothek durch Löschen in einen Zustand ohne Suche (leer oder nu
 - Gegeben: wie oben, ein Dauer-Filter oder Suchtext ist gesetzt
   Wenn: die letzte eigene Meditation gelöscht wird
   Dann: Filter und Suchtext sind abgeräumt, die mitgelieferte Meditation ist sichtbar
-- Gegeben: nur die mitgelieferte Meditation
-  Wenn: „Still meditieren" getippt wird
-  Dann: der Timer-Tab ist gewählt
 
-Tests: `LibraryContentStateTests`, `BundledMeditationTests` (Domain); `GuidedMeditationsListViewModelTests` (Zustand nach Löschen, Abräumen); `BundledMeditationUITests` (erster Start zeigt Satz und drei Wege, „Still meditieren" führt zum Timer), `LibraryFlowUITests` (leere Bibliothek zeigt zwei Wege).
+Tests: `LibraryContentStateTests`, `BundledMeditationTests` (Domain); `GuidedMeditationsListViewModelTests` (Zustand nach Löschen, Abräumen); `BundledMeditationUITests` (erster Start zeigt Satz und zwei Wege), `LibraryFlowUITests` (leere Bibliothek zeigt zwei Wege).
 
 ### AK-6 bis AK-10: Ich suche Meditationen
 
@@ -264,7 +265,7 @@ Tests: `GuidedMeditationsListViewModelTests` („+" und Weg schieben „Aufnahme
 - Gegeben: die Hinweise
   Dann: sie zitieren die Beschriftungen der Wischaktionen „Bearbeiten" und „Löschen" wörtlich und sind nicht tippbar
 
-Tests: `LibraryContentStateTests` (Hilfe-Knopf nur in der eigenen Sammlung), `LibraryHelpWordingTests` (Zitate), `ScreenshotTests` (Hilfe-Knopf → Hilfe → Empfehlungen).
+Tests: `LibraryContentStateTests` (Hilfe-Knopf nur in der eigenen Sammlung), `LibraryHelpWordingTests` (Zitate), `ScreenshotTests` (Hilfe-Knopf → Hilfe → Empfehlungen), `LibraryFlowUITests` (Hilfe und „+" der gefüllten Bibliothek).
 
 ### AK-19: Hervorhebung
 
@@ -279,6 +280,9 @@ Tests: `LibraryContentStateTests` (Hilfe-Knopf nur in der eigenen Sammlung), `Li
 - Gegeben: eine hervorgehobene Meditation
   Wenn: eine zweite hinzugefügt wird
   Dann: nur die zweite ist hervorgehoben
+- Gegeben: ein Dauer-Filter ist gesetzt
+  Wenn: eine Meditation hinzugefügt wird
+  Dann: der Filter ist aufgehoben, die neue Meditation ist sichtbar und hervorgehoben; nach „Abbrechen" steht er noch
 - Wenn: die Maske abgebrochen wird, das Speichern scheitert oder eine vorhandene Meditation bearbeitet wird
   Dann: keine Hervorhebung
 - Gegeben: der erste Start
@@ -357,7 +361,7 @@ Fünf Etappen, jede endet mit grünem `make check` und `make test-unit-agent`:
 1. **Modell** — `BundledMeditation`-Erkennung, `LibraryContentState`, `LibraryPath`, `ImportGuide`, Quelle mit Anleitung und Etikett, Quellenliste (AK-5, AK-7, AK-8, Grundlage für AK-1 bis AK-4). Die Oberfläche bleibt unverändert.
 2. **Stapel** — `LibraryRoute`, `path` im ViewModel, Player und Maske als Einträge, `showingEditSheet` abgeleitet. Kein sichtbarer Unterschied; `make test-ui` und Handprüfung von Player und Maske (sichert AK-20).
 3. **Seiten** — Empfehlungen, Aufnahmen hinzufügen, Hilfe, die eine Anleitungs-View mit Dateiauswahl, Datei-Anleitung, Kopf mit Hilfe-Knopf und „+", Ankunft bei geschobenen Seiten, Fehlermeldung am Stapel (AK-6, AK-9 bis AK-18, AK-20). Der Leerzustand mit Bild bleibt in dieser Etappe stehen, seine beiden Knöpfe schieben bereits die neuen Seiten. Blätter, alte Views und Kästen entfallen.
-4. **Bibliothek** — Liste für alle drei Zustände, Einleitungssatz, Wege, „Still meditieren", Kopf je Zustand, Abräumen von Suche und Filter; Leerzustand und seine Schlüssel entfallen (AK-1 bis AK-4, AK-15 in jedem Zustand, AK-21).
+4. **Bibliothek** — Liste für alle drei Zustände, Einleitungssatz, Wege, Kopf je Zustand, Abräumen von Suche und Filter; Leerzustand und seine Schlüssel entfallen (AK-1 bis AK-4, AK-15 in jedem Zustand, AK-21).
 5. **Ankunft und Abschluss** — Hervorhebung (AK-19), Vorlesen (AK-22), UI- und Screenshot-Tests, Doku.
 
 ## Dokumentation

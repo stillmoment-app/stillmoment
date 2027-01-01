@@ -14,7 +14,11 @@ final class MockAudioMetadataService: AudioMetadataServiceProtocol {
     /// a "Test Artist / Test Title / 600s" fixture is returned.
     var fixedMetadata: AudioMetadata?
 
+    /// Runs while a file is being read
+    var duringExtraction: (@MainActor () async -> Void)?
+
     func extractMetadata(from url: URL) async throws -> AudioMetadata {
+        await self.duringExtraction?()
         if self.extractShouldThrow {
             throw AudioMetadataError.invalidAudioFile
         }

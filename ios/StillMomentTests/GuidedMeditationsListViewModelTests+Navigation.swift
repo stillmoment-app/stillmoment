@@ -81,12 +81,6 @@ extension GuidedMeditationsListViewModelTests {
         }
     }
 
-    func testMeditatingInSilenceOpensNoPage() {
-        self.sut.follow(.silent)
-
-        XCTAssertEqual(self.sut.path, [])
-    }
-
     func testTappingTwiceOpensAPageOnce() {
         self.sut.open(.addRecordings)
         self.sut.open(.addRecordings)
@@ -157,6 +151,36 @@ extension GuidedMeditationsListViewModelTests {
             // Then
             XCTAssertEqual(self.sut.path, [], "adds: \(adds)")
         }
+    }
+
+    /// Leaving the tab ends the session. A closed player that stayed on the stack would come back
+    /// together with the editor of an arriving file and take it away again.
+    func testAnotherTabClosesThePlayerButKeepsTheHelpPages() {
+        self.sut.openPlayer(for: self.makeLibraryMeditation())
+        self.sut.leaveTab()
+        XCTAssertEqual(self.sut.path, [])
+
+        self.sut.path = [.help, .recommendations]
+        self.sut.leaveTab()
+        XCTAssertEqual(self.sut.path, [.help, .recommendations])
+    }
+
+    /// An arriving file opens its editor only on a stack that can be seen.
+    func testAnotherTabTakesTheLibraryOffTheScreen() {
+        self.sut.isOnScreen = true
+        self.sut.leaveTab()
+        XCTAssertFalse(self.sut.isOnScreen)
+    }
+
+    func testAnotherTabEndsSearchAndFilter() async {
+        await self.loadLibrary([self.makeBundledMeditation(), self.makeLibraryMeditation()])
+        self.sut.searchQuery = "Abend"
+        self.sut.selectDurationFilter(.from5To15)
+
+        self.sut.leaveTab()
+
+        XCTAssertEqual(self.sut.searchQuery, "")
+        XCTAssertFalse(self.sut.isFilterActive)
     }
 
     // MARK: - Helpers (shared with the other extensions)

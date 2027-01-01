@@ -53,7 +53,7 @@ final class InboxHandlerImportFailureTests: XCTestCase {
             episodeResolver: MockPodcastEpisodeResolver(),
             fileManager: .default,
             inboxDirectoryURL: self.inboxDirectory,
-            isEditorOpen: InboxHandlerTests.noEditorOpen
+            hasOpenImportInLibrary: InboxHandlerTests.noEditorOpen
         )
     }
 
@@ -91,7 +91,7 @@ final class InboxHandlerImportFailureTests: XCTestCase {
         let result = await self.sut.processInbox()
 
         // Then
-        guard case let .audioImportFailed(error) = result else {
+        guard case let .audioImportFailed(error, endedMeditation: _) = result else {
             XCTFail("Expected .audioImportFailed for duplicate, got \(result)")
             return
         }
@@ -136,7 +136,7 @@ final class InboxHandlerImportFailureTests: XCTestCase {
         let result = await self.sut.processInbox()
 
         // Then
-        guard case let .audioImportFailed(error) = result else {
+        guard case let .audioImportFailed(error, endedMeditation: _) = result else {
             XCTFail("Expected .audioImportFailed for duplicate after download, got \(result)")
             return
         }

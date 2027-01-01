@@ -2,7 +2,7 @@
 //  LibraryPath.swift
 //  Still Moment
 //
-//  Domain - The ways a library offers to grow, or to meditate without it
+//  Domain - The ways a library offers to grow
 //
 
 import Foundation
@@ -13,15 +13,12 @@ enum LibraryPath: String, CaseIterable {
     case find
     /// "I already have recordings"
     case own
-    /// "Meditate in silence" — leads to the timer
-    case silent
 
-    /// The page the path opens on top of the library, `nil` if it leaves the library.
-    var route: LibraryRoute? {
+    /// The page the path opens on top of the library.
+    var route: LibraryRoute {
         switch self {
         case .find: .recommendations
         case .own: .addRecordings
-        case .silent: nil
         }
     }
 }

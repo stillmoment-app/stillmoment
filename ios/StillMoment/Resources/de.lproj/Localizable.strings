@@ -142,14 +142,12 @@
 "guided_meditations.edit" = "Bearbeiten";
 
 // Wege in die Sammlung (shared-152)
-"guided_meditations.intro" = "Deine private Sammlung mit Meditationen von Lehrenden, die dir gefallen. Ohne Abo, ohne Konto. Eine erste ist schon da.";
+"guided_meditations.intro" = "Deine private Sammlung mit Meditationen von Lehrenden, die dir gefallen. Du bringst sie selbst mit. Ohne Abo, ohne Konto. Eine liegt schon für dich bereit.";
 "guided_meditations.path.section" = "So wächst deine Sammlung";
 "guided_meditations.path.find.title" = "Ich suche Meditationen";
 "guided_meditations.path.find.subtitle" = "Empfehlungen für den Anfang";
 "guided_meditations.path.own.title" = "Ich habe schon Aufnahmen";
 "guided_meditations.path.own.subtitle" = "Auf dem Gerät, von einer Webseite, aus einem Podcast";
-"guided_meditations.path.silent.title" = "Still meditieren";
-"guided_meditations.path.silent.subtitle" = "Timer mit Gong, ganz ohne Aufnahme";
 
 "guided_meditations.addRecordings.title" = "Aufnahmen hinzufügen";
 "guided_meditations.addRecordings.question" = "Wo liegt deine Aufnahme?";
@@ -318,10 +316,10 @@
 "accessibility.library.add.hint" = "Zeigt, woher du eine Aufnahme hinzufügen kannst";
 "accessibility.library.overflow" = "Weitere Optionen";
 "accessibility.library.overflow.hint" = "Öffnet Menü mit Bearbeiten- und Löschen-Optionen";
+"accessibility.library.added" = "%@ hinzugefügt";
+"accessibility.library.play" = "Meditation starten";
 "accessibility.library.preview" = "Meditation vorhören";
-"accessibility.library.preview.hint" = "Gedrückt halten, um eine Vorschau dieser Meditation zu hören";
 "accessibility.library.stop" = "Vorschau stoppen";
-"accessibility.library.stop.hint" = "Stoppt die laufende Vorschau";
 "accessibility.library.preview.position" = "Vorhör-Position";
 "accessibility.sound.select.hint" = "Wählt diesen Sound aus und spielt eine Vorschau";
 "accessibility.gong.preview" = "%@ vorhören";
