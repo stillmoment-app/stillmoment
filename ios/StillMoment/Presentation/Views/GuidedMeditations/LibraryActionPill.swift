@@ -6,14 +6,15 @@
 //
 //  Sitzt rechts im Library-Header neben der Such-Pille. Enthaelt zwei Buttons
 //  ("i" fuer die Hilfe, "+" zum Hinzufuegen), visuell verbunden durch eine
-//  1pt-Trennlinie. Im aktiven Such-Zustand wird die Pille vom Header
+//  1pt-Trennlinie; ohne eigene Sammlung nur das "+". Im aktiven Such-Zustand wird die Pille vom Header
 //  ausgeblendet — ein "Abbrechen"-Button nimmt ihren Platz ein.
 //
 
 import SwiftUI
 
 struct LibraryActionPill: View {
-    let onHelp: () -> Void
+    /// `nil` leaves only the "+"
+    let onHelp: (() -> Void)?
     let onAdd: () -> Void
 
     @Environment(\.themeColors)
@@ -23,17 +24,19 @@ struct LibraryActionPill: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            self.iconButton(
-                systemName: "info.circle",
-                accessibilityLabel: "guided_meditations.help.title",
-                accessibilityHint: nil,
-                accessibilityIdentifier: "library.button.help",
-                action: self.onHelp
-            )
+            if let onHelp = self.onHelp {
+                self.iconButton(
+                    systemName: "info.circle",
+                    accessibilityLabel: "guided_meditations.help.title",
+                    accessibilityHint: nil,
+                    accessibilityIdentifier: "library.button.help",
+                    action: onHelp
+                )
 
-            Rectangle()
-                .fill(self.theme.divider)
-                .frame(width: 1, height: 18)
+                Rectangle()
+                    .fill(self.theme.divider)
+                    .frame(width: 1, height: 18)
+            }
 
             self.iconButton(
                 systemName: "plus",

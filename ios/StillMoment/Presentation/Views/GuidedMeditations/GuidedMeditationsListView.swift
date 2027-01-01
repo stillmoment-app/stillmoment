@@ -11,6 +11,7 @@ import SwiftUI
 ///
 /// Features:
 /// - List of meditations grouped by teacher
+/// - Intro and the ways on, as long as there is no collection of one's own
 /// - Ways to add recordings, and help
 /// - Swipe to delete
 /// - Navigation to player
@@ -20,10 +21,12 @@ struct GuidedMeditationsListView: View {
 
     init(
         viewModel: GuidedMeditationsListViewModel,
-        dependencies: AppDependencies
+        dependencies: AppDependencies,
+        onMeditateInSilence: @escaping () -> Void
     ) {
         _viewModel = StateObject(wrappedValue: viewModel)
         self.dependencies = dependencies
+        self.onMeditateInSilence = onMeditateInSilence
         _settings = State(initialValue: dependencies.guidedSettingsRepository.load())
     }
 
@@ -35,11 +38,7 @@ struct GuidedMeditationsListView: View {
             self.theme.backgroundGradient
                 .ignoresSafeArea()
 
-            if self.viewModel.meditations.isEmpty {
-                self.emptyStateView
-            } else {
-                self.searchableLibraryContent
-            }
+            self.searchableLibraryContent
 
             if self.viewModel.isMigrating {
                 self.migrationOverlay
@@ -51,14 +50,12 @@ struct GuidedMeditationsListView: View {
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            if !self.viewModel.meditations.isEmpty {
-                LibraryHeaderView(
-                    viewModel: self.viewModel,
-                    onAdd: { self.viewModel.open(.addRecordings) },
-                    onHelp: { self.viewModel.open(.help) },
-                    onSubmit: { self.viewModel.submitSearch() }
-                )
-            }
+            LibraryHeaderView(
+                viewModel: self.viewModel,
+                onAdd: { self.viewModel.open(.addRecordings) },
+                onHelp: { self.viewModel.open(.help) },
+                onSubmit: { self.viewModel.submitSearch() }
+            )
         }
         .toolbar(.hidden, for: .navigationBar)
         .onDisappear {
@@ -132,6 +129,7 @@ struct GuidedMeditationsListView: View {
     @State private var settings: GuidedMeditationSettings
 
     private let dependencies: AppDependencies
+    private let onMeditateInSilence: () -> Void
 
     /// Pending-Import-Flow: ViewModel berechnet Prefill, oeffnet Edit-Sheet — genau einmal,
     /// weil `takePendingImport()` das Signal dabei loescht.
@@ -183,6 +181,10 @@ struct GuidedMeditationsListView: View {
 
     private var meditationsList: some View {
         List {
+            if self.viewModel.contentState.showsIntro {
+                LibraryIntroSection()
+            }
+
             ForEach(self.viewModel.meditationsByTeacher(), id: \.teacher) { section in
                 Section {
                     ForEach(section.meditations) { meditation in
@@ -208,6 +210,13 @@ struct GuidedMeditationsListView: View {
                     Text(section.teacher)
                         .textStyle(.bodyItalic, color: \.interactive)
                         .textCase(nil)
+                }
+            }
+
+            LibraryPathsSection(state: self.viewModel.contentState) { path in
+                self.viewModel.follow(path)
+                if path == .silent {
+                    self.onMeditateInSilence()
                 }
             }
         }
@@ -297,73 +306,6 @@ private extension GuidedMeditationsListView {
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(self.theme.textPrimary.opacity(.opacityOverlay))
-    }
-
-    var emptyStateView: some View {
-        VStack(spacing: 0) {
-            self.waveformGlyph
-                .padding(.bottom, 32)
-
-            Text("guided_meditations.empty.title")
-                .textStyle(.screenTitle, color: \.textPrimary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 280)
-                .padding(.bottom, 14)
-
-            Text("guided_meditations.empty.message")
-                .textStyle(.caption, color: \.textSecondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 300)
-                .padding(.bottom, 36)
-
-            Button {
-                self.viewModel.open(.addRecordings)
-            } label: {
-                Label("guided_meditations.import", systemImage: "plus")
-            }
-            .warmPrimaryButton()
-            .accessibilityHint("accessibility.library.import.hint")
-            .accessibilityIdentifier("library.button.import.emptyState")
-
-            Button {
-                self.viewModel.follow(.find)
-            } label: {
-                Text("guided_meditations.empty.findSources")
-                    .textStyle(.caption, color: \.interactive)
-                    .underline(true, color: self.theme.interactive.opacity(.opacitySecondary))
-                    .padding(.vertical, 8)
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 44)
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 14)
-            .accessibilityIdentifier("library.button.findSources.emptyState")
-        }
-        .padding(.horizontal, 36)
-        .padding(.top, 80)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    }
-
-    var waveformGlyph: some View {
-        ZStack {
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [
-                            self.theme.interactive.opacity(0.18),
-                            self.theme.interactive.opacity(0)
-                        ],
-                        center: .center,
-                        startRadius: 0,
-                        endRadius: 60
-                    )
-                )
-                .frame(width: 120, height: 120)
-            Image(systemName: "waveform")
-                .font(.system(size: 64, weight: .regular))
-                .foregroundColor(self.theme.interactive)
-                .accessibilityHidden(true)
-        }
     }
 }
 

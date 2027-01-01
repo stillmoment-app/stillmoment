@@ -24,7 +24,7 @@ private func previewLibrary(meditations: [GuidedMeditation]) -> some View {
         transcriptProvider: PreviewMeditationTranscriptProvider()
     )
     return NavigationStack {
-        GuidedMeditationsListView(viewModel: viewModel, dependencies: dependencies)
+        GuidedMeditationsListView(viewModel: viewModel, dependencies: dependencies) {}
     }
     .environmentObject(FileOpenHandler(
         meditationService: service,

@@ -7,7 +7,8 @@
 //  Sitzt via `.safeAreaInset(edge: .top)` ueber dem Library-Inhalt und bleibt
 //  beim Scrollen sichtbar. Links eine Such-Pille (TextField + Lupe + Clear-X),
 //  rechts entweder die Aktion-Pille (Hilfe/+, im Idle) oder ein "Abbrechen"-Button
-//  (im aktiven Such-Fokus). Der `@FocusState` propagiert direkt an
+//  (im aktiven Such-Fokus). Ohne eigene Sammlung bleibt nur das "+" (shared-152). Der `@FocusState` propagiert direkt
+//  an
 //  `viewModel.isSearching` und ersetzt die alte `.searchable()`-Bridge.
 //
 
@@ -28,19 +29,25 @@ struct LibraryHeaderView: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack(spacing: 10) {
-                self.searchPill
+                if self.showsSearchAndHelp {
+                    self.searchPill
+                } else {
+                    Spacer()
+                }
 
-                if self.searchFocused {
+                if self.searchFocused, self.showsSearchAndHelp {
                     self.cancelButton
                         .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 } else {
-                    LibraryActionPill(onHelp: self.onHelp, onAdd: self.onAdd)
+                    LibraryActionPill(onHelp: self.showsSearchAndHelp ? self.onHelp : nil, onAdd: self.onAdd)
                         .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 }
             }
             .padding(.horizontal, 22)
 
-            self.durationFilterArea
+            if self.showsSearchAndHelp {
+                self.durationFilterArea
+            }
         }
         .padding(.top, 12)
         .padding(.bottom, 8)
@@ -53,6 +60,10 @@ struct LibraryHeaderView: View {
                 self.searchFocused = false
             }
         }
+    }
+
+    private var showsSearchAndHelp: Bool {
+        self.viewModel.contentState.showsSearchAndHelp
     }
 
     /// Volle Stufenzeile im Ruhezustand, im Suchmodus nur noch der gesetzte Filter

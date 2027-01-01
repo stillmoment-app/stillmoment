@@ -5,7 +5,6 @@
 
 // MARK: - Main Screen
 
-
 // MARK: - Common UI Elements
 
 "common.error" = "Fehler";
@@ -26,7 +25,6 @@
 
 // MARK: - State Messages
 
-
 // MARK: - Settings
 
 "settings.backgroundAudio.volume" = "Lautstärke";
@@ -38,7 +36,6 @@
 "settings.intervalMode.repeating" = "Regelmäßig";
 "settings.intervalMode.afterStart" = "Nach Start";
 "settings.intervalMode.beforeEnd" = "Vor Ende";
-
 
 // MARK: - Gong Sound Names
 "gong.temple-bell" = "Tempelglocke";
@@ -108,7 +105,6 @@
 
 // MARK: - Accessibility
 
-
 // MARK: - Settings Hint (Onboarding)
 
 "accessibility.startMeditation" = "Meditation starten";
@@ -143,19 +139,17 @@
 // MARK: - Guided Meditations
 
 "guided_meditations.add" = "Meditation hinzufügen";
-"guided_meditations.import" = "Meditation hinzufügen";
 "guided_meditations.edit" = "Bearbeiten";
 
-"guided_meditations.empty.title" = "Dein persönlicher Meditationsraum";
-"guided_meditations.empty.message" = "Hole dir Meditationen von Lehrenden, die dir gefallen, in deine persönliche Sammlung.";
-"guided_meditations.empty.findSources" = "Wo finde ich Meditationen?";
-
 // Wege in die Sammlung (shared-152)
+"guided_meditations.intro" = "Deine private Sammlung mit Meditationen von Lehrenden, die dir gefallen. Ohne Abo, ohne Konto. Eine erste ist schon da.";
 "guided_meditations.path.section" = "So wächst deine Sammlung";
 "guided_meditations.path.find.title" = "Ich suche Meditationen";
 "guided_meditations.path.find.subtitle" = "Empfehlungen für den Anfang";
 "guided_meditations.path.own.title" = "Ich habe schon Aufnahmen";
 "guided_meditations.path.own.subtitle" = "Auf dem Gerät, von einer Webseite, aus einem Podcast";
+"guided_meditations.path.silent.title" = "Still meditieren";
+"guided_meditations.path.silent.subtitle" = "Timer mit Gong, ganz ohne Aufnahme";
 
 "guided_meditations.addRecordings.title" = "Aufnahmen hinzufügen";
 "guided_meditations.addRecordings.question" = "Wo liegt deine Aufnahme?";
@@ -321,9 +315,7 @@
 "guided_meditations.player.completion.headline" = "Danke, dass du dir diese Zeit geschenkt hast.";
 "completion.button.done" = "Fertig";
 
-
 "accessibility.library.add.hint" = "Zeigt, woher du eine Aufnahme hinzufügen kannst";
-"accessibility.library.import.hint" = "Öffnet die Dateiauswahl zum Hinzufügen deiner ersten geführten Meditation";
 "accessibility.library.overflow" = "Weitere Optionen";
 "accessibility.library.overflow.hint" = "Öffnet Menü mit Bearbeiten- und Löschen-Optionen";
 "accessibility.library.preview" = "Meditation vorhören";

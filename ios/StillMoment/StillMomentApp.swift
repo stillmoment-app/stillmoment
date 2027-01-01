@@ -134,7 +134,9 @@ struct StillMomentApp: App {
                             GuidedMeditationsListView(
                                 viewModel: self.guidedListViewModel,
                                 dependencies: self.dependencies
-                            )
+                            ) {
+                                self.selectedTab = AppTab.timer.rawValue
+                            }
                         }
                         // On the stack, so the message also shows above a page of the library
                         .alert(

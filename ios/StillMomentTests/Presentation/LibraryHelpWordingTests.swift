@@ -203,6 +203,10 @@ final class LibraryHelpWordingTests: XCTestCase {
             "path.find.subtitle": "Empfehlungen für den Anfang",
             "path.own.title": "Ich habe schon Aufnahmen",
             "path.own.subtitle": "Auf dem Gerät, von einer Webseite, aus einem Podcast",
+            "path.silent.title": "Still meditieren",
+            "path.silent.subtitle": "Timer mit Gong, ganz ohne Aufnahme",
+            "intro": "Deine private Sammlung mit Meditationen von Lehrenden, die dir gefallen. "
+                + "Ohne Abo, ohne Konto. Eine erste ist schon da.",
             "recommendations.title": "Empfehlungen",
             "recommendations.intro": "Gute Meditationen gibt es frei verfügbar auf Webseiten und in Podcasts. "
                 + "Ein paar Empfehlungen findest du unten. "
@@ -290,12 +294,8 @@ final class LibraryHelpWordingTests: XCTestCase {
         let german = try self.appTexts(language: "de")
         let english = try self.appTexts(language: "en")
 
-        // „+" im Kopf der Bibliothek
         XCTAssertEqual(german["guided_meditations.add"], "Meditation hinzufügen")
         XCTAssertEqual(english["guided_meditations.add"], "Add meditation")
-        // Knopf in der leeren Bibliothek
-        XCTAssertEqual(german["guided_meditations.import"], "Meditation hinzufügen")
-        XCTAssertEqual(english["guided_meditations.import"], "Add meditation")
     }
 
     func testConfirmButtonAfterSharingSaysAdd() throws {
@@ -303,19 +303,6 @@ final class LibraryHelpWordingTests: XCTestCase {
 
         XCTAssertEqual(try self.appTexts(language: "de")[key], "Hinzufügen")
         XCTAssertEqual(try self.appTexts(language: "en")[key], "Add")
-    }
-
-    func testEmptyLibraryInvitesToBuildACollection() throws {
-        let key = "guided_meditations.empty.message"
-
-        XCTAssertEqual(
-            try self.appTexts(language: "de")[key],
-            "Hole dir Meditationen von Lehrenden, die dir gefallen, in deine persönliche Sammlung."
-        )
-        XCTAssertEqual(
-            try self.appTexts(language: "en")[key],
-            "Bring meditations from your favorite teachers and build a collection that's truly yours."
-        )
     }
 
     // MARK: Private

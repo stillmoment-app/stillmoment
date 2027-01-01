@@ -71,7 +71,18 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     // MARK: - Published Properties
 
     @Published var meditations: [GuidedMeditation] = [] {
-        didSet { self.updateSearchHits() }
+        didSet {
+            self.updateSearchHits()
+            // Without search and filter in the header, neither may keep hiding meditations.
+            if !self.contentState.showsSearchAndHelp {
+                self.resetSearchAndFilter()
+            }
+        }
+    }
+
+    /// What the library shows follows from its content alone.
+    var contentState: LibraryContentState {
+        LibraryContentState(meditations: self.meditations)
     }
 
     @Published var isLoading = false

@@ -5,7 +5,6 @@
 
 // MARK: - Main Screen
 
-
 // MARK: - Common UI Elements
 
 "common.error" = "Error";
@@ -26,7 +25,6 @@
 
 // MARK: - State Messages
 
-
 // MARK: - Settings
 
 "settings.backgroundAudio.volume" = "Volume";
@@ -38,7 +36,6 @@
 "settings.intervalMode.repeating" = "Regular";
 "settings.intervalMode.afterStart" = "After Start";
 "settings.intervalMode.beforeEnd" = "Before End";
-
 
 // MARK: - Gong Sound Names
 "gong.temple-bell" = "Temple Bell";
@@ -108,7 +105,6 @@
 
 // MARK: - Accessibility
 
-
 // MARK: - Settings Hint (Onboarding)
 
 "accessibility.startMeditation" = "Start meditation";
@@ -143,19 +139,17 @@
 // MARK: - Guided Meditations
 
 "guided_meditations.add" = "Add meditation";
-"guided_meditations.import" = "Add meditation";
 "guided_meditations.edit" = "Edit";
 
-"guided_meditations.empty.title" = "Your Personal Meditation Space";
-"guided_meditations.empty.message" = "Bring meditations from your favorite teachers and build a collection that's truly yours.";
-"guided_meditations.empty.findSources" = "Where can I find meditations?";
-
 // Ways into the collection (shared-152)
+"guided_meditations.intro" = "Your private collection of meditations from teachers you like. No subscription, no account. A first one is already here.";
 "guided_meditations.path.section" = "How your collection grows";
 "guided_meditations.path.find.title" = "I'm looking for meditations";
 "guided_meditations.path.find.subtitle" = "Recommendations to get started";
 "guided_meditations.path.own.title" = "I already have recordings";
 "guided_meditations.path.own.subtitle" = "On your device, from a website, from a podcast";
+"guided_meditations.path.silent.title" = "Meditate in silence";
+"guided_meditations.path.silent.subtitle" = "Timer with a gong, no recording needed";
 
 "guided_meditations.addRecordings.title" = "Add recordings";
 "guided_meditations.addRecordings.question" = "Where is your recording?";
@@ -321,9 +315,7 @@
 "guided_meditations.player.completion.headline" = "Thank you for giving yourself this time.";
 "completion.button.done" = "Done";
 
-
 "accessibility.library.add.hint" = "Shows where you can add a recording from";
-"accessibility.library.import.hint" = "Opens file picker to add your first guided meditation";
 "accessibility.library.overflow" = "More options";
 "accessibility.library.overflow.hint" = "Opens menu with edit and delete options";
 "accessibility.library.preview" = "Preview meditation";
