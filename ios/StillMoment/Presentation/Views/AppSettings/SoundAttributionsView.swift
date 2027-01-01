@@ -18,6 +18,11 @@ struct SoundAttributionsView: View {
     @Environment(\.themeColors)
     private var theme
 
+    /// The recording in the language the app shows now
+    private let bundledMeditation = BundledMeditation.recording(
+        appLocalization: Bundle.main.preferredLocalizations.first
+    )
+
     var body: some View {
         ZStack {
             self.theme.backgroundGradient
@@ -94,22 +99,17 @@ struct SoundAttributionsView: View {
 
     private var bundledMeditationSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 4) {
-                self.bundledMeditationCredit
-                self.bundledMeditationLink(
-                    title: "app.settings.soundAttributions.bundledMeditation.license",
-                    address: "app.settings.soundAttributions.bundledMeditation.license.url",
-                    accessibilityLabel: "accessibility.appSettings.soundAttributions.bundledMeditation.license"
-                )
-                .accessibilityIdentifier("soundAttributions.bundledMeditation.license")
-                self.bundledMeditationLink(
-                    title: "app.settings.soundAttributions.bundledMeditation.source",
-                    address: "app.settings.soundAttributions.bundledMeditation.source.url",
-                    accessibilityLabel: "accessibility.appSettings.soundAttributions.bundledMeditation.source"
-                )
-                .accessibilityIdentifier("soundAttributions.bundledMeditation.source")
-            }
-            .cardRowBackground()
+            self.bundledMeditationCredit
+            self.linkRow(
+                "app.settings.soundAttributions.bundledMeditation.license",
+                url: self.bundledMeditation.licenseURL,
+                identifier: "soundAttributions.bundledMeditation.license"
+            )
+            self.linkRow(
+                "app.settings.soundAttributions.bundledMeditation.source",
+                url: self.bundledMeditation.sourceURL,
+                identifier: "soundAttributions.bundledMeditation.source"
+            )
         } header: {
             Text("app.settings.soundAttributions.bundledMeditation.header", bundle: .main)
                 .textStyle(.section, color: \.sectionHeading)
@@ -119,35 +119,32 @@ struct SoundAttributionsView: View {
 
     private var bundledMeditationCredit: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(BundledMeditation.recording(appLocalization: Bundle.main.preferredLocalizations.first).title)
+            Text(verbatim: self.bundledMeditation.title)
                 .textStyle(.body, color: \.textPrimary)
-            Text("app.settings.soundAttributions.bundledMeditation.author", bundle: .main)
+            Text(verbatim: self.bundledMeditation.teacher)
                 .textStyle(.caption, color: \.textSecondary)
             Text("app.settings.soundAttributions.bundledMeditation.copyright", bundle: .main)
                 .textStyle(.caption, color: \.textSecondary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("soundAttributions.bundledMeditation.credit")
+        .cardRowBackground()
     }
 
     // MARK: - Row Helper
 
-    /// The parameters are localization keys.
     @ViewBuilder
-    private func bundledMeditationLink(title: String, address: String, accessibilityLabel: String) -> some View {
-        if let url = URL(string: NSLocalizedString(address, comment: "")) {
+    private func linkRow(_ title: LocalizedStringKey, url: URL?, identifier: String) -> some View {
+        if let url {
             Link(destination: url) {
-                Text(NSLocalizedString(title, comment: ""))
+                Text(title, bundle: .main)
                     .textStyle(.body, color: \.interactive)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
             }
-            // Two links share one row: without this style a tap on the row would open both
-            .buttonStyle(.borderless)
-            .accessibilityLabel(NSLocalizedString(accessibilityLabel, comment: ""))
+            .accessibilityIdentifier(identifier)
             .accessibilityHint(
                 NSLocalizedString("accessibility.appSettings.soundAttributions.bundledMeditation.hint", comment: "")
             )
+            .cardRowBackground()
         }
     }
 

@@ -254,6 +254,20 @@ final class BundledMeditationDeliveryTests: XCTestCase {
         XCTAssertEqual(try self.launchApp().loadMeditations().map(\.teacher), ["UCLA Mindful"])
     }
 
+    func testAppEndingBeforeTheDecisionIsRememberedDoesNotAddASecondMeditation() throws {
+        // Given: the meditation was stored, but the app ended before it remembered the decision
+        let before = try self.launchApp().loadMeditations()
+        self.storage.userDefaults.removeObject(forKey: BundledMeditationDelivery.markerKey)
+
+        // When / Then
+        XCTAssertEqual(try self.launchApp().loadMeditations(), before)
+        XCTAssertEqual(before.count, 1)
+
+        // When / Then: this start remembered it, so even a cleared library stays empty
+        try self.deleteAll(in: self.library())
+        XCTAssertEqual(try self.launchApp().loadMeditations(), [])
+    }
+
     func testUnreadableLibraryIsLeftAlone() {
         // Given
         let unreadable = Data("not a library".utf8)

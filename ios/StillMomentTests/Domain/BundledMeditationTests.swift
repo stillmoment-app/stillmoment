@@ -31,6 +31,29 @@ final class BundledMeditationTests: XCTestCase {
         }
     }
 
+    // MARK: - Attribution
+
+    func testLicenseLinkLeadsToTheLicenseInTheLanguageOfTheApp() {
+        let addresses = ["de", "en"].map {
+            BundledMeditation.recording(appLocalization: $0).licenseURL?.absoluteString
+        }
+
+        XCTAssertEqual(addresses, [
+            "https://creativecommons.org/licenses/by-nc-nd/4.0/deed.de",
+            "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+        ])
+    }
+
+    func testSourceLinkLeadsToTheMeditationsOfUCLAMindful() {
+        for localization in ["de", "en"] {
+            XCTAssertEqual(
+                BundledMeditation.recording(appLocalization: localization).sourceURL?.absoluteString,
+                "https://www.uclahealth.org/uclamindful/guided-meditations",
+                localization
+            )
+        }
+    }
+
     // MARK: - Once per installation
 
     func testAnEmptyLibraryGetsTheMeditationOnce() {

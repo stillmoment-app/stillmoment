@@ -106,7 +106,7 @@ final class BundledMeditationUITests: XCTestCase {
 
         let license = self.app.descendants(matching: .any)["soundAttributions.bundledMeditation.license"]
         XCTAssertTrue(license.isHittable, file: file, line: line)
-        XCTAssertEqual(license.label, "License CC BY-NC-ND 4.0", file: file, line: line)
+        XCTAssertEqual(license.label, "License: CC BY-NC-ND 4.0", file: file, line: line)
 
         let source = self.app.descendants(matching: .any)["soundAttributions.bundledMeditation.source"]
         XCTAssertTrue(source.isHittable, file: file, line: line)
