@@ -132,8 +132,8 @@ final class LibraryHelpWordingTests: XCTestCase {
                 intro: "Is the recording already on your iPhone? Then you can pick it directly.",
                 steps: [
                     Step(
-                        title: "Tap “+” in the library",
-                        body: "Tap “+” at the top right. The Files app opens automatically."
+                        title: "Tap “Add meditation”",
+                        body: "In Still Moment, tap “Add meditation” or “+” at the top right. The Files app opens."
                     ),
                     Step(
                         title: "Pick a recording",
@@ -149,18 +149,24 @@ final class LibraryHelpWordingTests: XCTestCase {
 
     func testLastStepOfEachGuideNamesTheConfirmButton() throws {
         let buttonKey = GuidedMeditationEditSheetMode.importMode.saveButtonKey
-        let quotationMarks = ["de": ("„", "“"), "en": ("“", "”")]
 
         for language in self.languages {
-            let button = try XCTUnwrap(self.appTexts(language: language)[buttonKey])
-            let (opening, closing) = try XCTUnwrap(quotationMarks[language])
+            let button = try self.quotedAppText(buttonKey, language: language)
             for name in self.guideNames {
                 let lastStep = try XCTUnwrap(self.guide(name, language: language).steps.last)
-                XCTAssertTrue(
-                    lastStep.body.contains(opening + button + closing),
-                    "\(language), \(name): \(lastStep.body)"
-                )
+                XCTAssertTrue(lastStep.body.contains(button), "\(language), \(name): \(lastStep.body)")
             }
+        }
+    }
+
+    // MARK: - Schritt 1 der Datei-Anleitung und die leere Sammlung
+
+    func testFirstStepOfFilesGuideNamesTheButtonOfTheEmptyCollection() throws {
+        for language in self.languages {
+            let button = try self.quotedAppText("guided_meditations.import", language: language)
+            let firstStep = try XCTUnwrap(self.guide("files", language: language).steps.first)
+            XCTAssertTrue(firstStep.title.contains(button), "\(language): \(firstStep.title)")
+            XCTAssertTrue(firstStep.body.contains(button), "\(language): \(firstStep.body)")
         }
     }
 
@@ -183,19 +189,41 @@ final class LibraryHelpWordingTests: XCTestCase {
             let appTexts = try self.appTexts(language: language).filter { key, _ in
                 !self.prefixesOutsideTheLibrary.contains { key.hasPrefix($0) }
             }
-            self.assertPlainLanguage(appTexts, source: "App (\(language))")
-            try self.assertPlainLanguage(
-                self.shareExtensionTexts(language: language),
+            self.assertNoText(in: appTexts, contains: self.technicalWords, source: "App (\(language))")
+            try self.assertNoText(
+                in: self.shareExtensionTexts(language: language),
+                contains: self.technicalWords,
                 source: "Share Extension (\(language))"
             )
         }
 
         let sources = MeditationSourceRepository(bundle: .main).catalog().sourcesByLanguage.values.flatMap { $0 }
-        self.assertPlainLanguage(
-            Dictionary(uniqueKeysWithValues: sources.map { ($0.id, $0.description) }),
+        self.assertNoText(
+            in: Dictionary(uniqueKeysWithValues: sources.map { ($0.id, $0.description) }),
+            contains: self.technicalWords,
             source: "Quellenkatalog"
         )
     }
+
+    // MARK: - „Sammlung" statt „Bibliothek"
+
+    func testTextsCallTheLibraryACollection() throws {
+        let words = ["bibliothek", "library"]
+        for language in self.languages {
+            try self.assertNoText(
+                in: self.appTexts(language: language),
+                contains: words,
+                source: "App (\(language))"
+            )
+            try self.assertNoText(
+                in: self.shareExtensionTexts(language: language),
+                contains: words,
+                source: "Share Extension (\(language))"
+            )
+        }
+    }
+
+    // MARK: - Knoepfe
 
     func testAddButtonIsReadAsAddMeditation() throws {
         let german = try self.appTexts(language: "de")
@@ -246,8 +274,10 @@ final class LibraryHelpWordingTests: XCTestCase {
     private let guideNames = ["browser", "files", "podcasts"]
 
     /// Schluss jeder Anleitung: was in der Maske nach dem Teilen oder der Dateiauswahl zu tun ist.
-    private let germanEnding = "Passe die Angaben an, wenn du willst, und tippe auf „Hinzufügen“."
-    private let englishEnding = "Adjust the details if you like, then tap “Add”."
+    private let germanEnding = "Prüfe die Angaben und tippe auf „Hinzufügen“."
+    private let englishEnding = "Check the details, then tap “Add”."
+
+    private let technicalWords = ["import", "browser"]
 
     /// Texte, die nicht zum Weg einer Meditation in die Bibliothek gehoeren.
     private let prefixesOutsideTheLibrary = [
@@ -267,6 +297,12 @@ final class LibraryHelpWordingTests: XCTestCase {
             intro: text("intro"),
             steps: (1...3).map { try Step(title: text("step\($0).title"), body: text("step\($0).body")) }
         )
+    }
+
+    /// Text der App, wie ihn die Anleitungen zitieren: in den Anfuehrungszeichen der Sprache.
+    private func quotedAppText(_ key: String, language: String) throws -> String {
+        let text = try XCTUnwrap(self.appTexts(language: language)[key], "\(language): \(key)")
+        return language == "de" ? "„\(text)“" : "“\(text)”"
     }
 
     private func appTexts(language: String) throws -> [String: String] {
@@ -299,10 +335,10 @@ final class LibraryHelpWordingTests: XCTestCase {
         return texts
     }
 
-    private func assertPlainLanguage(_ texts: [String: String], source: String) {
+    private func assertNoText(in texts: [String: String], contains words: [String], source: String) {
         XCTAssertFalse(texts.isEmpty, "\(source): keine Texte geprueft")
         for (key, text) in texts {
-            for word in ["import", "browser"] {
+            for word in words {
                 XCTAssertFalse(text.localizedCaseInsensitiveContains(word), "\(source), \(key): \(text)")
             }
         }

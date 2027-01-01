@@ -158,7 +158,7 @@
 "guided_meditations.guide.banner.browser.title" = "How to get a meditation from a website";
 "guided_meditations.guide.banner.browser.subtitle" = "Touch and hold link → Share → Still Moment.";
 "guided_meditations.guide.banner.files.title" = "How to get a meditation from your files";
-"guided_meditations.guide.banner.files.subtitle" = "Tap “+” → Pick a recording.";
+"guided_meditations.guide.banner.files.subtitle" = "“Add meditation” → Pick a recording.";
 
 "guided_meditations.guide.howto.eyebrow" = "How-to";
 "guided_meditations.guide.howto.stepCount" = "Step %d of 3";
@@ -170,16 +170,16 @@
 "guided_meditations.guide.howto.browser.step2.title" = "Choose Still Moment";
 "guided_meditations.guide.howto.browser.step2.body" = "Tap Still Moment, then tap “Done”.";
 "guided_meditations.guide.howto.browser.step3.title" = "Back to Still Moment";
-"guided_meditations.guide.howto.browser.step3.body" = "Open Still Moment. Adjust the details if you like, then tap “Add”.";
+"guided_meditations.guide.howto.browser.step3.body" = "Open Still Moment. Check the details, then tap “Add”.";
 
 "guided_meditations.guide.howto.files.title" = "How to get a meditation from your files";
 "guided_meditations.guide.howto.files.intro" = "Is the recording already on your iPhone? Then you can pick it directly.";
-"guided_meditations.guide.howto.files.step1.title" = "Tap “+” in the library";
-"guided_meditations.guide.howto.files.step1.body" = "Tap “+” at the top right. The Files app opens automatically.";
+"guided_meditations.guide.howto.files.step1.title" = "Tap “Add meditation”";
+"guided_meditations.guide.howto.files.step1.body" = "In Still Moment, tap “Add meditation” or “+” at the top right. The Files app opens.";
 "guided_meditations.guide.howto.files.step2.title" = "Pick a recording";
 "guided_meditations.guide.howto.files.step2.body" = "Find the recording, for example in the Downloads folder, and tap it.";
 "guided_meditations.guide.howto.files.step3.title" = "Done";
-"guided_meditations.guide.howto.files.step3.body" = "Adjust the details if you like, then tap “Add”.";
+"guided_meditations.guide.howto.files.step3.body" = "Check the details, then tap “Add”.";
 
 // Content Guide - Apple Podcasts how-to (shared-133)
 "guided_meditations.guide.banner.podcasts.title" = "How to get a meditation from a podcast";
@@ -191,10 +191,10 @@
 "guided_meditations.guide.howto.podcasts.step2.title" = "Share the episode";
 "guided_meditations.guide.howto.podcasts.step2.body" = "Open the episode and tap the share icon. Tap Still Moment, then tap “Done”.";
 "guided_meditations.guide.howto.podcasts.step3.title" = "Back to Still Moment";
-"guided_meditations.guide.howto.podcasts.step3.body" = "Open Still Moment. Adjust the details if you like, then tap “Add”.";
+"guided_meditations.guide.howto.podcasts.step3.body" = "Open Still Moment. Check the details, then tap “Add”.";
 "guided_meditations.guide.howto.podcasts.note" = "You can only add single episodes, not whole podcasts.";
 
-"guided_meditations.migration.title" = "Updating Library";
+"guided_meditations.migration.title" = "Updating Your Collection";
 "guided_meditations.migration.message" = "Your meditations are being updated. This may take a moment.";
 
 "guided_meditations.delete.title" = "Delete Meditation";
@@ -321,7 +321,7 @@
 "library.search.history.clear" = "Clear";
 
 "accessibility.library.search.history.entry" = "Search again: %@";
-"accessibility.library.search.field" = "Search library";
+"accessibility.library.search.field" = "Search collection";
 "accessibility.library.search.clear" = "Clear input";
 "accessibility.library.search.cancel" = "Cancel search";
 "accessibility.library.search.spokenText" = "Spoken text: %@";
@@ -359,8 +359,8 @@
 "error.fileOpenImportFailed" = "The file could not be added";
 "error.timerSoundFailed" = "A sound could not be played";
 "error.alreadyImported.title" = "Already there";
-"error.alreadyImported" = "This recording is already in your library";
-"error.alreadyImported.withInfo" = "This recording is already in your library · %1$@ – %2$@";
+"error.alreadyImported" = "This recording is already in your collection";
+"error.alreadyImported.withInfo" = "This recording is already in your collection · %1$@ – %2$@";
 
 // MARK: - Praxis
 

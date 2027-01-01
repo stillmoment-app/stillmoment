@@ -8,7 +8,7 @@
 
 // Bestaetigung nach erfolgreichem Teilen
 "share.confirmation.title" = "Fast geschafft";
-"share.confirmation.message" = "Öffne Still Moment, um die Aufnahme in deine Bibliothek zu übernehmen.";
+"share.confirmation.message" = "Öffne Still Moment, um die Aufnahme in deine Sammlung zu holen.";
 
 // Nicht unterstuetztes Dateiformat
 "share.unsupportedFormat.title" = "Dieses Dateiformat wird nicht unterstützt";

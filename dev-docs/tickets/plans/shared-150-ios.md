@@ -31,13 +31,13 @@ AK-Nummern (Reihenfolge wie im Ticket):
   eigene Klänge des Timers (`custom.audio.*`, `praxis.*`) und die Einstellungen (`accessibility.appSettings.*`).
 - **Englisch** folgt für dieselben Schlüssel demselben Muster: „add" statt „import", kein „browser". Die englischen
   Quellenbeschreibungen bleiben.
-- **„Sammlung" / „collection"** steht in neuen Texten und in Texten, die dieses Ticket ohnehin umformuliert. Andere
-  Texte behalten „Bibliothek" / „library"; der Tab heißt weiter „Meditationen". Das Glossar behält den Fachbegriff
-  Bibliothek.
+- **„Sammlung" / „collection"** steht in allen Texten der App und der Share Extension, sichtbar oder vorgelesen;
+  „Bibliothek" / „library" kommt dort nicht vor. Der Tab heißt weiter „Meditationen". Das Glossar behält den
+  Fachbegriff Bibliothek.
 - **Anleitung für Dateien:** Der Canvas setzt in Schritt 1 einen Knopf „Dateien öffnen" unten in der Anleitung voraus.
-  Den gibt es heute nicht (`HowToImportFilesView` zeigt nur Kopf, Einleitung und drei Schritte). Schritt 1 behält
-  deshalb den heutigen Text („+" tippen). Titel, Einleitung, Schritt 2 und Schritt 3 kommen aus dem Canvas; sie
-  passen zum heutigen Ablauf.
+  Den gibt es heute nicht (`HowToImportFilesView` zeigt nur Kopf, Einleitung und drei Schritte). Schritt 1 nennt
+  deshalb die Knöpfe der Ansicht: „Meditation hinzufügen" in der leeren Sammlung, „+" oben rechts, sobald sie
+  Meditationen enthält. Titel, Einleitung und Schritt 2 kommen aus dem Canvas; sie passen zum heutigen Ablauf.
 - **Schlüssel und Typnamen bleiben** (`guided_meditations.import`, `ImportPrefill`, `HowToImport…View`,
   Accessibility-Identifier wie `library.button.import.emptyState`). Kommentare in Code und `.strings` sind keine
   Nutzertexte und bleiben.
@@ -79,13 +79,17 @@ Nur Schlüssel mit geändertem Wert. „–" heißt: Wert bleibt.
 | `guided_meditations.import.action` | Hinzufügen | Add |
 | `accessibility.library.add.hint` | Öffnet die Dateiauswahl zum Hinzufügen einer geführten Meditation | Opens file picker to add a guided meditation |
 | `accessibility.library.import.hint` | Öffnet die Dateiauswahl zum Hinzufügen deiner ersten geführten Meditation | Opens file picker to add your first guided meditation |
+| `guided_meditations.migration.title` | Sammlung wird aktualisiert | Updating Your Collection |
+| `accessibility.library.search.field` | Sammlung durchsuchen | Search collection |
 
-**Banner in „Wo finde ich Meditationen?"** (Titel wie die Anleitung, Untertitel bleiben)
+**Banner in „Wo finde ich Meditationen?"** (Titel wie die Anleitung)
 
 | Schlüssel | DE neu | EN neu |
 |-----------|--------|--------|
 | `…guide.banner.browser.title` | So holst du eine Meditation von einer Webseite | How to get a meditation from a website |
+| `…guide.banner.browser.subtitle` | Link gedrückt halten → Teilen → Still Moment. | – |
 | `…guide.banner.files.title` | So holst du eine Meditation aus deinen Dateien | How to get a meditation from your files |
+| `…guide.banner.files.subtitle` | „Meditation hinzufügen“ → Aufnahme wählen. | “Add meditation” → Pick a recording. |
 | `…guide.banner.podcasts.title` | So holst du eine Meditation aus einem Podcast | How to get a meditation from a podcast |
 
 **Anleitung für Webseiten** (`guided_meditations.guide.howto.browser.*`)
@@ -99,7 +103,7 @@ Nur Schlüssel mit geändertem Wert. „–" heißt: Wert bleibt.
 | `step2.title` | Still Moment wählen | Choose Still Moment |
 | `step2.body` | Tippe auf Still Moment und dann auf „Fertig“. | Tap Still Moment, then tap “Done”. |
 | `step3.title` | Zurück zu Still Moment | Back to Still Moment |
-| `step3.body` | Öffne Still Moment. Passe die Angaben an, wenn du willst, und tippe auf „Hinzufügen“. | Open Still Moment. Adjust the details if you like, then tap “Add”. |
+| `step3.body` | Öffne Still Moment. Prüfe die Angaben und tippe auf „Hinzufügen“. | Open Still Moment. Check the details, then tap “Add”. |
 
 **Anleitung für Podcasts** (`guided_meditations.guide.howto.podcasts.*`)
 
@@ -112,7 +116,7 @@ Nur Schlüssel mit geändertem Wert. „–" heißt: Wert bleibt.
 | `step2.title` | – (Folge teilen) | – (Share the episode) |
 | `step2.body` | Öffne die Folge und tippe auf das Teilen-Symbol. Tippe auf Still Moment und dann auf „Fertig“. | Open the episode and tap the share icon. Tap Still Moment, then tap “Done”. |
 | `step3.title` | Zurück zu Still Moment | Back to Still Moment |
-| `step3.body` | Öffne Still Moment. Passe die Angaben an, wenn du willst, und tippe auf „Hinzufügen“. | Open Still Moment. Adjust the details if you like, then tap “Add”. |
+| `step3.body` | Öffne Still Moment. Prüfe die Angaben und tippe auf „Hinzufügen“. | Open Still Moment. Check the details, then tap “Add”. |
 | `note` | Du kannst nur einzelne Folgen hinzufügen, keine ganzen Podcasts. | – (You can only add single episodes, not whole podcasts.) |
 
 **Anleitung für Dateien** (`guided_meditations.guide.howto.files.*`)
@@ -121,12 +125,12 @@ Nur Schlüssel mit geändertem Wert. „–" heißt: Wert bleibt.
 |-----------|--------|--------|
 | `title` | So holst du eine Meditation aus deinen Dateien | How to get a meditation from your files |
 | `intro` | Die Aufnahme liegt schon auf deinem iPhone? Dann wählst du sie direkt aus. | Is the recording already on your iPhone? Then you can pick it directly. |
-| `step1.title` | – („+“ in der Bibliothek tippen) | – (Tap “+” in the library) |
-| `step1.body` | – (Tippe oben rechts auf „+“. Die Dateien-App öffnet sich automatisch.) | – (Tap “+” at the top right. The Files app opens automatically.) |
+| `step1.title` | „Meditation hinzufügen“ tippen | Tap “Add meditation” |
+| `step1.body` | Tippe in Still Moment auf „Meditation hinzufügen“ oder oben rechts auf „+“. Die Dateien-App öffnet sich. | In Still Moment, tap “Add meditation” or “+” at the top right. The Files app opens. |
 | `step2.title` | – (Aufnahme wählen) | – (Pick a recording) |
 | `step2.body` | Suche die Aufnahme, zum Beispiel im Ordner „Downloads“, und tippe sie an. | Find the recording, for example in the Downloads folder, and tap it. |
 | `step3.title` | Fertig | Done |
-| `step3.body` | Passe die Angaben an, wenn du willst, und tippe auf „Hinzufügen“. | Adjust the details if you like, then tap “Add”. |
+| `step3.body` | Prüfe die Angaben und tippe auf „Hinzufügen“. | Check the details, then tap “Add”. |
 
 **Fehlermeldungen**
 
@@ -134,6 +138,8 @@ Nur Schlüssel mit geändertem Wert. „–" heißt: Wert bleibt.
 |-----------|--------|--------|
 | `error.importFailed` | Meditation konnte nicht hinzugefügt werden | The meditation could not be added |
 | `error.fileOpenImportFailed` | Die Datei konnte nicht hinzugefügt werden | The file could not be added |
+| `error.alreadyImported` | Diese Aufnahme ist schon in deiner Sammlung | This recording is already in your collection |
+| `error.alreadyImported.withInfo` | Diese Aufnahme ist schon in deiner Sammlung · %1$@ – %2$@ | This recording is already in your collection · %1$@ – %2$@ |
 | `share.error.title` | Hinzufügen fehlgeschlagen | Adding Failed |
 | `share.error.message` | Die Datei konnte nicht hinzugefügt werden. | The file could not be added. |
 | `share.download.error.episode_unavailable.message` | – (Diese Folge kann leider nicht übernommen werden.) | Unfortunately, this episode can't be added. |
@@ -142,6 +148,7 @@ Nur Schlüssel mit geändertem Wert. „–" heißt: Wert bleibt.
 
 | Schlüssel | DE neu | EN neu |
 |-----------|--------|--------|
+| `share.confirmation.message` | Öffne Still Moment, um die Aufnahme in deine Sammlung zu holen. | Open Still Moment to add the recording to your collection. |
 | `share.unsupportedFormat.message` | Nur MP3- und M4A-Dateien können hinzugefügt werden. | Only MP3 and M4A files can be added. |
 | `share.error.title` | Hinzufügen fehlgeschlagen | Adding Failed |
 | `share.error.message` | Die Datei konnte nicht hinzugefügt werden. | The file could not be added. |
@@ -220,14 +227,18 @@ Ganzes verglichen: Titel, Einleitung, drei Schritt-Titel, drei Schritt-Texte in 
 
 - Gegeben: die App auf Deutsch
   Wenn: die Anleitung für Dateien erscheint
-  Dann: sie heißt „So holst du eine Meditation aus deinen Dateien" und ihr letzter Schritt endet mit „Passe die Angaben
-  an, wenn du willst, und tippe auf „Hinzufügen“."
+  Dann: sie heißt „So holst du eine Meditation aus deinen Dateien" und ihr letzter Schritt endet mit „Prüfe die Angaben
+  und tippe auf „Hinzufügen“."
   → `testGermanFilesGuideHasAgreedTitleAndEnding`
 
 - Gegeben: „Wo finde ich Meditationen?" ist offen
   Wenn: die drei Banner erscheinen
   Dann: jedes Banner trägt den Titel seiner Anleitung, deutsch und englisch
   → `testEachBannerCarriesTheTitleOfItsGuide`
+
+- Gegeben: die Anleitung für Dateien, deutsch oder englisch
+  Dann: Schritt 1 nennt den Knopf der leeren Sammlung (`guided_meditations.import`)
+  → `testFirstStepOfFilesGuideNamesTheButtonOfTheEmptyCollection`
 
 ### AK-4: Quellenbeschreibungen
 
@@ -256,6 +267,14 @@ Ganzes verglichen: Titel, Einleitung, drei Schritt-Titel, drei Schritt-Texte in 
   `GuidedMeditationEditSheetMode.importMode.saveButtonKey`
   → `testConfirmButtonAfterSharingSaysAdd`
 
+- Gegeben: alle Texte der App und der Share Extension, deutsch und englisch
+  Dann: keiner enthält „Bibliothek" oder „library"
+  → `testTextsCallTheLibraryACollection`
+
+- Gegeben: die leere Sammlung
+  Dann: ihr Text lädt dazu ein, sich eine Sammlung aufzubauen
+  → `testEmptyLibraryInvitesToBuildACollection`
+
 ### AK-6: Englische Anleitungen
 
 - Gegeben: die App auf Englisch
@@ -275,7 +294,8 @@ bestehenden Tests `FileOpenHandlerImportFlowTests.testImportFile_validMP3_publis
 
 Die Meditation liegt erst in der Bibliothek, wenn der Knopf „Hinzufügen" getippt ist; Schließen verwirft sie
 (`testImportMeditationOpensSheetButLeavesLibraryEmpty`, `testCancelImportLeavesLibraryEmptyAndClearsPending`).
-Schritt 3 nennt deshalb diesen Knopf.
+Der Knopf ist gesperrt, solange Lehrer oder Name leer sind (`EditSheetState.isValid`). Schritt 3 sagt deshalb „Prüfe
+die Angaben" und nennt diesen Knopf.
 
 - Gegeben: eine der drei Anleitungen, deutsch oder englisch
   Dann: Schritt 3 nennt die Beschriftung des Knopfs, der die Maske bestätigt
@@ -326,7 +346,7 @@ Banner-Titel sind länger und brechen um. Nach der Textänderung einmal ausführ
 |--------|------------|
 | Längere Banner-Titel schieben das Podcast-Banner aus dem sichtbaren Bereich | Screenshot-Test 13 ausführen; Ergebnis am Bild prüfen |
 | Die Extension-Tabelle ist im Test-Host nicht auffindbar | Das Paket liegt im gebauten App-Bundle unter `PlugIns/` mit `de.lproj` und `en.lproj`; scheitert der Zugriff, bricht der Test mit klarer Meldung ab, statt still nichts zu prüfen |
-| `validate-localization.sh` meldet ungleiche Schlüssel oder Platzhalter | Es ändern sich nur Werte ohne Platzhalter; `make check` bestätigt es |
+| `validate-localization.sh` meldet ungleiche Schlüssel oder Platzhalter | Die Platzhalter in `error.alreadyImported.withInfo` bleiben unverändert; `make check` bestätigt es |
 
 ## Offene Fragen
 

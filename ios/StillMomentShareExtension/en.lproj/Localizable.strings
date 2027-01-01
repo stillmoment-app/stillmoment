@@ -8,7 +8,7 @@
 
 // Confirmation after sharing successfully
 "share.confirmation.title" = "Almost there";
-"share.confirmation.message" = "Open Still Moment to add the recording to your library.";
+"share.confirmation.message" = "Open Still Moment to add the recording to your collection.";
 
 // Unsupported file format
 "share.unsupportedFormat.title" = "This file format is not supported";
