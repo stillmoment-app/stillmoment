@@ -138,11 +138,11 @@
 // MARK: - Guided Meditations
 
 "guided_meditations.add" = "Meditation hinzufügen";
-"guided_meditations.import" = "Meditation importieren";
+"guided_meditations.import" = "Meditation hinzufügen";
 "guided_meditations.edit" = "Bearbeiten";
 
 "guided_meditations.empty.title" = "Dein persönlicher Meditationsraum";
-"guided_meditations.empty.message" = "Importiere Meditationen von deinen Lieblingslehrern und erstelle so deine persönliche Bibliothek.";
+"guided_meditations.empty.message" = "Hole dir Meditationen von Lehrenden, die dir gefallen, in deine persönliche Sammlung.";
 "guided_meditations.empty.findSources" = "Wo finde ich Meditationen?";
 
 "guided_meditations.guide.title" = "Wo finde ich Meditationen?";
@@ -155,46 +155,46 @@
 "guided_meditations.guide.info" = "Inhalts-Guide";
 
 // Content Guide - Import-Banner und Anleitungen (shared-039b)
-"guided_meditations.guide.banner.browser.title" = "So importierst du aus dem Browser";
-"guided_meditations.guide.banner.browser.subtitle" = "Link lange tippen → Teilen → Still Moment.";
-"guided_meditations.guide.banner.files.title" = "So importierst du aus deinen Dateien";
-"guided_meditations.guide.banner.files.subtitle" = "„+“ tippen → Aufnahme wählen.";
+"guided_meditations.guide.banner.browser.title" = "So holst du eine Meditation von einer Webseite";
+"guided_meditations.guide.banner.browser.subtitle" = "Link gedrückt halten → Teilen → Still Moment.";
+"guided_meditations.guide.banner.files.title" = "So holst du eine Meditation aus deinen Dateien";
+"guided_meditations.guide.banner.files.subtitle" = "„Meditation hinzufügen“ → Aufnahme wählen.";
 
 "guided_meditations.guide.howto.eyebrow" = "Anleitung";
 "guided_meditations.guide.howto.stepCount" = "Schritt %d von 3";
 
-"guided_meditations.guide.howto.browser.title" = "So importierst du aus dem Browser";
-"guided_meditations.guide.howto.browser.intro" = "Auf vielen Webseiten kannst du eine Meditation direkt zu Still Moment senden — du musst sie vorher nicht herunterladen.";
-"guided_meditations.guide.howto.browser.step1.title" = "Im Browser teilen";
-"guided_meditations.guide.howto.browser.step1.body" = "Tippe lange auf den Link zur Aufnahme, bis sich ein Menü öffnet. Wähle „Teilen…“.";
-"guided_meditations.guide.howto.browser.step2.title" = "Still Moment auswählen";
-"guided_meditations.guide.howto.browser.step2.body" = "Wähle Still Moment aus den vorgeschlagenen Apps und tippe in der kurzen Bestätigung auf „Fertig“.";
-"guided_meditations.guide.howto.browser.step3.title" = "In der App fertigstellen";
-"guided_meditations.guide.howto.browser.step3.body" = "Öffne Still Moment. Der Import beginnt automatisch — passe die Angaben an, wenn du möchtest.";
+"guided_meditations.guide.howto.browser.title" = "So holst du eine Meditation von einer Webseite";
+"guided_meditations.guide.howto.browser.intro" = "Du musst nichts herunterladen. Du schickst die Aufnahme direkt von der Webseite an Still Moment.";
+"guided_meditations.guide.howto.browser.step1.title" = "Aufnahme gedrückt halten";
+"guided_meditations.guide.howto.browser.step1.body" = "Halte den Finger auf dem Link zur Aufnahme, bis ein Menü erscheint. Tippe auf „Teilen…“.";
+"guided_meditations.guide.howto.browser.step2.title" = "Still Moment wählen";
+"guided_meditations.guide.howto.browser.step2.body" = "Tippe auf Still Moment und dann auf „Fertig“.";
+"guided_meditations.guide.howto.browser.step3.title" = "Zurück zu Still Moment";
+"guided_meditations.guide.howto.browser.step3.body" = "Öffne Still Moment. Prüfe die Angaben und tippe auf „Hinzufügen“.";
 
-"guided_meditations.guide.howto.files.title" = "So importierst du aus deinen Dateien";
-"guided_meditations.guide.howto.files.intro" = "Wenn die Aufnahme schon auf deinem Gerät liegt, kannst du sie direkt aus der Bibliothek hinzufügen.";
-"guided_meditations.guide.howto.files.step1.title" = "„+“ in der Bibliothek tippen";
-"guided_meditations.guide.howto.files.step1.body" = "Tippe oben rechts auf „+“. Die Dateien-App öffnet sich automatisch.";
+"guided_meditations.guide.howto.files.title" = "So holst du eine Meditation aus deinen Dateien";
+"guided_meditations.guide.howto.files.intro" = "Die Aufnahme liegt schon auf deinem iPhone? Dann wählst du sie direkt aus.";
+"guided_meditations.guide.howto.files.step1.title" = "„Meditation hinzufügen“ tippen";
+"guided_meditations.guide.howto.files.step1.body" = "Tippe in Still Moment auf „Meditation hinzufügen“ oder oben rechts auf „+“. Die Dateien-App öffnet sich.";
 "guided_meditations.guide.howto.files.step2.title" = "Aufnahme wählen";
-"guided_meditations.guide.howto.files.step2.body" = "Suche die Aufnahme, z.B. im Downloads-Ordner, und tippe sie an.";
-"guided_meditations.guide.howto.files.step3.title" = "Fertigstellen";
-"guided_meditations.guide.howto.files.step3.body" = "Der Import beginnt automatisch — passe die Angaben an, wenn du möchtest.";
+"guided_meditations.guide.howto.files.step2.body" = "Suche die Aufnahme, zum Beispiel im Ordner „Downloads“, und tippe sie an.";
+"guided_meditations.guide.howto.files.step3.title" = "Fertig";
+"guided_meditations.guide.howto.files.step3.body" = "Prüfe die Angaben und tippe auf „Hinzufügen“.";
 
 // Content Guide - Anleitung Apple Podcasts (shared-133)
-"guided_meditations.guide.banner.podcasts.title" = "So importierst du aus Apple Podcasts";
+"guided_meditations.guide.banner.podcasts.title" = "So holst du eine Meditation aus einem Podcast";
 "guided_meditations.guide.banner.podcasts.subtitle" = "Folge → Teilen → Still Moment.";
-"guided_meditations.guide.howto.podcasts.title" = "So importierst du aus Apple Podcasts";
-"guided_meditations.guide.howto.podcasts.intro" = "Viele Lehrer:innen veröffentlichen ihre Meditationen als Podcast. So übernimmst du eine Folge in deine Bibliothek.";
+"guided_meditations.guide.howto.podcasts.title" = "So holst du eine Meditation aus einem Podcast";
+"guided_meditations.guide.howto.podcasts.intro" = "Viele Lehrende veröffentlichen ihre Meditationen als Podcast. Eine einzelne Folge kannst du in deine Sammlung holen.";
 "guided_meditations.guide.howto.podcasts.step1.title" = "Folge suchen";
 "guided_meditations.guide.howto.podcasts.step1.body" = "Öffne die App „Podcasts“ und suche die Folge, die du hören möchtest.";
 "guided_meditations.guide.howto.podcasts.step2.title" = "Folge teilen";
-"guided_meditations.guide.howto.podcasts.step2.body" = "Öffne die Folge und tippe auf das Teilen-Symbol. Wähle Still Moment und tippe in der kurzen Bestätigung auf „Fertig“.";
-"guided_meditations.guide.howto.podcasts.step3.title" = "In der App fertigstellen";
-"guided_meditations.guide.howto.podcasts.step3.body" = "Öffne Still Moment. Die Folge wird geladen — passe die Angaben an, wenn du möchtest.";
-"guided_meditations.guide.howto.podcasts.note" = "Du kannst nur einzelne Folgen übernehmen, keine ganzen Podcasts.";
+"guided_meditations.guide.howto.podcasts.step2.body" = "Öffne die Folge und tippe auf das Teilen-Symbol. Tippe auf Still Moment und dann auf „Fertig“.";
+"guided_meditations.guide.howto.podcasts.step3.title" = "Zurück zu Still Moment";
+"guided_meditations.guide.howto.podcasts.step3.body" = "Öffne Still Moment. Prüfe die Angaben und tippe auf „Hinzufügen“.";
+"guided_meditations.guide.howto.podcasts.note" = "Du kannst nur einzelne Folgen hinzufügen, keine ganzen Podcasts.";
 
-"guided_meditations.migration.title" = "Bibliothek wird aktualisiert";
+"guided_meditations.migration.title" = "Sammlung wird aktualisiert";
 "guided_meditations.migration.message" = "Deine Meditationen werden aktualisiert. Das kann einen Moment dauern.";
 
 "guided_meditations.delete.title" = "Meditation löschen";
@@ -265,7 +265,7 @@
 "trim_editor.a11y.edgeChip.start" = "Anfangspunkt bei %@ anzeigen";
 "trim_editor.a11y.edgeChip.end" = "Endpunkt bei %@ anzeigen";
 
-"guided_meditations.import.action" = "Importieren";
+"guided_meditations.import.action" = "Hinzufügen";
 
 "guided_meditations.player.teacher" = "Lehrer";
 "guided_meditations.player.title" = "Meditationstitel";
@@ -298,8 +298,8 @@
 "completion.button.done" = "Fertig";
 
 
-"accessibility.library.add.hint" = "Öffnet die Dateiauswahl zum Importieren einer geführten Meditation";
-"accessibility.library.import.hint" = "Öffnet die Dateiauswahl zum Importieren deiner ersten geführten Meditation";
+"accessibility.library.add.hint" = "Öffnet die Dateiauswahl zum Hinzufügen einer geführten Meditation";
+"accessibility.library.import.hint" = "Öffnet die Dateiauswahl zum Hinzufügen deiner ersten geführten Meditation";
 "accessibility.library.overflow" = "Weitere Optionen";
 "accessibility.library.overflow.hint" = "Öffnet Menü mit Bearbeiten- und Löschen-Optionen";
 "accessibility.library.preview" = "Meditation vorhören";
@@ -321,7 +321,7 @@
 "library.search.history.clear" = "Leeren";
 
 "accessibility.library.search.history.entry" = "Erneut suchen: %@";
-"accessibility.library.search.field" = "Bibliothek durchsuchen";
+"accessibility.library.search.field" = "Sammlung durchsuchen";
 "accessibility.library.search.clear" = "Eingabe löschen";
 "accessibility.library.search.cancel" = "Suche abbrechen";
 "accessibility.library.search.spokenText" = "Gesprochener Text: %@";
@@ -352,15 +352,15 @@
 "error.playbackFailed" = "Wiedergabefehler";
 "error.seekFailed" = "Fehler beim Spulen";
 "error.meditationsLoadFailed" = "Meditationen konnten nicht geladen werden";
-"error.importFailed" = "Meditation konnte nicht importiert werden";
+"error.importFailed" = "Meditation konnte nicht hinzugefügt werden";
 "error.deleteFailed" = "Meditation konnte nicht gelöscht werden";
 "error.updateFailed" = "Meditation konnte nicht aktualisiert werden";
 "error.unsupportedFormat" = "Dieses Dateiformat wird nicht unterstützt";
-"error.fileOpenImportFailed" = "Die Datei konnte nicht importiert werden";
+"error.fileOpenImportFailed" = "Die Datei konnte nicht hinzugefügt werden";
 "error.timerSoundFailed" = "Ein Klang konnte nicht abgespielt werden";
 "error.alreadyImported.title" = "Schon da";
-"error.alreadyImported" = "Diese Aufnahme ist schon in deiner Bibliothek";
-"error.alreadyImported.withInfo" = "Diese Aufnahme ist schon in deiner Bibliothek · %1$@ – %2$@";
+"error.alreadyImported" = "Diese Aufnahme ist schon in deiner Sammlung";
+"error.alreadyImported.withInfo" = "Diese Aufnahme ist schon in deiner Sammlung · %1$@ – %2$@";
 
 // MARK: - Praxis
 
@@ -435,8 +435,8 @@
 
 // MARK: - Share Extension (shared-046)
 
-"share.error.title" = "Import fehlgeschlagen";
-"share.error.message" = "Die Datei konnte nicht für den Import vorbereitet werden.";
+"share.error.title" = "Hinzufügen fehlgeschlagen";
+"share.error.message" = "Die Datei konnte nicht hinzugefügt werden.";
 
 "share.download.loading" = "Meditation wird geladen…";
 "share.download.body" = "Einen Moment, wir holen die Aufnahme zu dir.";

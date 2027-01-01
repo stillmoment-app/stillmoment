@@ -8,19 +8,19 @@
 
 // Confirmation after sharing successfully
 "share.confirmation.title" = "Almost there";
-"share.confirmation.message" = "Open Still Moment to add the recording to your library.";
+"share.confirmation.message" = "Open Still Moment to add the recording to your collection.";
 
 // Unsupported file format
 "share.unsupportedFormat.title" = "This file format is not supported";
-"share.unsupportedFormat.message" = "Only MP3 and M4A files can be imported.";
+"share.unsupportedFormat.message" = "Only MP3 and M4A files can be added.";
 
 // Link that is not a web address
 "share.noLink.title" = "No link found";
 "share.noLink.message" = "We couldn’t find a link in the shared content.";
 
 // Unreadable or missing content
-"share.error.title" = "Import Failed";
-"share.error.message" = "The file could not be prepared for import.";
+"share.error.title" = "Adding Failed";
+"share.error.message" = "The file could not be added.";
 
 // Button that ends sharing
 "share.button.done" = "Done";
