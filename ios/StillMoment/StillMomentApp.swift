@@ -99,7 +99,7 @@ struct StillMomentApp: App {
         Self.deliverBundledMeditation(dependencies: dependencies, userDefaults: storage.userDefaults)
 
         _timerViewModel = StateObject(wrappedValue: dependencies.makeTimerViewModel())
-        let guidedListViewModel = dependencies.makeGuidedListViewModel()
+        let guidedListViewModel = Self.makeLibrary(dependencies: dependencies, startTab: _selectedTab.wrappedValue)
         _guidedListViewModel = StateObject(wrappedValue: guidedListViewModel)
 
         let fileOpenHandler = dependencies.makeFileOpenHandler()
@@ -199,7 +199,9 @@ struct StillMomentApp: App {
             // in den Player laesst ihn bestehen, weil `GuidedMeditationsListView.onDisappear`
             // ihn bewusst nicht anfasst.
             .onChange(of: self.selectedTab) { newTab in
-                if newTab != AppTab.library.rawValue {
+                if newTab == AppTab.library.rawValue {
+                    self.guidedListViewModel.enterTab()
+                } else {
                     self.guidedListViewModel.leaveTab()
                 }
             }
@@ -230,7 +232,7 @@ struct StillMomentApp: App {
                 isPresented: .constant(self.guidedListViewModel.shownErrorMessage != nil)
             ) {
                 Button(NSLocalizedString("common.ok", comment: "")) {
-                    self.guidedListViewModel.errorMessage = nil
+                    self.guidedListViewModel.dismissError()
                 }
             } message: {
                 if let error = self.guidedListViewModel.shownErrorMessage {
@@ -375,6 +377,19 @@ struct StillMomentApp: App {
 
     private static var startsWithEmptyLibrary: Bool {
         ProcessInfo.processInfo.arguments.contains(self.emptyLibraryArgument)
+    }
+
+    /// The library, told if the app starts in its tab: `onChange(of: selectedTab)` only reports
+    /// later changes.
+    private static func makeLibrary(
+        dependencies: AppDependencies,
+        startTab: String
+    ) -> GuidedMeditationsListViewModel {
+        let library = dependencies.makeGuidedListViewModel()
+        if startTab == AppTab.library.rawValue {
+            library.enterTab()
+        }
+        return library
     }
 
     /// Puts the meditation that ships with the app into an empty library, once per installation.

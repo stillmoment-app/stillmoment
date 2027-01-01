@@ -167,9 +167,24 @@ extension GuidedMeditationsListViewModelTests {
 
     /// An arriving file opens its editor only on a stack that can be seen.
     func testAnotherTabTakesTheLibraryOffTheScreen() {
-        self.sut.isOnScreen = true
+        self.showLibrary()
+        XCTAssertTrue(self.sut.isOnScreen)
+
+        self.sut.openPlayer(for: self.makeLibraryMeditation())
         self.sut.leaveTab()
+        self.sut.pageAppeared() // The list below the closed player, still in the hidden tab
         XCTAssertFalse(self.sut.isOnScreen)
+    }
+
+    func testTheLibraryIsOnScreenOnlyOnceItsTabIsSelectedAndAPageHasAppeared() {
+        self.showLibrary()
+        self.sut.leaveTab()
+
+        self.sut.enterTab()
+        XCTAssertFalse(self.sut.isOnScreen, "The tab is selected, its stack has yet to appear")
+
+        self.sut.pageAppeared()
+        XCTAssertTrue(self.sut.isOnScreen)
     }
 
     func testAnotherTabEndsSearchAndFilter() async {
@@ -185,8 +200,17 @@ extension GuidedMeditationsListViewModelTests {
 
     // MARK: - Helpers (shared with the other extensions)
 
-    func makeLibraryMeditation(fileName: String = "own.mp3", name: String = "Meditation") -> GuidedMeditation {
-        GuidedMeditation(localFilePath: fileName, fileName: fileName, duration: 600, teacher: "Teacher", name: name)
+    func showLibrary() {
+        self.sut.enterTab()
+        self.sut.pageAppeared()
+    }
+
+    func makeLibraryMeditation(
+        fileName: String = "own.mp3",
+        name: String = "Meditation",
+        teacher: String = "Teacher"
+    ) -> GuidedMeditation {
+        GuidedMeditation(localFilePath: fileName, fileName: fileName, duration: 600, teacher: teacher, name: name)
     }
 
     /// A recording shared from the browser or Apple Podcasts, as the library takes it over.

@@ -88,22 +88,26 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     }
 
     @Published var isLoading = false
-    /// Whether the library's tab is shown, whatever page lies on top. Each page reports that it
-    /// appears, since the library below does not appear then.
-    @Published var isOnScreen = false
+    /// Whether the library's tab is selected, whatever page lies on top
+    @Published var isTabSelected = false
+    /// Whether the library or a page on top of it has appeared since the tab was last left
+    @Published var hasPageAppeared = false
+    /// Whether the library was read from storage at least once, successfully or not
+    @Published private(set) var hasLoaded = false
     /// Whether the editor is still to be seen; it outlasts `showingEditSheet` by the way back
     @Published var isEditorOnScreen = false
     /// A file from the document picker is being read; its editor opens next
     @Published var isImportingFile = false
     @Published var isMigrating = false
-    @Published var errorMessage: String?
+    @Published var libraryError: LibraryError?
     /// The pages on top of the library. Changed in `GuidedMeditationsListViewModel+Navigation.swift`
     /// and by the navigation stack itself when the user goes back.
     @Published var path: [LibraryRoute] = []
     @Published var meditationToEdit: GuidedMeditation?
     @Published var previewingMeditationId: UUID?
-    /// The meditation that was just added. Changed in `GuidedMeditationsListViewModel+Highlight.swift`.
-    @Published var highlightedMeditationId: UUID?
+    /// The meditation that was just added, as long as it is highlighted.
+    /// Changed in `GuidedMeditationsListViewModel+Highlight.swift`.
+    @Published var arrival: Arrival?
 
     /// Aktuelle Wiedergabeposition der laufenden Vorhoer-Wiedergabe in Sekunden.
     /// Wird vom AudioService gefuettert, Ruecksetzung auf 0 bei Stop.
@@ -256,22 +260,21 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     /// Performs the actual load operation
     private func performLoad() async {
         self.isLoading = true
-        defer { self.isLoading = false }
-        let loadFailedMessage = NSLocalizedString(
-            "error.meditationsLoadFailed",
-            comment: "Failed to load meditations"
-        )
+        defer {
+            self.isLoading = false
+            self.hasLoaded = true
+        }
 
         do {
             self.meditations = try self.meditationService.loadMeditations()
             // Only the own message: the library also reloads right after an import has failed
-            if self.errorMessage == loadFailedMessage {
-                self.errorMessage = nil
+            if self.libraryError == .loadFailed {
+                self.libraryError = nil
             }
             Logger.guidedMeditation.info("Loaded \(self.meditations.count) meditations")
         } catch {
             Logger.guidedMeditation.error("Failed to load meditations", error: error)
-            self.errorMessage = loadFailedMessage
+            self.libraryError = .loadFailed
         }
     }
 
@@ -338,7 +341,7 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             )
         } catch {
             Logger.guidedMeditation.error("Failed to persist imported meditation", error: error)
-            self.errorMessage = NSLocalizedString("error.importFailed", comment: "Failed to import meditation")
+            self.libraryError = .importFailed
         }
     }
 
@@ -359,7 +362,7 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             Logger.guidedMeditation.info("Deleted meditation", metadata: ["id": meditation.id.uuidString])
         } catch {
             Logger.guidedMeditation.error("Failed to delete meditation", error: error)
-            self.errorMessage = NSLocalizedString("error.deleteFailed", comment: "Failed to delete meditation")
+            self.libraryError = .deleteFailed
         }
     }
 
@@ -376,7 +379,7 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             Logger.guidedMeditation.info("Updated meditation", metadata: ["id": meditation.id.uuidString])
         } catch {
             Logger.guidedMeditation.error("Failed to update meditation", error: error)
-            self.errorMessage = NSLocalizedString("error.updateFailed", comment: "Failed to update meditation")
+            self.libraryError = .updateFailed
         }
     }
 

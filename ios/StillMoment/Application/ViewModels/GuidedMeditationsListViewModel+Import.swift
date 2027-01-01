@@ -14,7 +14,7 @@ extension GuidedMeditationsListViewModel {
     /// Extrahiert Metadaten und uebergibt an `beginImport` — die Persistenz erfolgt
     /// erst beim Save im Edit-Sheet (`handleEditSheetSave`).
     func importMeditation(from url: URL) async {
-        self.errorMessage = nil
+        self.libraryError = nil
         guard !self.hasOpenImport else {
             Logger.guidedMeditation.info("Picked file ignored — another import is open")
             return
@@ -43,8 +43,18 @@ extension GuidedMeditationsListViewModel {
                 url.stopAccessingSecurityScopedResource()
             }
             Logger.guidedMeditation.error("Failed to import meditation", error: error)
-            self.errorMessage = NSLocalizedString("error.importFailed", comment: "Failed to import meditation")
+            self.libraryError = .importFailed
         }
+    }
+
+    /// The text of the message that stands.
+    var errorMessage: String? {
+        self.libraryError?.errorDescription
+    }
+
+    /// "OK" in the message
+    func dismissError() {
+        self.libraryError = nil
     }
 
     /// `errorMessage` once the editor has left the screen. Shown earlier, it would interrupt the
@@ -59,13 +69,18 @@ extension GuidedMeditationsListViewModel {
         self.isImportingFile
             || self.showingEditSheet
             || self.pendingImport != nil
-            || self.errorMessage != nil
+            || self.libraryError != nil
     }
 
     /// Whether the editor of an arriving file can open now. It needs a stack that is on screen and
-    /// at rest: otherwise the page comes up black (iOS 17) or not at all.
+    /// at rest: otherwise the page comes up black (iOS 17) or not at all. And it needs the
+    /// meditations that are already there: the teacher is suggested from them (ios-060).
     var canOpenArrivingFile: Bool {
-        self.isOnScreen && !self.isEditorOnScreen && !self.hasOpenImport
+        self.isOnScreen
+            && self.hasLoaded
+            && !self.isMigrating
+            && !self.isEditorOnScreen
+            && !self.hasOpenImport
     }
 
     /// Oeffnet das Edit-Sheet mit einem Draft fuer einen ausstehenden Import.

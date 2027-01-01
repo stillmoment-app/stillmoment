@@ -143,13 +143,13 @@ Die Regeln mit Inhalt sind pure Funktionen in `LibraryRoute` und dort getestet.
 
 Der Player verlässt den Stapel über `closePlayer()` statt über `dismiss()`, das die gerade oberste Seite schlösse, auch eine eben geöffnete Maske.
 
-**Wann die Maske einer ankommenden Datei aufgehen darf**, sagt `canOpenArrivingFile`: Die Bibliothek ist auf dem Bildschirm, die letzte Maske ist ganz verschwunden, kein Import ist offen. Sonst bleibt die Seite schwarz (iOS 17) oder erscheint nicht.
+**Wann die Maske einer ankommenden Datei aufgehen darf**, sagt `canOpenArrivingFile`: Der Tab der Bibliothek ist gewählt und seitdem ist eine ihrer Seiten erschienen (`isOnScreen`), ihre Meditationen sind geladen und eine Migration ist beendet, die letzte Maske ist ganz verschwunden, kein Import ist offen. Sonst bleibt die Seite schwarz (iOS 17), erscheint nicht, oder der Lehrer-Vorschlag kennt die vorhandenen Lehrer nicht (ios-060).
 
 `showingEditSheet` bleibt als Name erhalten und wird aus dem Stapel abgeleitet (lesen: liegt die Maske im Stapel; schreiben: Maske anfügen bzw. entfernen). Der Aufräumer beim Schließen der Maske in der View und die bestehenden Tests arbeiten damit unverändert. `InboxHandler` und `StillMomentApp` fragen `hasOpenImport`, das auch eine Datei aus der Dateiauswahl und eine stehende Meldung kennt.
 
 **Dateiauswahl:** Das „+" öffnet sie nicht mehr direkt, ihr einziger Einstieg ist „Dateien öffnen". Das Blatt hängt deshalb an der Datei-Anleitung, der sichtbaren Seite, und nicht an der verdeckten Wurzel des Stapels. Die gewählte Datei geht an `importMeditation(from:)`; dessen `beginImport` ersetzt die Anleitung durch die Maske. Bei Abbruch ändert sich nichts.
 
-**Meldungen:** Die Fehlermeldung der Bibliothek (`errorMessage`) wandert von der Wurzelseite an die Wurzel der App in `StillMomentApp`, neben die Meldungen des Teilens. Sonst bliebe ein Fehler beim Lesen einer gewählten Datei unter der Anleitung verborgen. Nach einem gescheiterten Speichern erscheint sie, sobald die Maske verschwunden ist (`shownErrorMessage`): Früher gezeigt, hielte sie die Maske auf iOS 26 fest. Das Neuladen der Bibliothek löscht nur die eigene Meldung.
+**Meldungen:** Die Fehlermeldung der Bibliothek (`LibraryError`) wandert von der Wurzelseite an die Wurzel der App in `StillMomentApp`, neben die Meldungen des Teilens. Sonst bliebe ein Fehler beim Lesen einer gewählten Datei unter der Anleitung verborgen. Nach einem gescheiterten Speichern erscheint sie, sobald die Maske verschwunden ist (`shownErrorMessage`): Früher gezeigt, hielte sie die Maske auf iOS 26 fest. Das Neuladen der Bibliothek löscht nur die eigene Meldung.
 
 ### 3. Eine Anleitung, eine View
 
@@ -169,7 +169,7 @@ Kennung ist die `id`, eindeutig über alle Sprachen: `ucla-mindful` (englisch, u
 
 ### 5. Hervorhebung gehört dem ViewModel
 
-Alle drei Wege (Dateiauswahl, Teilen aus dem Browser, Teilen aus Apple Podcasts) enden in `beginImport` und werden in `saveImportedMeditation` gespeichert. Dort setzt das ViewModel `highlightedMeditationId` und nimmt sie nach Ablauf der Dauer selbst zurück. Die Dauer ist ein Parameter des Initializers, damit Tests nicht warten. Die Zeit läuft im ViewModel und nicht an `onAppear` oder `.task` der View, deren Reihenfolge beim Zurückkehren aus der Maske nicht zugesichert ist.
+Alle drei Wege (Dateiauswahl, Teilen aus dem Browser, Teilen aus Apple Podcasts) enden in `beginImport` und werden in `saveImportedMeditation` gespeichert. Dort setzt das ViewModel `arrival` (Kennung für die Hervorhebung, Name für die Ansage) und nimmt es nach Ablauf der Dauer selbst zurück. Die Dauer ist ein Parameter des Initializers, damit Tests nicht warten. Die Zeit läuft im ViewModel und nicht an `onAppear` oder `.task` der View, deren Reihenfolge beim Zurückkehren aus der Maske nicht zugesichert ist.
 
 Die Hervorhebung endet außerdem, wenn die Meditation gelöscht wird oder eine weitere gespeichert ist; eine wartende Datei, deren Maske aufgeht, beendet sie nicht. Die View tönt die Zeile und rollt sie ohne Animation ins Bild. Weil die Ankunft die Seiten der Hilfe aus dem Stapel nimmt, liegt nach dem Speichern die Bibliothek oben.
 

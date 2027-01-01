@@ -58,10 +58,11 @@ extension GuidedMeditationsListViewModelTests {
         XCTAssertFalse(self.sut.hasOpenImport, "The next file can start")
     }
 
-    func testAnArrivingFileWaitsUntilTheLibraryIsShownAndTheLastEditorHasLeft() throws {
+    func testAnArrivingFileWaitsUntilTheLibraryIsShownAndTheLastEditorHasLeft() async throws {
+        await self.sut.loadMeditations()
         XCTAssertFalse(self.sut.canOpenArrivingFile, "Another tab is shown")
 
-        self.sut.isOnScreen = true
+        self.showLibrary()
         XCTAssertTrue(self.sut.canOpenArrivingFile)
 
         self.shareMeditation()
@@ -72,6 +73,51 @@ extension GuidedMeditationsListViewModelTests {
         XCTAssertFalse(self.sut.canOpenArrivingFile, "The editor is still on its way out")
 
         self.sut.isEditorOnScreen = false
+        XCTAssertTrue(self.sut.canOpenArrivingFile)
+    }
+
+    /// The suggested teacher comes from the meditations that are already there (ios-060).
+    func testAnArrivingFileWaitsUntilTheLibraryIsLoadedSoItsTeacherIsKnown() async {
+        // Given
+        self.mockMeditationService.meditations = [self.makeLibraryMeditation(teacher: "Tara Brach")]
+        self.showLibrary()
+        XCTAssertFalse(self.sut.canOpenArrivingFile, "Not loaded yet")
+
+        // When
+        await self.sut.loadMeditations()
+
+        // Then
+        XCTAssertTrue(self.sut.canOpenArrivingFile)
+        self.sut.beginImport(
+            url: URL(fileURLWithPath: "/tmp/Tara Brach Evening.mp3"),
+            metadata: AudioMetadata(artist: nil, title: nil, duration: 600),
+            didStartAccessing: false
+        )
+        XCTAssertEqual(self.sut.meditationToEdit?.teacher, "Tara Brach")
+    }
+
+    func testAnArrivingFileWaitsForTheMigrationOfTheLibrary() async {
+        await self.sut.loadMeditations()
+        self.showLibrary()
+
+        self.sut.isMigrating = true
+        XCTAssertFalse(self.sut.canOpenArrivingFile)
+
+        self.sut.isMigrating = false
+        XCTAssertTrue(self.sut.canOpenArrivingFile)
+    }
+
+    func testAnArrivingFileStillOpensAfterTheMessageThatLoadingFailed() async {
+        // Given
+        self.mockMeditationService.loadShouldThrow = true
+        self.showLibrary()
+        await self.sut.loadMeditations()
+        XCTAssertFalse(self.sut.canOpenArrivingFile)
+
+        // When
+        self.sut.dismissError()
+
+        // Then
         XCTAssertTrue(self.sut.canOpenArrivingFile)
     }
 
@@ -110,7 +156,7 @@ extension GuidedMeditationsListViewModelTests {
         XCTAssertTrue(self.sut.hasOpenImport, "A waiting file must not open behind the message")
 
         // When
-        self.sut.errorMessage = nil
+        self.sut.dismissError()
 
         // Then
         XCTAssertFalse(self.sut.hasOpenImport)

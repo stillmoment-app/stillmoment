@@ -63,7 +63,7 @@ struct GuidedMeditationsListView: View {
                 dependencies: self.dependencies,
                 preparationTimeSeconds: self.settings.preparationTimeSeconds
             )
-            .onAppear { self.viewModel.isOnScreen = true }
+            .onAppear { self.viewModel.pageAppeared() }
         }
         .onChange(of: self.viewModel.showingEditSheet) { isPresented in
             // Editor als Vollbild-Screen (shared-110): jedes Verlassen laeuft ueber
@@ -98,14 +98,14 @@ struct GuidedMeditationsListView: View {
             }
         }
         .onAppear {
-            self.viewModel.isOnScreen = true
+            self.viewModel.pageAppeared()
             self.settings = self.dependencies.guidedSettingsRepository.load()
         }
         .task {
             await self.viewModel.loadMeditations()
-            // ios-060: Ein Import, der vor dem ersten Aufbau der Bibliothek ankam, hat
-            // `onChange` nie ausgeloest. Erst nach dem Laden uebernehmen, damit der
-            // Lehrer-Vorschlag die bekannten Lehrer kennt.
+            // ios-060: Ein Import, der vor dem Aufbau dieser Ansicht ankam, hat `onChange` nie
+            // ausgeloest. War die Bibliothek schon geladen, aendert sich auch
+            // `canOpenArrivingFile` nicht mehr.
             guard !Task.isCancelled else {
                 return
             }
@@ -117,7 +117,7 @@ struct GuidedMeditationsListView: View {
         .onChange(of: self.viewModel.canOpenArrivingFile) { _ in
             self.takeOverPendingImport()
         }
-        .announcesArrival(of: self.viewModel.highlightedMeditation)
+        .announces(self.viewModel.arrival)
     }
 
     // MARK: Private

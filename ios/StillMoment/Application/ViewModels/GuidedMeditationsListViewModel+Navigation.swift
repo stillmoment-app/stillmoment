@@ -44,10 +44,26 @@ extension GuidedMeditationsListViewModel {
         self.path = self.path.closingPlayer()
     }
 
+    /// Whether the stack can be seen. It takes both: when the player goes with the tab, the library
+    /// below it appears without being seen; and when the tab is selected, its stack is not there
+    /// yet, a page opened in that moment would stay black (iOS 17).
+    var isOnScreen: Bool {
+        self.isTabSelected && self.hasPageAppeared
+    }
+
+    func enterTab() {
+        self.isTabSelected = true
+    }
+
+    func pageAppeared() {
+        self.hasPageAppeared = true
+    }
+
     /// Another tab is shown. That ends a guided meditation, so its player goes, too: left on the
     /// stack, it would come back with the editor of an arriving file and close it again.
     func leaveTab() {
-        self.isOnScreen = false
+        self.isTabSelected = false
+        self.hasPageAppeared = false
         self.resetSearchAndFilter()
         self.closePlayer()
     }

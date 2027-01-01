@@ -64,6 +64,47 @@ extension GuidedMeditationsListViewModelTests {
         XCTAssertEqual(self.highlightedFileName, "second.mp3")
     }
 
+    /// VoiceOver hears each arrival once, with the name of the meditation that was just added.
+    func testEachArrivalIsAnnouncedWithItsOwnName() throws {
+        // Given
+        var announcements: [String] = []
+        let subscription = self.sut.$arrival
+            .compactMap { $0?.announcement }
+            .sink { announcements.append($0) }
+        defer { subscription.cancel() }
+
+        // When
+        for name in ["One", "Two"] {
+            self.shareMeditation()
+            var draft = try XCTUnwrap(self.sut.meditationToEdit)
+            draft.name = name
+            self.sut.handleEditSheetSave(draft)
+        }
+
+        // Then
+        XCTAssertEqual(
+            announcements,
+            ["One", "Two"].map { String(format: NSLocalizedString("accessibility.library.added", comment: ""), $0) }
+        )
+    }
+
+    func testRenamingTheHighlightedMeditationAnnouncesNothingNew() throws {
+        // Given
+        self.shareMeditation()
+        try self.confirmEditor()
+        let arrival = self.sut.arrival
+        var renamed = try XCTUnwrap(self.sut.meditations.first { $0.fileName == "shared.mp3" })
+        renamed.name = "Renamed"
+
+        // When
+        self.sut.showEditSheet(for: renamed)
+        self.sut.handleEditSheetSave(renamed)
+
+        // Then
+        XCTAssertNotNil(arrival)
+        XCTAssertEqual(self.sut.arrival, arrival)
+    }
+
     func testAddingAMeditationEndsTheDurationFilterSoItCanBeSeen() async throws {
         // Given
         await self.loadLibrary([self.makeBundledMeditation(), self.makeLibraryMeditation()])

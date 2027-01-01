@@ -9,20 +9,15 @@ import SwiftUI
 import UIKit
 
 extension View {
-    /// The spoken counterpart of the highlight.
-    func announcesArrival(of meditation: GuidedMeditation?) -> some View {
-        self.onChange(of: meditation?.id) { id in
-            guard id != nil, let name = meditation?.name else {
+    /// Posts what the library says about each arrival.
+    func announces(_ arrival: GuidedMeditationsListViewModel.Arrival?) -> some View {
+        // Only the value handed to the closure is the new one; `arrival` would still be the old
+        self.onChange(of: arrival) { newArrival in
+            guard let newArrival else {
                 return
             }
             let text = NSAttributedString(
-                string: String(
-                    format: NSLocalizedString(
-                        "accessibility.library.added",
-                        comment: "VoiceOver: %@ is the meditation"
-                    ),
-                    name
-                ),
+                string: newArrival.announcement,
                 attributes: [.accessibilitySpeechQueueAnnouncement: true]
             )
             // VoiceOver reads the library first when the editor closes and would cut the text off
