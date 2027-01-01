@@ -2,7 +2,7 @@
 id: shared-151
 title: "Mitgelieferte Meditation in der Bibliothek"
 status:
-  ios: in-progress
+  ios: done
   android: todo
 phase: 3-Feature
 priority: mittel
