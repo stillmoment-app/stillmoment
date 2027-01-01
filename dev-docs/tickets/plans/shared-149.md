@@ -4,7 +4,7 @@ Ticket: shared-149 (Heller Modus: ruhiger Grund, ruhige Ränder beim Scrollen, l
 Erstellt: 2026-12-31
 
 Ein Plan für beide Plattformen. Reihenfolge: erst iOS fertigstellen (Teil A), dann Android (Teil B) mit iOS als Vorlage.
-iOS baut auf dem Stand des Branches `experiment/heller-modus-ruhiges-papier` auf; Teil A nennt nur, was dort noch fehlt.
+Die Android-Umsetzung zu Teil B liegt auf dem Branch `shared-149-android`.
 
 AK-Nummern in diesem Plan (Reihenfolge wie im Ticket):
 

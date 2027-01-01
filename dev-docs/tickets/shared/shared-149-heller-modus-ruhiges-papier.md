@@ -3,7 +3,7 @@ id: shared-149
 title: "Heller Modus: ruhiger Grund, ruhige Ränder beim Scrollen, lesbare Abschnittsüberschriften"
 status:
   ios: in-progress
-  android: in-progress
+  android: todo
 phase: 4-Polish
 priority: niedrig
 depends_on: []
@@ -22,8 +22,6 @@ Die dunkle Darstellung bleibt, wie sie ist.
 ## Warum
 
 Im hellen Modus wirkten die Farben blass und verwaschen: Grund, Akzent und Text lagen im selben Pfirsichton, der Akzent ging darin unter. Abgeschaltete Zeilen der Timer-Einstellungen und die Abschnittsüberschriften waren schwer zu lesen. Über der Tab-Leiste verschwamm der Inhalt (Bibliothek) oder lag unter einem weißen Schleier (Einstellungen), und beide Screens verhielten sich dabei unterschiedlich.
-
-iOS ist auf dem Branch `experiment/heller-modus-ruhiges-papier` als Experiment umgesetzt und vom Nutzer im Simulator für gut befunden. Dieses Ticket macht daraus einen übernahmefähigen Stand auf beiden Plattformen.
 
 ---
 
@@ -67,7 +65,8 @@ Farbwirkung und Kanten lassen sich nicht automatisch beurteilen.
 
 ## Hinweise
 
-- Die Farbwerte der hellen Palette stehen auf dem Branch `experiment/heller-modus-ruhiges-papier` und gelten als abgenommen. Android übernimmt dieselben Werte.
+- Die Android-Umsetzung liegt auf dem Branch `shared-149-android` (am Gerät ungeprüft, ohne `make check`) und wird dort weitergeführt.
+- Die Farbwerte der hellen Palette stehen in `ios/StillMoment/Presentation/Theme/ThemeColors+Palettes.swift` und gelten als abgenommen. Android übernimmt dieselben Werte.
 - Die Farben vor der Kulisse (Akzent und kleine Schrift vor dem Bild, Lichtpunkt der Wellenform) bleiben unverändert: Sie sind am Bild ausgemessen, nicht am Verlauf.
 - Den weichen Übergang an der Tab-Leiste zeichnet allein das System. Ein eigenes Ausblenden gibt es nicht: Mit fast weißen Karten auf Sand wird daraus ein Schmier.
 - Auf iOS 26 scheint Text verzerrt durch die Glas-Leiste. Das gehört zum Glas-Effekt und ist so gewählt.

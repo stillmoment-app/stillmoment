@@ -147,12 +147,13 @@
   <section>
     <div class="sec-head"><h2>Farb-Tokens</h2><span class="mono">ThemeColors+Palettes.swift · semantisch, @Environment(\.themeColors)</span></div>
     <p>Eine warme Palette in zwei Varianten — <strong>Hell</strong> („Ruhiges Papier": Sandgrund, fast weiße Karten, Terrakotta) und <strong>Dunkel</strong>.
+      Die hellen Werte gelten für iOS; Android hat hell eine eigene Palette („Sunrise Confident", Werte in <span class="tok">Color.kt</span>).
       Views referenzieren ausschließlich semantische Rollen, nie direkte Werte. Statische
       <span class="tok">Color</span>-Properties wären nicht reaktiv; das Theme kommt über das Environment.</p>
 
     <h3>Text &amp; Interaktiv</h3>
     <table>
-      <tr><th>Rolle</th><th>Hell</th><th>Dunkel</th><th>Verwendung</th></tr>
+      <tr><th>Rolle</th><th>Hell (iOS)</th><th>Dunkel</th><th>Verwendung</th></tr>
       <tr><td class="tok">textPrimary</td><td><div class="swatch"><span class="chip" style="background:#2B1A12"></span><span class="hex">#2B1A12</span></div></td><td><div class="swatch"><span class="chip" style="background:#E5DCCD"></span><span class="hex">#E5DCCD</span></div></td><td class="use">Haupttext, Überschriften</td></tr>
       <tr><td class="tok">textSecondary</td><td><div class="swatch"><span class="chip" style="background:#6B5146"></span><span class="hex">#6B5146</span></div></td><td><div class="swatch"><span class="chip" style="background:#A68A80"></span><span class="hex">#A68A80</span></div></td><td class="use">Nebentext, Hinweise</td></tr>
       <tr><td class="tok">sectionHeading</td><td><div class="swatch"><span class="chip" style="background:#2B1A12"></span><span class="hex">#2B1A12</span></div></td><td><div class="swatch"><span class="chip" style="background:#A68A80"></span><span class="hex">#A68A80</span></div></td><td class="use">Abschnittsüberschriften in Einstellungen und Nachweisen (nur iOS; Android nimmt textPrimary)</td></tr>
@@ -165,7 +166,7 @@
 
     <h3>Flächen &amp; Hintergründe</h3>
     <table>
-      <tr><th>Rolle</th><th>Hell</th><th>Dunkel</th><th>Verwendung</th></tr>
+      <tr><th>Rolle</th><th>Hell (iOS)</th><th>Dunkel</th><th>Verwendung</th></tr>
       <tr><td class="tok">backgroundPrimary</td><td><div class="swatch"><span class="chip" style="background:#F9F1E4"></span><span class="hex">#F9F1E4</span></div></td><td><div class="swatch"><span class="chip" style="background:#1A100C"></span><span class="hex">#1A100C</span></div></td><td class="use">Primärer Screen-Hintergrund</td></tr>
       <tr><td class="tok">backgroundSecondary</td><td><div class="swatch"><span class="chip" style="background:#F5E3CC"></span><span class="hex">#F5E3CC</span></div></td><td><div class="swatch"><span class="chip" style="background:#321F19"></span><span class="hex">#321F19</span></div></td><td class="use">Sekundär, Gradient-Stop</td></tr>
       <tr><td class="tok">cardBackground</td><td><div class="swatch"><span class="chip" style="background:#FFFDF9"></span><span class="hex">#FFFDF9</span></div></td><td><div class="swatch"><span class="chip" style="background:#2E211A"></span><span class="hex">#2E211A</span></div></td><td class="use">Karten, TabBar (= tabBarBackground)</td></tr>
@@ -176,7 +177,7 @@
 
     <h3>Refinement-Tokens</h3>
     <table>
-      <tr><th>Rolle</th><th>Hell</th><th>Dunkel</th><th>Verwendung</th></tr>
+      <tr><th>Rolle</th><th>Hell (iOS)</th><th>Dunkel</th><th>Verwendung</th></tr>
       <tr><td class="tok">divider</td><td><div class="swatch"><span class="chip" style="background:#FFFDF9"></span><span class="hex">rgba(70,40,25,.14)</span></div></td><td><div class="swatch"><span class="chip" style="background:#2E211A"></span><span class="hex">rgba(242,228,211,.10)</span></div></td><td class="use">Trennlinien (Akzent-Familie)</td></tr>
       <tr><td class="tok">playGradientTop</td><td><div class="swatch"><span class="chip" style="background:#C2553A"></span><span class="hex">#C2553A</span></div></td><td><div class="swatch"><span class="chip" style="background:#D68A6E"></span><span class="hex">#D68A6E</span></div></td><td class="use">Play-Button Gradient oben</td></tr>
       <tr><td class="tok">playGradientBot</td><td><div class="swatch"><span class="chip" style="background:#9A3620"></span><span class="hex">#9A3620</span></div></td><td><div class="swatch"><span class="chip" style="background:#B06A4F"></span><span class="hex">#B06A4F</span></div></td><td class="use">Play-Button Gradient unten</td></tr>
@@ -225,7 +226,7 @@
         <div class="type-sample" style="font-family:var(--serif); font-weight:300; font-size:26px; letter-spacing:-.4px;">Bibliothek</div>
       </div>
       <div class="type-row">
-        <div class="type-meta"><div class="name">section</div><div class="spec">Newsreader Regular (Hell), Light (Dunkel) · 20pt<br>title3 · tracking 0</div></div>
+        <div class="type-meta"><div class="name">section</div><div class="spec">Newsreader Regular (iOS hell), sonst Light · 20pt<br>title3 · tracking 0</div></div>
         <div class="type-sample" style="font-family:var(--serif); font-weight:400; font-size:20px;">Hintergrund-Klang</div>
       </div>
       <div class="type-row">
@@ -260,8 +261,8 @@
       <tr><th>Standard</th><th>bei „Fetter Text" (Accessibility)</th><th>Tokens</th></tr>
       <tr><td class="tok">Geist Regular</td><td class="tok">Geist Medium</td><td class="use">body · caption · micro · eyebrow</td></tr>
       <tr><td class="tok">Geist Medium</td><td class="tok">Geist SemiBold</td><td class="use">bodyEmphasis</td></tr>
-      <tr><td class="tok">Newsreader Light</td><td class="tok">Newsreader Regular</td><td class="use">display · title · screenTitle · section (Dunkel)</td></tr>
-      <tr><td class="tok">Newsreader Regular</td><td class="tok">Newsreader Medium</td><td class="use">section (Hell)</td></tr>
+      <tr><td class="tok">Newsreader Light</td><td class="tok">Newsreader Regular</td><td class="use">display · title · screenTitle · section (außer iOS hell)</td></tr>
+      <tr><td class="tok">Newsreader Regular</td><td class="tok">Newsreader Medium</td><td class="use">section (iOS hell)</td></tr>
       <tr><td class="tok">Newsreader Italic</td><td class="tok">Newsreader Italic</td><td class="use">bodyItalic (kein Bold-Italic-Schnitt)</td></tr>
     </table>
   </section>
@@ -275,7 +276,7 @@
       <li><strong>Kein Tab-Wechsel während einer Meditation.</strong> Läuft Timer oder Wiedergabe, ist Navigation gesperrt. Immer nur eine View vorne.</li>
       <li><strong>Hierarchie via Farbe, nicht via Token.</strong> Zehn Typo-Tokens genügen. Braucht ein Screen einen elften, ist der Screen falsch entworfen.</li>
       <li><strong>Semantische Farben, nie direkte Werte.</strong> <span class="tok">.textPrimary</span> statt <span class="tok">.warmBlack</span>. Theme kommt reaktiv über das Environment.</li>
-      <li><strong>Hell trägt der Schatten, dunkel der Rahmen.</strong> Karten haben immer beides; auf dunklem Grund ist der Schatten kaum zu sehen, dort zeichnet der hellere Rahmen die Kante.</li>
+      <li><strong>Hell trägt der Schatten, dunkel der Rahmen.</strong> Karten haben auf iOS immer beides; auf dunklem Grund ist der Schatten kaum zu sehen, dort zeichnet der hellere Rahmen die Kante.</li>
       <li><strong>Sanfte, lineare Bewegung.</strong> Der Timer-Ring läuft ohne Easing, kein Bounce, nichts „Verspieltes". Ruhe vor Effekt.</li>
       <li><strong>Warme, nicht-technische Sprache.</strong> Die Zielgruppe ist nicht technisch. Keine Dringlichkeit — die App ist eine Pause, keine Notification.</li>
       <li><strong>Beide Plattformen verhalten sich identisch.</strong> Gleiche Features, gleiche UX, gleiche Edge-Cases (iOS SwiftUI ↔ Android Compose).</li>

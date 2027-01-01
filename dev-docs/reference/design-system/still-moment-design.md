@@ -74,13 +74,14 @@ Screenshots in `screens/` (iPhone 17 Pro Max, de-DE, Dark Mode) — 15 Screens.
 ## Farb-Tokens
 
 Eine warme Palette in zwei Varianten — **Hell** („Ruhiges Papier": Sandgrund, fast weiße Karten, Terrakotta)
-und **Dunkel**. Views referenzieren
+und **Dunkel**. Die hellen Werte gelten für iOS; Android hat hell eine eigene Palette
+(„Sunrise Confident", Werte in `Color.kt`). Views referenzieren
 ausschließlich semantische Rollen, nie direkte Werte. Das Theme kommt reaktiv über
 `@Environment(\.themeColors)` (statische `Color`-Properties wären nicht reaktiv).
 
 ### Text & Interaktiv
 
-| Rolle | Hell | Dunkel | Verwendung |
+| Rolle | Hell (iOS) | Dunkel | Verwendung |
 |-------|------|--------|------------|
 | `textPrimary` | `#2B1A12` | `#E5DCCD` | Haupttext, Überschriften |
 | `textSecondary` | `#6B5146` | `#A68A80` | Nebentext, Hinweise |
@@ -93,7 +94,7 @@ ausschließlich semantische Rollen, nie direkte Werte. Das Theme kommt reaktiv �
 
 ### Flächen & Hintergründe
 
-| Rolle | Hell | Dunkel | Verwendung |
+| Rolle | Hell (iOS) | Dunkel | Verwendung |
 |-------|------|--------|------------|
 | `backgroundPrimary` | `#F9F1E4` | `#1A100C` | Primärer Screen-Hintergrund |
 | `backgroundSecondary` | `#F5E3CC` | `#321F19` | Sekundär, Gradient-Stop |
@@ -104,7 +105,7 @@ ausschließlich semantische Rollen, nie direkte Werte. Das Theme kommt reaktiv �
 
 ### Refinement-Tokens
 
-| Rolle | Hell | Dunkel | Verwendung |
+| Rolle | Hell (iOS) | Dunkel | Verwendung |
 |-------|------|--------|------------|
 | `divider` | `rgba(70,40,25,.14)` | `rgba(242,228,211,.10)` | Trennlinien (Akzent-Familie) |
 | `playGradientTop` | `#C2553A` | `#D68A6E` | Play-Button Gradient oben |
@@ -146,7 +147,7 @@ Jeder Token bindet über `UIFontMetrics` an einen System-TextStyle und skaliert 
 | `display` | Newsreader Light | 88pt** | largeTitle | 0 | — | Timer-Countdown, Dial |
 | `title` | Newsreader Light | 30pt | largeTitle | −0.4 | — | Player-Track-Titel |
 | `screenTitle` | Newsreader Light | 26pt | title | −0.4 | — | Screen-Header |
-| `section` | Newsreader Regular (Hell), Light (Dunkel) | 20pt | title3 | 0 | — | Sektions-/Dialog-Titel |
+| `section` | Newsreader Regular (iOS hell), sonst Light | 20pt | title3 | 0 | — | Sektions-/Dialog-Titel |
 | `body` | Geist Regular | 17pt | body | 0 | — | Standardtext |
 | `bodyEmphasis` | Geist Medium | 17pt | body | 0 | — | Primäre CTAs, Tab aktiv |
 | `bodyItalic` | Newsreader Italic | 17pt | body | 0 | — | Lehrer-Name, Eigennamen |
@@ -164,8 +165,8 @@ Jeder Token bindet über `UIFontMetrics` an einen System-TextStyle und skaliert 
 |----------|-------------------|--------|
 | Geist Regular | Geist Medium | body, caption, micro, eyebrow |
 | Geist Medium | Geist SemiBold | bodyEmphasis |
-| Newsreader Light | Newsreader Regular | display, title, screenTitle, section (Dunkel) |
-| Newsreader Regular | Newsreader Medium | section (Hell) |
+| Newsreader Light | Newsreader Regular | display, title, screenTitle, section (außer iOS hell) |
+| Newsreader Regular | Newsreader Medium | section (iOS hell) |
 | Newsreader Italic | Newsreader Italic | bodyItalic (kein Bold-Italic-Schnitt) |
 
 ---
@@ -177,7 +178,7 @@ Jeder Token bindet über `UIFontMetrics` an einen System-TextStyle und skaliert 
 - **Kein Tab-Wechsel während einer Meditation.** Läuft Timer oder Wiedergabe, ist Navigation gesperrt. Immer nur eine View vorne.
 - **Hierarchie via Farbe, nicht via Token.** Zehn Typo-Tokens genügen. Braucht ein Screen einen elften, ist der Screen falsch entworfen.
 - **Semantische Farben, nie direkte Werte.** `.textPrimary` statt `.warmBlack`. Theme reaktiv über das Environment.
-- **Hell trägt der Schatten, dunkel der Rahmen.** Karten haben immer beides; auf dunklem Grund ist der Schatten kaum zu sehen, dort zeichnet der hellere Rahmen die Kante.
+- **Hell trägt der Schatten, dunkel der Rahmen.** Karten haben auf iOS immer beides; auf dunklem Grund ist der Schatten kaum zu sehen, dort zeichnet der hellere Rahmen die Kante.
 - **Sanfte, lineare Bewegung.** Timer-Ring ohne Easing, kein Bounce. Ruhe vor Effekt.
 - **Warme, nicht-technische Sprache.** Zielgruppe ist nicht technisch. Keine Dringlichkeit — eine Pause, keine Notification.
 - **Beide Plattformen verhalten sich identisch.** Gleiche Features, UX, Edge-Cases (iOS SwiftUI ↔ Android Compose).
