@@ -19,7 +19,8 @@ final class LibraryFlowUITests: XCTestCase {
         self.app.launchArguments = [
             "-AppleLanguages", "(en)", // Force English for consistent testing
             "-DisablePreparation", // Skip preparation phase for faster, more reliable tests
-            TestLaunchArguments.useTestStorage // Empty storage, independent of the simulator's data
+            TestLaunchArguments.useTestStorage, // Storage of its own, independent of the simulator's data
+            TestLaunchArguments.emptyLibrary // Without the meditation that ships with the app
         ]
 
         self.app.launch()
@@ -70,7 +71,7 @@ final class LibraryFlowUITests: XCTestCase {
     }
 
     /// Open the Content Guide sheet via the empty-state "find sources" link.
-    /// UI tests run with a clean install, so the library is empty and the header
+    /// These tests launch with an empty library (`emptyLibrary`), so the header
     /// bar (with its info pill) is hidden by design (ios-051). The empty state
     /// exposes the same guide sheet via the underlined CTA.
     private func openContentGuideSheet() {

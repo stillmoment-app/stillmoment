@@ -2,7 +2,7 @@
 id: shared-151
 title: "Mitgelieferte Meditation in der Bibliothek"
 status:
-  ios: todo
+  ios: in-progress
   android: todo
 phase: 3-Feature
 priority: mittel
@@ -10,6 +10,8 @@ depends_on: []
 ---
 
 # Ticket shared-151: Mitgelieferte Meditation in der Bibliothek
+
+**Plan (iOS)**: `dev-docs/tickets/plans/shared-151-ios.md`
 
 ## Was
 
@@ -41,7 +43,7 @@ Neue Nutzer sehen heute eine leere Bibliothek und schließen daraus: „Hier geh
 
 Wiedergabe bei gesperrtem Bildschirm zeigt nur das Gerät.
 
-1. App frisch installieren, die mitgelieferte Meditation starten, Gerät sperren.
+1. App frisch installieren, bei der mitgelieferten Meditation im Bearbeiten-Blatt beide Gongs einschalten, sie starten, Gerät sperren.
 2. Erwartung: Start-Gong, Aufnahme und End-Gong spielen; der Sperrbildschirm zeigt Titel und „UCLA Mindful".
 
 ---

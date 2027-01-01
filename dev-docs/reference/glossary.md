@@ -38,6 +38,7 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `MeditationPhase` | Enum | App-weit | Visuelle Phase: Vorbereitung oder laufende Meditation |
 | `MeditationSettings` | Value Object | Timer | Abgeleitete Sicht auf die Praxis für Reducer und Timer |
 | `MeditationTimer` | Value Object | Timer | Das zentrale Timer-Modell |
+| Mitgelieferte Meditation (`BundledMeditation`) | Value Object | Bibliothek | Die Atem-Meditation, die mit der App kommt und einmal in eine leere Bibliothek gelegt wird (nur iOS) |
 | Podcast-Import (`PodcastEpisodeResolver`) | Protokoll | Bibliothek | Eine geteilte Apple-Podcasts-Folge zur Audiodatei auflösen |
 | `PendingImport` | Value Object | Bibliothek | Import zwischen Dateiwahl und Speichern |
 | `PlaybackStart` | Value Object | Bibliothek | Wann der Ton einer geführten Meditation beginnt: Vorlauf fertig und Datei geladen (nur iOS) |
@@ -97,9 +98,9 @@ Default-Tab und die Priorisierung im Konfliktfall.
 **Muster:** Rich Domain Model
 
 **Beschreibung:**
-Eine vom User importierte geführte Meditation — der einzelne Eintrag in der Bibliothek.
-Das Abspielen der Audiodatei ist das Hauptfeature. Ob die Datei selbst importiert oder aus
-einer kuratierten Quelle geholt wurde, macht danach keinen Unterschied mehr.
+Eine geführte Meditation des Users — der einzelne Eintrag in der Bibliothek.
+Das Abspielen der Audiodatei ist das Hauptfeature. Ob die Datei selbst importiert, aus einer
+kuratierten Quelle geholt oder mitgeliefert wurde, macht danach keinen Unterschied mehr.
 
 **Fachlich Erklärungsbedürftiges:**
 
@@ -121,7 +122,39 @@ Alle weiteren Felder stehen im Code.
 - iOS: `ios/StillMoment/Domain/Models/GuidedMeditation.swift`
 - Android: `android/app/src/main/kotlin/com/stillmoment/domain/models/GuidedMeditation.kt`
 
-**Siehe auch:** `AudioMetadata`, `EditSheetState`, Wiedergabe-Bereich, Start-/End-Gong, Herkunft
+**Siehe auch:** `AudioMetadata`, `EditSheetState`, Wiedergabe-Bereich, Start-/End-Gong, Herkunft,
+Mitgelieferte Meditation
+
+---
+
+#### Mitgelieferte Meditation (`BundledMeditation`)
+
+**Typ:** Value Object — nur iOS
+
+**Beschreibung:**
+Die Atem-Meditation von UCLA Mindful, die mit der App kommt, damit eine neue Bibliothek nicht
+leer ist. Beim Start legt die App sie einmal wie einen Import an; danach ist sie ein gewöhnlicher
+`GuidedMeditation`-Eintrag ohne Kennzeichen.
+
+**Regel** — die Entscheidung fällt genau einmal je Installation:
+
+| Schon entschieden | Bibliothek | Was geschieht |
+|-------------------|------------|---------------|
+| ja | egal | nichts; eine gelöschte kommt nicht wieder |
+| nein | leer | anlegen, dann als entschieden merken |
+| nein | nicht leer | nur als entschieden merken |
+
+**Sprachwahl:** Zeigt die App beim Anlegen deutsche Texte, ist es die deutsche Aufnahme
+(„Atem-Meditation"), sonst die englische („Breathing Meditation"). Ein späterer Sprachwechsel
+ändert den Eintrag nicht. Der Nachweis unter „Klang-Nachweise" steht dort in der aktuellen
+App-Sprache, auch wenn die Meditation gelöscht ist.
+
+**Dateireferenzen:**
+- iOS: `ios/StillMoment/Domain/Models/BundledMeditation.swift`,
+  `ios/StillMoment/Infrastructure/Services/BundledMeditationDelivery.swift`
+- Android: noch nicht vorhanden
+
+**Siehe auch:** `GuidedMeditation`; Herkunft und Lizenz der Aufnahmen: `audio-sources.md`
 
 ---
 

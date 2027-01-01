@@ -72,6 +72,13 @@
 "app.settings.soundAttributions.forest.name" = "Waldatmosphäre";
 "app.settings.soundAttributions.cozyRain.name" = "Regen";
 "app.settings.soundAttributions.source" = "Pixabay";
+"app.settings.soundAttributions.bundledMeditation.header" = "Geführte Meditation";
+"app.settings.soundAttributions.bundledMeditation.author" = "UCLA Mindful";
+"app.settings.soundAttributions.bundledMeditation.copyright" = "© The Regents of the University of California";
+"app.settings.soundAttributions.bundledMeditation.license" = "CC BY-NC-ND 4.0";
+"app.settings.soundAttributions.bundledMeditation.license.url" = "https://creativecommons.org/licenses/by-nc-nd/4.0/deed.de";
+"app.settings.soundAttributions.bundledMeditation.source" = "Quelle";
+"app.settings.soundAttributions.bundledMeditation.source.url" = "https://www.uclahealth.org/uclamindful/guided-meditations";
 "app.settings.fontAttributions.title" = "Schrift-Nachweise";
 "app.settings.fontAttributions.page.title" = "Schrift-Nachweise";
 "app.settings.fontAttributions.fonts.header" = "Schriften";
@@ -80,6 +87,9 @@
 "app.settings.privacy.title" = "Datenschutz";
 "app.settings.version.label" = "Version";
 "accessibility.appSettings.soundAttributions.hint" = "Öffnet Klang-Nachweise";
+"accessibility.appSettings.soundAttributions.bundledMeditation.license" = "Lizenz CC BY-NC-ND 4.0";
+"accessibility.appSettings.soundAttributions.bundledMeditation.source" = "Quelle bei UCLA Mindful";
+"accessibility.appSettings.soundAttributions.bundledMeditation.hint" = "Öffnet im Browser";
 "accessibility.appSettings.fontAttributions.hint" = "Öffnet Schrift-Nachweise";
 "accessibility.appSettings.privacy.hint" = "Öffnet Datenschutzerklärung im Browser";
 "app.settings.rateApp.title" = "App bewerten";

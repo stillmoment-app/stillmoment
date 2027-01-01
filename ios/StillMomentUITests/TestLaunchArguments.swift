@@ -11,4 +11,10 @@ enum TestLaunchArguments {
     /// settings saved on the simulator (ios-056, Debug builds only).
     /// Must match `StorageLocation.useTestStorageArgument` in the app.
     static let useTestStorage = "-UseTestStorage"
+
+    /// This launch does not put the meditation that ships with the app into the library
+    /// (shared-151); together with `useTestStorage` the library is empty. In the Screenshots
+    /// build the argument also clears the library.
+    /// Must match `StillMomentApp.emptyLibraryArgument` in the app.
+    static let emptyLibrary = "-EmptyLibrary"
 }

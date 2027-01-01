@@ -1,0 +1,23 @@
+"Breathing Meditation" by UCLA Mindful
+
+This notice covers the two recordings in this folder:
+
+- 01_Breathing_Meditation.mp3: "Breathing Meditation" (English)
+  https://d1cy5zxxhbcbkk.cloudfront.net/guided-meditations/01_Breathing_Meditation.mp3
+- German-Breath.mp3: "Breathing Meditation" (German, shown in the app as "Atem-Meditation")
+  https://d1cy5zxxhbcbkk.cloudfront.net/guided-meditations/German-Breath.mp3
+  German translation: Cindy Hurley Leister
+
+Source page: https://www.uclahealth.org/uclamindful/guided-meditations
+
+"Mindful Meditations" created by Diana Winston and others for UCLA Mindful.
+© The Regents of the University of California (The UC Regents).
+
+Licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0
+International License (CC BY-NC-ND 4.0):
+https://creativecommons.org/licenses/by-nc-nd/4.0/
+
+The files are unchanged.
+
+The Apache License 2.0 of the Still Moment repository does not apply to these two
+recordings.
