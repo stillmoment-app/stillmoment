@@ -34,7 +34,7 @@ Im hellen Modus wirkten die Farben blass und verwaschen: Grund, Akzent und Text 
 - [ ] Hell, „Fetter Text" in den Bedienungshilfen eingeschaltet: Abschnittsüberschriften sind kräftiger als ohne diese Einstellung.
 - [ ] Bibliothek (Liste, Suchergebnisse, Suchverlauf), das Bearbeiten einer Meditation, Einstellungen samt Unterseiten und die Unterseiten der Timer-Einstellungen (Gong, Hintergrund, Vorbereitung, Intervall): Scrollender Inhalt endet mit klarer Kante unter dem Kopfbereich, kein Text steht hinter dem Titel. Unten läuft er auf iOS 26 unter der schwebenden Tab-Leiste durch, mit dem weichen Übergang des Systems; auf Android und vor iOS 26 endet er über der deckenden Tab-Leiste. Alle diese Screens verhalten sich gleich.
 - [ ] Am Ende einer Liste steht die letzte Zeile vollständig sichtbar über der Tab-Leiste, auf allen genannten Screens mit gleichem Abstand.
-- [ ] Hell: Der Mond im Timer passt zum neuen Grund (kein gelblich-pfirsichfarbener Fleck auf Sand).
+- [ ] Hell (nur Android, auf iOS steht der Mond vor dem Himmelsbild): Der Mond im Timer passt zum neuen Grund (kein gelblich-pfirsichfarbener Fleck auf Sand).
 - [ ] Erhalt: Die dunkle Darstellung sieht aus wie vorher – Farben, Schriftstärken und die Abschwächung abgeschalteter Timer-Zeilen.
 - [ ] Erhalt: Player und laufender Timer vor der Kulisse bleiben lesbar (kleine Schrift 4,5:1, Grafik 3:1 gegen das Bild).
 - [ ] Erhalt: Ein Wechsel zwischen hell und dunkel beendet keine laufende Meditation.
@@ -59,7 +59,7 @@ Farbwirkung und Kanten lassen sich nicht automatisch beurteilen.
 | Verhalten | iOS | Android |
 |-----------|-----|---------|
 | Tab-Leiste | Ab iOS 26 schwebende Glas-Leiste des Systems, davor durchgehend | Durchgehende Leiste |
-| Rand an der Tab-Leiste | Ab iOS 26 läuft der Inhalt unter der Glas-Leiste durch, mit weichem Übergang; davor endet er über der deckenden Leiste | Inhalt endet über der deckenden Leiste, hell mit feiner Linie |
+| Rand an der Tab-Leiste | Ab iOS 26 läuft der Inhalt unter der Glas-Leiste durch, mit weichem Übergang; davor endet er über der deckenden Leiste | Offen: Inhalt endet über der deckenden Leiste, hell mit feiner Linie |
 
 ---
 

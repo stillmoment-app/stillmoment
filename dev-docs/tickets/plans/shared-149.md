@@ -43,9 +43,9 @@ Begriffe nach `codebase-design`: Modul, Schnittstelle, Naht, Tiefe.
 
 ### 1. Ein Modul für das Ende scrollender Inhalte
 
-**Ausgangslage (iOS):** Drei Fakten liegen verstreut bei den Aufrufern: abschneiden (`clipped()` in der Bibliothek am äußeren Container, sonst `clippedBetweenBars()`), Schleier von iOS 26 abschalten (`withoutBottomScrollEdgeEffect()` einzeln an drei Listen) und Luft am Ende (`bottomFadeContentInset()` 80 pt an zwei Listen, 28 pt Padding an vier Unterseiten, nichts in den Einstellungen). Jeder neue Screen muss alle drei kennen; genau so sind die heutigen Unterschiede entstanden.
+**Ausgangslage (iOS):** Drei Fakten liegen verstreut bei den Aufrufern: ausblenden (`bottomFadeMask()` in der Bibliothek), der Schleier von iOS 26 und Luft am Ende (`bottomFadeContentInset()` 80 pt an zwei Listen, 28 pt Padding an vier Unterseiten, nichts in den Einstellungen). Jeder neue Screen muss alle drei kennen; genau so sind die heutigen Unterschiede entstanden.
 
-**Entscheidung:** Ein Modifier `screenScrollEdges()` (ersetzt `clippedBetweenBars()`), direkt auf dem scrollenden Container (`List` oder `ScrollView`). Er verbirgt hinter einer parameterlosen Schnittstelle: Luft am Ende (eine Konstante, als `safeAreaInset(edge: .bottom)`), den weichen Übergang des Systems an der Tab-Leiste (iOS 26, `scrollEdgeEffectStyle(.soft, for: .bottom)`) und den Schnitt unter dem Kopfbereich (eine Maske, die unten bis zum Bildschirmrand reicht). Reihenfolge im Inneren: erst Einzug, dann Übergang, zuletzt die Maske. `BottomFadeMask.swift` samt `bottomFadeContentInset()` entfällt, `withoutBottomScrollEdgeEffect()` wird privat. Die vier Timer-Unterseiten verlieren ihr eigenes `padding(.bottom, 28)`.
+**Entscheidung:** Ein Modifier `screenScrollEdges()`, direkt auf dem scrollenden Container (`List` oder `ScrollView`). Er verbirgt hinter einer parameterlosen Schnittstelle: Luft am Ende (eine Konstante, als `safeAreaInset(edge: .bottom)`), den weichen Übergang des Systems an der Tab-Leiste (iOS 26, `scrollEdgeEffectStyle(.soft, for: .bottom)`) und den Schnitt unter dem Kopfbereich (eine Maske, die unten bis zum Bildschirmrand reicht). Reihenfolge im Inneren: erst Einzug, dann Übergang, zuletzt die Maske. `BottomFadeMask.swift` samt `bottomFadeContentInset()` entfällt. Die vier Timer-Unterseiten verlieren ihr eigenes `padding(.bottom, 28)`.
 
 **Android:** dasselbe Modul mit kleinerer Aufgabe, weil dort nichts unter Leisten durchläuft: eine Konstante `ScrollEndGap` in `ui/theme` als unteres `contentPadding` aller genannten Listen; `BottomFadeMask.kt` entfällt. Scroll-Container reichen bis an die Kante (kein äußeres Padding, das den Inhalt mitten auf dem Grund abschneidet).
 
@@ -55,7 +55,7 @@ Begriffe nach `codebase-design`: Modul, Schnittstelle, Naht, Tiefe.
 
 **Ausgangslage (iOS):** `TextStyle` hat `fontName`, `effectiveFontName(legibility:)` und `effectiveFontName(legibility:colorScheme:)`. Die zweite liefert für `.section` im Hellen den falschen Schnitt und ist trotzdem aufrufbar – die Debug-Übersicht tut genau das. Die dritte ignoriert im Hellen „Fetter Text".
 
-**Entscheidung:** Genau eine Abfrage `effectiveFontName(legibility:colorScheme:)`; die Variante ohne Darstellung entfällt. Innen zwei Schritte: Grundschnitt je Rolle und Darstellung (`.section` hell: Regular, sonst wie bisher), dann bei „Fetter Text" ein Schritt kräftiger (Light → Regular → Medium; Geist wie bisher). `fontName` bleibt als Grundschnitt der dunklen Darstellung nur, soweit Tests und `DisplayNumeral` ihn brauchen. Android spiegelt das: `effectiveWeight(boldTextEnabled, isDark)` und `toComposeTextStyle()` liest `LocalStillMomentColors.current.isDark`.
+**Entscheidung:** Genau eine Abfrage `effectiveFontName(legibility:colorScheme:)`; die Variante ohne Darstellung entfällt. Innen zwei Schritte: Grundschnitt je Rolle und Darstellung (`.section` hell: Regular, sonst wie bisher), dann bei „Fetter Text" ein Schritt kräftiger (Light → Regular → Medium; Geist wie bisher). `fontName` entfällt. Android spiegelt das: `effectiveWeight(boldTextEnabled, isDark)` und `toComposeTextStyle()` liest `LocalStillMomentColors.current.isDark`.
 
 Tests und Debug-Übersicht gehen durch dieselbe Schnittstelle wie der Modifier – damit kann die Übersicht den gerenderten Schnitt nicht mehr verfehlen (AK-12).
 
@@ -103,7 +103,7 @@ Pfade relativ zu `ios/StillMoment/` bzw. `ios/StillMomentTests/`.
 | `Presentation/Views/Shared/TextStyle.swift` | Presentation | Refactoring | Eine Abfrage für den Schnitt (Entscheidung 2); Doc-Kommentare von `.section` und des Bold-Mappings nennen die helle Ausnahme |
 | `Presentation/Views/Shared/View+TextStyle.swift` | Presentation | – | nutzt die eine Abfrage bereits |
 | `Presentation/Views/Debug/DebugTypographyReferenceView.swift` | Presentation | Erweitern | Beispielzelle je Palette setzt die passende Darstellung in die Umgebung; Beschriftung nennt den Schnitt je Darstellung |
-| `Presentation/Views/Shared/ScreenScrollEdges.swift` (ersetzt `View+ScrollEdge.swift`) | Presentation | Refactoring | `screenScrollEdges()` (Entscheidung 1) |
+| `Presentation/Views/Shared/ScreenScrollEdges.swift` | Presentation | Neu | `screenScrollEdges()` (Entscheidung 1) |
 | `Presentation/Views/Shared/BottomFadeMask.swift` | Presentation | Löschen | Konstante wandert ins Scroll-Modul |
 | `Presentation/Views/GuidedMeditations/GuidedMeditationsListView.swift`, `SearchResultsListView.swift`, `SearchHistoryListView.swift`, `GuidedMeditationEditSheet.swift` | Presentation | Anpassen | je Liste bzw. Formular `screenScrollEdges()`; äußeres `clipped()` und Einzelaufrufe entfallen |
 | `Presentation/Views/AppSettings/AppSettingsView.swift`, `SoundAttributionsView.swift`, `FontAttributionsView.swift` | Presentation | Anpassen | Umbenennung |
@@ -219,7 +219,7 @@ Doku-Spalten für Android, CHANGELOG „Changed (Android)", `make check`, `make 
 1. **Schnitt-Abfrage zusammenführen (iOS `TextStyle`, Android `TextToken`)** – nötig für AK-5 und AK-12: Mit zwei Abfragen bleibt der falsche Weg aufrufbar.
    - Risiko: gering. `TextStyleTests`/`TextStyleTest` decken alle Rollen ab; Aufrufer sind der Modifier, die Debug-Übersicht und Tests.
 2. **Scroll-Ende als ein Modul (iOS `screenScrollEdges()`, Android `ScrollEndGap`)** – nötig für AK-6/AK-7 („alle Screens verhalten sich gleich").
-   - Risiko: mittel. Die Bibliothek ist im Experiment mit äußerem `clipped()` abgenommen; die Umstellung auf den Modifier je Liste muss im Simulator neu geprüft werden (Suche ein-/ausgeblendet, Tastatur offen).
+   - Risiko: mittel. Die Umstellung der Bibliothek auf den Modifier je Liste muss im Simulator geprüft werden (Suche ein-/ausgeblendet, Tastatur offen).
 
 Nicht Teil des Tickets: ein eigener Baustein für Abschnittsüberschriften, der Token, Farbe und `textCase(nil)` an elf Stellen bündelt. Sinnvoll, aber für kein Kriterium nötig – Kandidat für ein Folgeticket.
 
