@@ -85,8 +85,8 @@ ausschließlich semantische Rollen, nie direkte Werte. Das Theme kommt reaktiv �
 | Rolle | Hell (iOS) | Dunkel | Verwendung |
 |-------|------|--------|------------|
 | `textPrimary` | `#2B1A12` | `#E5DCCD` | Haupttext, Überschriften |
-| `textSecondary` | `#6B5146` | `#A68A80` | Nebentext, Hinweise |
-| `sectionHeading` | `#2B1A12` | `#A68A80` | Abschnittsüberschriften in Einstellungen und Nachweisen (nur iOS; Android nimmt `textPrimary`) |
+| `textSecondary` | `#6B5146` | `#D0ACA0` (Android `#A68A80`) | Nebentext, Hinweise |
+| `sectionHeading` | `#2B1A12` | `#D0ACA0` | Abschnittsüberschriften in Einstellungen und Nachweisen (nur iOS; Android nimmt `textPrimary`) |
 | `interactive` | `#A83F27` | `#C77D63` | Buttons, Icons, Slider, Links, Lehrer-Name |
 | `textOnInteractive` | `#FFFDF9` | `#1A100C` | Text auf farbigen Buttons |
 | `progress` | `#A83F27` | `#C77D63` | Timer-Ring, Fortschritt (= `interactive`) |

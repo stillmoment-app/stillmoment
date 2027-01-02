@@ -239,6 +239,33 @@ final class WCAGContrastTests: XCTestCase {
         }
     }
 
+    /// Dunkel ist das untere Ende die hellste Stelle des Grunds. Die Karten der Hilfe-Seiten
+    /// lassen es durchscheinen.
+    func testDarkTextIsReadableAtTheBottomOfTheGradient() {
+        let palette = ThemeColors.dark
+        let bottom = palette.accentBackground
+        let card = self.layered(palette.cardBackground.opacity(.opacitySecondary), over: bottom)
+        let texts = [
+            (palette.textPrimary, "textPrimary"),
+            (palette.textSecondary, "textSecondary"),
+            (palette.sectionHeading, "sectionHeading")
+        ]
+        for (text, name) in texts {
+            for (ground, groundName) in [(bottom, "accentBackground"), (card, "card over accentBackground")] {
+                self.assertContrast(
+                    ContrastCheck(
+                        foreground: text,
+                        background: ground,
+                        foregroundName: name,
+                        backgroundName: groundName
+                    ),
+                    minimumRatio: self.normalTextMinContrast,
+                    palette: "Dark"
+                )
+            }
+        }
+    }
+
     /// „Guter Anfang" steht auf getoenter Flaeche, die Karte darunter laesst den Verlauf durch.
     func testLabelOnAccentBubbleIsReadableOnEveryGround() {
         for (palette, name) in [(ThemeColors.light, "Light"), (.dark, "Dark")] {

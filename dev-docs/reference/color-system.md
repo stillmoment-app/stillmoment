@@ -115,7 +115,7 @@ Computed properties auf `ThemeColors`, abgeleitet aus `interactive` / `textPrima
 
 - **Beide:** `backdropAccent` ist hell dunkler und dunkel heller als `interactive`, weil das Bild naeher am Akzent liegt als der Farbverlauf.
 - **Player:** `backdropTextQuiet`, `backdropScrim`, `waveUpcoming`, `progressLineTrack` und `preRollRing`, abgeleitet aus `textPrimary`, `backgroundPrimary` und `backdropAccent`. Die Farben des Glas-Knopfs (`glassFill`, `glassBorder`, `glassSymbol`) kommen in beiden Fassungen aus der dunklen Palette, weil der Knopf immer auf dunklem Holz liegt.
-- **Timer:** `backdropTextSmall` traegt die kleine Schrift um die Restzeit und den Schliessen-Knopf. Hell hat sie den Wert von `backdropAccent`, weil `textSecondary` vor dem hellen Himmel zu schwach ist, dunkel den von `textSecondary`.
+- **Timer:** `backdropTextSmall` traegt die kleine Schrift um die Restzeit und den Schliessen-Knopf. Hell hat sie den Wert von `backdropAccent`, weil `textSecondary` vor dem hellen Himmel zu schwach ist; dunkel ist sie leiser als `textSecondary`, denn der Nachthimmel ist dunkler als das untere Ende des Verlaufs.
 
 Bei diesen Rollen haengt der Kontrast am Bild; `WCAGContrastTests` sehen ihn nicht. Wer Bild, Schleier oder eine der Rollen aendert, rechnet ihn am Bild nach: kleine Schrift 4,5:1, Grafik 3:1. Fuer den Timer prueft `ThemeColorsTests` die Schrift gegen die am Himmelsbild gemessenen Farben (`SkyMeasurements`).
 
@@ -204,7 +204,8 @@ Getestete Kombinationen pro Palette (iOS; welche Android prueft, steht in `WCAGC
 | textSecondary / backgroundPrimary | 4.5 |
 | textSecondary / backgroundSecondary | 4.5 |
 | textSecondary / cardBackground | 4.5 |
-| textPrimary, textSecondary / accentBackground (nur Light) | 4.5 |
+| textPrimary, textSecondary / accentBackground | 4.5 |
+| textPrimary, textSecondary, sectionHeading / accentBackground und halb durchscheinende Karte darueber (nur Dark) | 4.5 |
 | textOnInteractive / interactive | 4.5 |
 | interactive / cardBackground | 4.5 |
 | interactive / backgroundPrimary | 3.0 |
