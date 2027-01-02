@@ -88,10 +88,6 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     }
 
     @Published var isLoading = false
-    /// Whether the library's tab is selected, whatever page lies on top
-    @Published var isTabSelected = false
-    /// Whether the library or a page on top of it has appeared since the tab was last left
-    @Published var hasPageAppeared = false
     /// Whether the library was read from storage at least once, successfully or not
     @Published private(set) var hasLoaded = false
     /// Whether the editor is still to be seen; it outlasts `showingEditSheet` by the way back

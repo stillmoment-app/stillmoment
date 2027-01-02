@@ -153,57 +153,7 @@ extension GuidedMeditationsListViewModelTests {
         }
     }
 
-    /// Leaving the tab ends the session. A closed player that stayed on the stack would come back
-    /// together with the editor of an arriving file and take it away again.
-    func testAnotherTabClosesThePlayerButKeepsTheHelpPages() {
-        self.sut.openPlayer(for: self.makeLibraryMeditation())
-        self.sut.leaveTab()
-        XCTAssertEqual(self.sut.path, [])
-
-        self.sut.path = [.help, .recommendations]
-        self.sut.leaveTab()
-        XCTAssertEqual(self.sut.path, [.help, .recommendations])
-    }
-
-    /// An arriving file opens its editor only on a stack that can be seen.
-    func testAnotherTabTakesTheLibraryOffTheScreen() {
-        self.showLibrary()
-        XCTAssertTrue(self.sut.isOnScreen)
-
-        self.sut.openPlayer(for: self.makeLibraryMeditation())
-        self.sut.leaveTab()
-        self.sut.pageAppeared() // The list below the closed player, still in the hidden tab
-        XCTAssertFalse(self.sut.isOnScreen)
-    }
-
-    func testTheLibraryIsOnScreenOnlyOnceItsTabIsSelectedAndAPageHasAppeared() {
-        self.showLibrary()
-        self.sut.leaveTab()
-
-        self.sut.enterTab()
-        XCTAssertFalse(self.sut.isOnScreen, "The tab is selected, its stack has yet to appear")
-
-        self.sut.pageAppeared()
-        XCTAssertTrue(self.sut.isOnScreen)
-    }
-
-    func testAnotherTabEndsSearchAndFilter() async {
-        await self.loadLibrary([self.makeBundledMeditation(), self.makeLibraryMeditation()])
-        self.sut.searchQuery = "Abend"
-        self.sut.selectDurationFilter(.from5To15)
-
-        self.sut.leaveTab()
-
-        XCTAssertEqual(self.sut.searchQuery, "")
-        XCTAssertFalse(self.sut.isFilterActive)
-    }
-
     // MARK: - Helpers (shared with the other extensions)
-
-    func showLibrary() {
-        self.sut.enterTab()
-        self.sut.pageAppeared()
-    }
 
     func makeLibraryMeditation(
         fileName: String = "own.mp3",

@@ -99,7 +99,7 @@ struct StillMomentApp: App {
         Self.deliverBundledMeditation(dependencies: dependencies, userDefaults: storage.userDefaults)
 
         _timerViewModel = StateObject(wrappedValue: dependencies.makeTimerViewModel())
-        let guidedListViewModel = Self.makeLibrary(dependencies: dependencies, startTab: _selectedTab.wrappedValue)
+        let guidedListViewModel = dependencies.makeGuidedListViewModel()
         _guidedListViewModel = StateObject(wrappedValue: guidedListViewModel)
 
         let fileOpenHandler = dependencies.makeFileOpenHandler()
@@ -199,10 +199,8 @@ struct StillMomentApp: App {
             // in den Player laesst ihn bestehen, weil `GuidedMeditationsListView.onDisappear`
             // ihn bewusst nicht anfasst.
             .onChange(of: self.selectedTab) { newTab in
-                if newTab == AppTab.library.rawValue {
-                    self.guidedListViewModel.enterTab()
-                } else {
-                    self.guidedListViewModel.leaveTab()
+                if newTab != AppTab.library.rawValue {
+                    self.guidedListViewModel.resetSearchAndFilter()
                 }
             }
             // Fallback: scenePhase at App level can miss transitions on some iOS versions
@@ -377,19 +375,6 @@ struct StillMomentApp: App {
 
     private static var startsWithEmptyLibrary: Bool {
         ProcessInfo.processInfo.arguments.contains(self.emptyLibraryArgument)
-    }
-
-    /// The library, told if the app starts in its tab: `onChange(of: selectedTab)` only reports
-    /// later changes.
-    private static func makeLibrary(
-        dependencies: AppDependencies,
-        startTab: String
-    ) -> GuidedMeditationsListViewModel {
-        let library = dependencies.makeGuidedListViewModel()
-        if startTab == AppTab.library.rawValue {
-            library.enterTab()
-        }
-        return library
     }
 
     /// Puts the meditation that ships with the app into an empty library, once per installation.

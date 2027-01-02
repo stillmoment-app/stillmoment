@@ -64,23 +64,20 @@ extension GuidedMeditationsListViewModel {
     }
 
     /// Whether an import the library has begun is still open: a file is being read, an editor is
-    /// shown, or a message stands. Until then the next file waits; every editor counts.
+    /// to be seen, or a message stands. Until then the next file waits; every editor counts, and
+    /// it counts until it has left the screen: a page opened during its way back is lost.
     var hasOpenImport: Bool {
         self.isImportingFile
             || self.showingEditSheet
+            || self.isEditorOnScreen
             || self.pendingImport != nil
             || self.libraryError != nil
     }
 
-    /// Whether the editor of an arriving file can open now. It needs a stack that is on screen and
-    /// at rest: otherwise the page comes up black (iOS 17) or not at all. And it needs the
-    /// meditations that are already there: the teacher is suggested from them (ios-060).
+    /// Whether the editor of an arriving file can open now. It needs the meditations that are
+    /// already there: the teacher is suggested from them (ios-060).
     var canOpenArrivingFile: Bool {
-        self.isOnScreen
-            && self.hasLoaded
-            && !self.isMigrating
-            && !self.isEditorOnScreen
-            && !self.hasOpenImport
+        self.hasLoaded && !self.isMigrating && !self.hasOpenImport
     }
 
     /// Oeffnet das Edit-Sheet mit einem Draft fuer einen ausstehenden Import.

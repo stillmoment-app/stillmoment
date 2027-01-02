@@ -58,11 +58,9 @@ extension GuidedMeditationsListViewModelTests {
         XCTAssertFalse(self.sut.hasOpenImport, "The next file can start")
     }
 
-    func testAnArrivingFileWaitsUntilTheLibraryIsShownAndTheLastEditorHasLeft() async throws {
+    /// An import ends when its editor has left the screen: a page opened before that is lost.
+    func testAnArrivingFileWaitsUntilTheLastEditorHasLeft() async throws {
         await self.sut.loadMeditations()
-        XCTAssertFalse(self.sut.canOpenArrivingFile, "Another tab is shown")
-
-        self.showLibrary()
         XCTAssertTrue(self.sut.canOpenArrivingFile)
 
         self.shareMeditation()
@@ -70,7 +68,8 @@ extension GuidedMeditationsListViewModelTests {
         XCTAssertFalse(self.sut.canOpenArrivingFile)
 
         try self.sut.handleEditSheetSave(XCTUnwrap(self.sut.meditationToEdit))
-        XCTAssertFalse(self.sut.canOpenArrivingFile, "The editor is still on its way out")
+        XCTAssertTrue(self.sut.hasOpenImport, "The editor is still on its way out")
+        XCTAssertFalse(self.sut.canOpenArrivingFile)
 
         self.sut.isEditorOnScreen = false
         XCTAssertTrue(self.sut.canOpenArrivingFile)
@@ -80,7 +79,6 @@ extension GuidedMeditationsListViewModelTests {
     func testAnArrivingFileWaitsUntilTheLibraryIsLoadedSoItsTeacherIsKnown() async {
         // Given
         self.mockMeditationService.meditations = [self.makeLibraryMeditation(teacher: "Tara Brach")]
-        self.showLibrary()
         XCTAssertFalse(self.sut.canOpenArrivingFile, "Not loaded yet")
 
         // When
@@ -98,7 +96,6 @@ extension GuidedMeditationsListViewModelTests {
 
     func testAnArrivingFileWaitsForTheMigrationOfTheLibrary() async {
         await self.sut.loadMeditations()
-        self.showLibrary()
 
         self.sut.isMigrating = true
         XCTAssertFalse(self.sut.canOpenArrivingFile)
@@ -110,7 +107,6 @@ extension GuidedMeditationsListViewModelTests {
     func testAnArrivingFileStillOpensAfterTheMessageThatLoadingFailed() async {
         // Given
         self.mockMeditationService.loadShouldThrow = true
-        self.showLibrary()
         await self.sut.loadMeditations()
         XCTAssertFalse(self.sut.canOpenArrivingFile)
 

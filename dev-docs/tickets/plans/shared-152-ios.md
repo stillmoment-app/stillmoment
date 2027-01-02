@@ -11,7 +11,7 @@ Die Akzeptanzkriterien sind in der Reihenfolge des Tickets von AK-1 bis AK-22 nu
 - **Nur die mitgelieferte Meditation** heißt: genau ein Eintrag, dessen `fileName` einer der beiden Dateinamen ist, die `BundledMeditation` kennt (deutsch oder englisch). Titel und Lehrer zählen nicht. Wer dieselbe Datei selbst von UCLA holt, landet im selben Zustand; das ist gewollt, es ist dieselbe Aufnahme.
 - **Seiten im Stapel der Bibliothek.** „Empfehlungen", „Aufnahmen hinzufügen", „Hilfe" und die Anleitungen werden wie im Entwurf geschoben: Zurück-Pfeil der Navigationsleiste, Titel über `screenTitleBar` wie auf den Unterseiten des Timers, Tab-Leiste sichtbar.
 - **Kopf der Bibliothek je Zustand.** Leer und „nur die mitgelieferte": nur das „+". Eigene Sammlung: Suche, Filterzeile, Hilfe-Knopf und „+".
-- **Tab-Wechsel:** Geschobene Seiten bleiben liegen, wie es iOS bei Tabs üblich ist; wer zurückkommt, steht auf derselben Seite. Nur der Player geht: Der Tab-Wechsel beendet die Meditation.
+- **Tab-Wechsel:** Geschobene Seiten bleiben liegen, wie es iOS bei Tabs üblich ist; wer zurückkommt, steht auf derselben Seite. Nur der Player nicht: Der Tab-Wechsel beendet die Meditation, und wer zurückkommt, steht in der Bibliothek.
 - **Reihenfolge der Knöpfe:** Hilfe links, „+" rechts (Entwurf). So sitzt das „+" in allen drei Zuständen an derselben Stelle.
 - **Symbol des Hilfe-Knopfs:** `info.circle`, wie heute und wie im Entwurf (Kreis mit „i"). Vorgelesen als „Hilfe".
 - **Symbole der Zeilen** (alle seit SF Symbols 1/2 vorhanden): `magnifyingglass` (Ich suche Meditationen), `folder` (Ich habe schon Aufnahmen, Aus deinen Dateien), `safari` (Von einer Webseite), `antenna.radiowaves.left.and.right` (Aus einem Podcast), `square.and.pencil` und `trash` (Hinweise, wie die Wischaktionen).
@@ -134,7 +134,7 @@ Die Erkennung der Aufnahme sitzt in `BundledMeditation`, weil nur dieser Typ die
 | Meditation kommt an (`beginImport`), Bearbeiten aus der Liste | nur die Maske |
 | Datei kommt an und wird abgelehnt (schon da, nicht lesbar) | ohne Player |
 | „Hinzufügen", „Abbrechen" in der Maske | ohne Maske |
-| Anderer Tab | ohne Player |
+| Zurück zur Bibliothek, nachdem ein Tab-Wechsel den Player beendet hat | ohne Player |
 | Play in der Liste oder in den Suchtreffern | + Player |
 
 Die Regeln mit Inhalt sind pure Funktionen in `LibraryRoute` und dort getestet.
@@ -143,7 +143,13 @@ Die Regeln mit Inhalt sind pure Funktionen in `LibraryRoute` und dort getestet.
 
 Der Player verlässt den Stapel über `closePlayer()` statt über `dismiss()`, das die gerade oberste Seite schlösse, auch eine eben geöffnete Maske.
 
-**Wann die Maske einer ankommenden Datei aufgehen darf**, sagt `canOpenArrivingFile`: Der Tab der Bibliothek ist gewählt und seitdem ist eine ihrer Seiten erschienen (`isOnScreen`), ihre Meditationen sind geladen und eine Migration ist beendet, die letzte Maske ist ganz verschwunden, kein Import ist offen. Sonst bleibt die Seite schwarz (iOS 17), erscheint nicht, oder der Lehrer-Vorschlag kennt die vorhandenen Lehrer nicht (ios-060).
+**Wann die Maske einer ankommenden Datei aufgeht:** sofort. Die Bibliothek kommt nach vorn, und die Maske ersetzt alles, was über ihr liegt, auch den Player. Drei Ausnahmen:
+
+1. Ein Import ist noch offen (`hasOpenImport`): Die Datei wartet, bis er endet. Er endet erst, wenn seine Maske ganz verschwunden ist (`isEditorOnScreen`); eine Maske, die währenddessen aufginge, ginge verloren.
+2. Die Bibliothek ist noch nicht geladen oder wird migriert: Die Maske schlägt Lehrende aus den vorhandenen Meditationen vor (ios-060). Beides zusammen sagt `canOpenArrivingFile`.
+3. Ein geteilter Link wird erst heruntergeladen.
+
+Ein Tab-Wechsel lässt den Stapel in Ruhe. Nähme er den Player im verdeckten Tab heraus, bliebe die nächste Maske auf iOS 17 schwarz. Der beendete Player verlässt den Stapel selbst, sobald er wieder erscheint.
 
 `showingEditSheet` bleibt als Name erhalten und wird aus dem Stapel abgeleitet (lesen: liegt die Maske im Stapel; schreiben: Maske anfügen bzw. entfernen). Der Aufräumer beim Schließen der Maske in der View und die bestehenden Tests arbeiten damit unverändert. `InboxHandler` und `StillMomentApp` fragen `hasOpenImport`, das auch eine Datei aus der Dateiauswahl und eine stehende Meldung kennt.
 

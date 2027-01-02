@@ -63,7 +63,6 @@ struct GuidedMeditationsListView: View {
                 dependencies: self.dependencies,
                 preparationTimeSeconds: self.settings.preparationTimeSeconds
             )
-            .onAppear { self.viewModel.pageAppeared() }
         }
         .onChange(of: self.viewModel.showingEditSheet) { isPresented in
             // Editor als Vollbild-Screen (shared-110): jedes Verlassen laeuft ueber
@@ -98,7 +97,6 @@ struct GuidedMeditationsListView: View {
             }
         }
         .onAppear {
-            self.viewModel.pageAppeared()
             self.settings = self.dependencies.guidedSettingsRepository.load()
         }
         .task {
