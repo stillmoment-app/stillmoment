@@ -96,7 +96,7 @@ struct StillMomentApp: App {
 
         // After seeding, so the screenshot library counts as filled; before the ViewModels,
         // for the same reason as the seeding (shared-151).
-        Self.deliverBundledMeditation(dependencies: dependencies, userDefaults: storage.userDefaults)
+        Self.deliverBundledMeditation(dependencies: dependencies, storage: storage)
 
         _timerViewModel = StateObject(wrappedValue: dependencies.makeTimerViewModel())
         let guidedListViewModel = dependencies.makeGuidedListViewModel()
@@ -378,15 +378,16 @@ struct StillMomentApp: App {
     }
 
     /// Puts the meditation that ships with the app into an empty library, once per installation.
-    private static func deliverBundledMeditation(dependencies: AppDependencies, userDefaults: UserDefaults) {
+    private static func deliverBundledMeditation(dependencies: AppDependencies, storage: StorageLocation) {
         #if DEBUG
         UITestLibrary.addOwnMeditationIfRequested(to: dependencies.meditationService)
+        UITestLibrary.shareInBackgroundIfRequested(into: storage.shareInboxDirectory)
         #endif
         guard !self.startsWithEmptyLibrary else {
             return
         }
         let delivered = BundledMeditationDelivery.deliverIfNeeded(
-            userDefaults: userDefaults,
+            userDefaults: storage.userDefaults,
             meditationService: dependencies.meditationService,
             appLocalization: Bundle.main.preferredLocalizations.first
         )

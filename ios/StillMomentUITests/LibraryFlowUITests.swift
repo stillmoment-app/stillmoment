@@ -386,4 +386,62 @@ final class LibraryFlowUITests: XCTestCase {
         XCTAssertTrue(self.app.staticTexts["Evening Rest"].isHittable)
         XCTAssertTrue(self.app.buttons["library.button.add"].isHittable)
     }
+
+    // MARK: - Flow Test 9: A second recording waits for the first (shared-138, shared-152)
+
+    private func leaveAndReturn() {
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(self.app.wait(for: .runningBackground, timeout: 5.0))
+        self.app.activate()
+    }
+
+    private func assertEditorShows(_ fileName: String, line: UInt = #line) {
+        let file = self.app.descendants(matching: .any)
+            .matching(identifier: "editSheet.fileInfo")
+            .matching(NSPredicate(format: "label CONTAINS %@", fileName))
+            .firstMatch
+        XCTAssertTrue(file.waitForExistence(timeout: 8.0), "\(fileName) is not shown", line: line)
+    }
+
+    /// The first recording's page is open, the second recording waits behind it.
+    private func shareTwoRecordings() {
+        self.app.terminate()
+        self.app.launchArguments.append(TestLaunchArguments.shareInBackground)
+        self.app.launch()
+        self.navigateToLibraryTab()
+        self.leaveAndReturn()
+        self.assertEditorShows("shared-1.mp3")
+        self.leaveAndReturn()
+        self.assertEditorShows("shared-1.mp3")
+    }
+
+    private func assertSecondRecordingOpensAndStays(line: UInt = #line) {
+        self.assertEditorShows("shared-2.mp3", line: line)
+        XCTAssertFalse(
+            self.app.buttons["editSheet.button.save"].waitForNonExistence(timeout: 3.0),
+            "The second page must stay",
+            line: line
+        )
+    }
+
+    /// On iOS 17 the second page closed again at once: it opened while the first was leaving.
+    func testARecordingThatWaitedOpensWhenTheFirstOneIsCancelledAndStays() {
+        self.shareTwoRecordings()
+
+        self.tapButton("editSheet.button.cancel")
+
+        self.assertSecondRecordingOpensAndStays()
+    }
+
+    func testARecordingThatWaitedOpensWhenTheFirstOneIsSavedAndStays() {
+        self.shareTwoRecordings()
+
+        let teacher = self.app.textFields["editSheet.field.teacher"]
+        XCTAssertTrue(teacher.waitForExistence(timeout: 3.0))
+        teacher.tap()
+        teacher.typeText("Anna")
+        self.tapButton("editSheet.button.save")
+
+        self.assertSecondRecordingOpensAndStays()
+    }
 }

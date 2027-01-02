@@ -145,7 +145,7 @@ Der Player verlässt den Stapel über `closePlayer()` statt über `dismiss()`, d
 
 **Wann die Maske einer ankommenden Datei aufgeht:** sofort. Die Bibliothek kommt nach vorn, und die Maske ersetzt alles, was über ihr liegt, auch den Player. Drei Ausnahmen:
 
-1. Ein Import ist noch offen (`hasOpenImport`): Die Datei wartet, bis er endet. Er endet erst, wenn seine Maske ganz verschwunden ist (`isEditorOnScreen`); eine Maske, die währenddessen aufginge, ginge verloren.
+1. Ein Import ist noch offen (`hasOpenImport`): Die Datei wartet, bis er endet. Er endet erst, wenn seine Maske ganz verschwunden ist (`isEditorOnScreen`); eine Maske, die währenddessen aufginge, ginge verloren. Ihr Inhalt (`meditationToEdit`) bleibt deshalb nach „Abbrechen" wie nach „Speichern" stehen: Eine leere Maske gilt auf iOS 17 zu früh als verschwunden.
 2. Die Bibliothek ist noch nicht geladen oder wird migriert: Die Maske schlägt Lehrende aus den vorhandenen Meditationen vor (ios-060). Beides zusammen sagt `canOpenArrivingFile`.
 3. Ein geteilter Link wird erst heruntergeladen.
 

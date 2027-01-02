@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed (iOS)
 - **Keine Berechtigung für Mitteilungen mehr angegeben** - Die App, die Hilfe-Seite und die Vorlage für die Store-Texte nannten Mitteilungen oder eine Berechtigung dafür, obwohl Still Moment nie welche sendet. Die Angaben sind entfernt. (Ticket: ios-074)
 - **Teilen bei geöffneter Meditation geht nicht mehr verloren** - Wer eine Aufnahme an Still Moment teilte, während eine geführte Meditation geöffnet war, landete in der Sammlung, ohne dass die Aufnahme ankam. Jetzt öffnet sich wie sonst die Seite zum Hinzufügen. (Ticket: shared-152)
+- **Eine zweite geteilte Aufnahme geht nach „Abbrechen“ nicht mehr verloren** - Wer zwei Aufnahmen nacheinander teilte und die erste nicht hinzufügte, verlor auf iOS 17 auch die zweite: Ihre Seite blitzte nur kurz auf. Jetzt bleibt sie stehen. (Ticket: shared-152)
 - **Scheitert das Hinzufügen, steht jetzt eine Meldung da** - Ließ sich eine Aufnahme beim Hinzufügen nicht speichern, kehrte die App ohne ein Wort in die Sammlung zurück. Jetzt sagt sie, dass es nicht geklappt hat. (Ticket: shared-152)
 - **VoiceOver liest den Abspielknopf richtig vor** - In der Sammlung und in den Suchtreffern hieß er „Meditation vorhören“, obwohl ein Doppeltipp die Meditation startet. Er heißt jetzt „Meditation starten“; das Vorhören ist eine eigene Aktion. (Ticket: shared-152)
 

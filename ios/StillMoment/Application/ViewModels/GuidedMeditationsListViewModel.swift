@@ -274,7 +274,10 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         }
     }
 
-    /// Cancel im Edit-Sheet im Import-Modus: verwirft Draft, gibt Security-Scope frei.
+    /// Cancel im Edit-Sheet im Import-Modus: verwirft den Import, gibt Security-Scope frei.
+    ///
+    /// `meditationToEdit` bleibt stehen, wie beim Speichern: Ohne Inhalt meldet sich die Maske auf
+    /// iOS 17 schon ab, waehrend sie noch hinausgleitet, und die naechste ginge verloren.
     func cancelImport() {
         guard let pending = self.pendingImport else {
             return
@@ -283,7 +286,6 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             pending.url.stopAccessingSecurityScopedResource()
         }
         self.pendingImport = nil
-        self.meditationToEdit = nil
         self.showingEditSheet = false
     }
 
