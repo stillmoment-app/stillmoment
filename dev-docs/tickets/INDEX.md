@@ -30,6 +30,7 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 | Nr | Ticket | Phase | Status | Abhaengigkeit |
 |----|--------|-------|--------|---------------|
 | [ios-072](ios/ios-072-cover-vorab-erzeugen.md) | Cover der Kulisse vorab erzeugen statt bei jedem Öffnen schneiden | 2-Architektur | [ ] | - |
+| [ios-075](ios/ios-075-testlaeufe-stabiler-und-schneller.md) | Testläufe stabiler und schneller | 5-QA | [ ] | - |
 
 ### Android
 
