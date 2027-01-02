@@ -54,6 +54,32 @@ final class BundledMeditationTests: XCTestCase {
         }
     }
 
+    // MARK: - Recognizing the recording (shared-152)
+
+    func testBothRecordingsAreRecognizedWhateverTheyAreCalled() {
+        for fileName in ["German-Breath.mp3", "01_Breathing_Meditation.mp3"] {
+            let renamed = GuidedMeditation(
+                localFilePath: "x.mp3",
+                fileName: fileName,
+                duration: 335,
+                teacher: "Jemand",
+                name: "Mein Atem"
+            )
+            XCTAssertTrue(BundledMeditation.isRecording(renamed), fileName)
+        }
+    }
+
+    func testAMeditationOfTheUserIsNotTheBundledRecording() {
+        let own = GuidedMeditation(
+            localFilePath: "x.mp3",
+            fileName: "breath.mp3",
+            duration: 335,
+            teacher: "UCLA Mindful",
+            name: "Atem-Meditation"
+        )
+        XCTAssertFalse(BundledMeditation.isRecording(own))
+    }
+
     // MARK: - Once per installation
 
     func testAnEmptyLibraryGetsTheMeditationOnce() {

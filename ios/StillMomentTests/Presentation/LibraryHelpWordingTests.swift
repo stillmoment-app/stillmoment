@@ -17,7 +17,7 @@ final class LibraryHelpWordingTests: XCTestCase {
 
     func testGermanWebsiteGuideReadsAsAgreed() throws {
         XCTAssertEqual(
-            try self.guide("browser", language: "de"),
+            try self.guide(.website, language: "de"),
             Guide(
                 title: "So holst du eine Meditation von einer Webseite",
                 intro: "Du musst nichts herunterladen. "
@@ -40,7 +40,7 @@ final class LibraryHelpWordingTests: XCTestCase {
 
     func testGermanPodcastGuideReadsAsAgreed() throws {
         XCTAssertEqual(
-            try self.guide("podcasts", language: "de"),
+            try self.guide(.podcast, language: "de"),
             Guide(
                 title: "So holst du eine Meditation aus einem Podcast",
                 intro: "Viele Lehrende veröffentlichen ihre Meditationen als Podcast. "
@@ -63,23 +63,37 @@ final class LibraryHelpWordingTests: XCTestCase {
             )
         )
         XCTAssertEqual(
-            try self.appTexts(language: "de")["guided_meditations.guide.howto.podcasts.note"],
+            try self.text(XCTUnwrap(ImportGuide.podcast.noteKey), language: "de"),
             "Du kannst nur einzelne Folgen hinzufügen, keine ganzen Podcasts."
         )
     }
 
-    func testGermanFilesGuideHasAgreedTitleAndEnding() throws {
-        let guide = try self.guide("files", language: "de")
-
-        XCTAssertEqual(guide.title, "So holst du eine Meditation aus deinen Dateien")
-        XCTAssertEqual(guide.steps.last?.body, self.germanEnding)
+    func testGermanFilesGuideReadsAsAgreed() throws {
+        XCTAssertEqual(
+            try self.guide(.files, language: "de"),
+            Guide(
+                title: "So holst du eine Meditation aus deinen Dateien",
+                intro: "Die Aufnahme liegt schon auf deinem iPhone? Dann wählst du sie direkt aus.",
+                steps: [
+                    Step(title: "Dateien öffnen", body: "Tippe unten auf „Dateien öffnen“."),
+                    Step(
+                        title: "Aufnahme wählen",
+                        body: "Suche die Aufnahme, zum Beispiel im Ordner „Downloads“, und tippe sie an."
+                    ),
+                    Step(
+                        title: "Fertig",
+                        body: "Die Meditation wird hinzugefügt. Titel und Namen kannst du anpassen, wenn du willst."
+                    )
+                ]
+            )
+        )
     }
 
     // MARK: - Anleitungen (englisch)
 
     func testEnglishWebsiteGuideReadsAsAgreed() throws {
         XCTAssertEqual(
-            try self.guide("browser", language: "en"),
+            try self.guide(.website, language: "en"),
             Guide(
                 title: "How to get a meditation from a website",
                 intro: "No need to download anything. "
@@ -101,7 +115,7 @@ final class LibraryHelpWordingTests: XCTestCase {
 
     func testEnglishPodcastGuideReadsAsAgreed() throws {
         XCTAssertEqual(
-            try self.guide("podcasts", language: "en"),
+            try self.guide(.podcast, language: "en"),
             Guide(
                 title: "How to get a meditation from a podcast",
                 intro: "Many teachers publish their meditations as a podcast. "
@@ -126,20 +140,20 @@ final class LibraryHelpWordingTests: XCTestCase {
 
     func testEnglishFilesGuideReadsAsAgreed() throws {
         XCTAssertEqual(
-            try self.guide("files", language: "en"),
+            try self.guide(.files, language: "en"),
             Guide(
                 title: "How to get a meditation from your files",
                 intro: "Is the recording already on your iPhone? Then you can pick it directly.",
                 steps: [
-                    Step(
-                        title: "Tap “Add meditation”",
-                        body: "In Still Moment, tap “Add meditation” or “+” at the top right. The Files app opens."
-                    ),
+                    Step(title: "Open Files", body: "Tap “Open Files” below."),
                     Step(
                         title: "Pick a recording",
                         body: "Find the recording, for example in the Downloads folder, and tap it."
                     ),
-                    Step(title: "Done", body: self.englishEnding)
+                    Step(
+                        title: "Done",
+                        body: "The meditation is added. You can adjust the title and name if you like."
+                    )
                 ]
             )
         )
@@ -147,42 +161,100 @@ final class LibraryHelpWordingTests: XCTestCase {
 
     // MARK: - Schritt 3 und die Maske nach dem Teilen
 
-    func testLastStepOfEachGuideNamesTheConfirmButton() throws {
+    func testLastStepAfterSharingNamesTheConfirmButton() throws {
         let buttonKey = GuidedMeditationEditSheetMode.importMode.saveButtonKey
 
         for language in self.languages {
             let button = try self.quotedAppText(buttonKey, language: language)
-            for name in self.guideNames {
-                let lastStep = try XCTUnwrap(self.guide(name, language: language).steps.last)
-                XCTAssertTrue(lastStep.body.contains(button), "\(language), \(name): \(lastStep.body)")
+            for guide in [ImportGuide.website, .podcast] {
+                let lastStep = try XCTUnwrap(self.guide(guide, language: language).steps.last)
+                XCTAssertTrue(lastStep.body.contains(button), "\(language), \(guide): \(lastStep.body)")
             }
         }
     }
 
-    // MARK: - Schritt 1 der Datei-Anleitung und die Wege zum Hinzufuegen
+    // MARK: - Zitate: Die Texte nennen Knoepfe beim Namen
 
-    /// Leere Sammlung: nur der Knopf. Gefuellte Sammlung: nur das „+" oben rechts.
-    func testFirstStepOfFilesGuideNamesBothWaysToAdd() throws {
+    func testFirstStepOfFilesGuideNamesTheButtonBelow() throws {
         for language in self.languages {
-            let button = try self.quotedAppText("guided_meditations.import", language: language)
-            let firstStep = try XCTUnwrap(self.guide("files", language: language).steps.first)
-            XCTAssertTrue(firstStep.title.contains(button), "\(language): \(firstStep.title)")
+            let button = try self.quotedAppText(ImportGuide.files.openButtonKey, language: language)
+            let firstStep = try XCTUnwrap(self.guide(.files, language: language).steps.first)
             XCTAssertTrue(firstStep.body.contains(button), "\(language): \(firstStep.body)")
-            let plus = self.quoted("+", language: language)
-            XCTAssertTrue(firstStep.body.contains(plus), "\(language): \(firstStep.body)")
         }
     }
 
-    // MARK: - Banner
-
-    func testEachBannerCarriesTheTitleOfItsGuide() throws {
+    func testHintsInHelpNameTheSwipeActions() throws {
+        let actions = ["edit": "guided_meditations.edit", "delete": "guided_meditations.delete.confirm"]
         for language in self.languages {
-            let texts = try self.appTexts(language: language)
-            for name in self.guideNames {
-                let bannerTitle = try XCTUnwrap(texts["guided_meditations.guide.banner.\(name).title"])
-                XCTAssertEqual(bannerTitle, try self.guide(name, language: language).title, "\(language), \(name)")
+            for (hint, actionKey) in actions {
+                let action = try self.quotedAppText(actionKey, language: language)
+                let text = try self.text("guided_meditations.help.\(hint).subtitle", language: language)
+                XCTAssertTrue(text.contains(action), "\(language): \(text)")
             }
         }
+    }
+
+    // MARK: - Wege, Empfehlungen, Hilfe (shared-152)
+
+    func testGermanPagesReadAsAgreed() throws {
+        let agreed = [
+            "path.section": "So wächst deine Sammlung",
+            "path.find.title": "Ich suche Meditationen",
+            "path.find.subtitle": "Empfehlungen für den Anfang",
+            "path.own.title": "Ich habe schon Aufnahmen",
+            "path.own.subtitle": "Auf dem Gerät, von einer Webseite, aus einem Podcast",
+            "intro": "Deine private Sammlung mit Meditationen von Lehrenden, die dir gefallen. "
+                + "Du bringst sie selbst mit. Ohne Abo, ohne Konto. Eine liegt schon für dich bereit.",
+            "recommendations.title": "Empfehlungen",
+            "recommendations.intro": "Gute Meditationen gibt es frei verfügbar auf Webseiten und in Podcasts. "
+                + "Ein paar Empfehlungen findest du unten. "
+                + "Tippe auf eine, dann zeigen wir dir kurz, wie es geht.",
+            "recommendations.goodStart": "Guter Anfang",
+            "guide.openWebsite": "Webseite öffnen",
+            "guide.openPodcast": "Podcast öffnen",
+            "guide.openFiles": "Dateien öffnen",
+            "addRecordings.title": "Aufnahmen hinzufügen",
+            "addRecordings.question": "Wo liegt deine Aufnahme?",
+            "addRecordings.files.title": "Aus deinen Dateien",
+            "addRecordings.files.subtitle": "Aufnahmen, die schon auf dem Gerät liegen",
+            "addRecordings.website.title": "Von einer Webseite",
+            "addRecordings.website.subtitle": "Zum Beispiel von der Seite deines Kurses",
+            "addRecordings.podcast.title": "Aus einem Podcast",
+            "addRecordings.podcast.subtitle": "Eine einzelne Folge hinzufügen",
+            "help.title": "Hilfe",
+            "help.collection": "In deiner Sammlung",
+            "help.edit.title": "So bearbeitest du eine Meditation",
+            "help.edit.subtitle": "Nach links wischen, dann „Bearbeiten“",
+            "help.delete.title": "So löschst du eine Meditation",
+            "help.delete.subtitle": "Nach links wischen, dann „Löschen“"
+        ]
+        for (key, text) in agreed {
+            XCTAssertEqual(try self.text("guided_meditations.\(key)", language: "de"), text, key)
+        }
+    }
+
+    /// VoiceOver says so, since the highlight cannot be seen.
+    func testArrivalIsAnnouncedWithTheNameOfTheMeditation() throws {
+        XCTAssertEqual(
+            try String(format: self.text("accessibility.library.added", language: "de"), "Body Scan"),
+            "Body Scan hinzugefügt"
+        )
+        XCTAssertEqual(
+            try String(format: self.text("accessibility.library.added", language: "en"), "Body Scan"),
+            "Body Scan added"
+        )
+    }
+
+    func testEachGuideLeadsOnWithItsOwnButton() {
+        XCTAssertEqual(ImportGuide.allCases.map(\.openButtonKey), [
+            "guided_meditations.guide.openFiles",
+            "guided_meditations.guide.openWebsite",
+            "guided_meditations.guide.openPodcast"
+        ])
+    }
+
+    func testOnlyThePodcastGuideCarriesTheNoteAboutSingleEpisodes() {
+        XCTAssertEqual(ImportGuide.allCases.filter { $0.noteKey != nil }, [.podcast])
     }
 
     // MARK: - „hinzufuegen" statt „importieren"
@@ -232,12 +304,8 @@ final class LibraryHelpWordingTests: XCTestCase {
         let german = try self.appTexts(language: "de")
         let english = try self.appTexts(language: "en")
 
-        // „+" im Kopf der Bibliothek
         XCTAssertEqual(german["guided_meditations.add"], "Meditation hinzufügen")
         XCTAssertEqual(english["guided_meditations.add"], "Add meditation")
-        // Knopf in der leeren Bibliothek
-        XCTAssertEqual(german["guided_meditations.import"], "Meditation hinzufügen")
-        XCTAssertEqual(english["guided_meditations.import"], "Add meditation")
     }
 
     func testConfirmButtonAfterSharingSaysAdd() throws {
@@ -245,19 +313,6 @@ final class LibraryHelpWordingTests: XCTestCase {
 
         XCTAssertEqual(try self.appTexts(language: "de")[key], "Hinzufügen")
         XCTAssertEqual(try self.appTexts(language: "en")[key], "Add")
-    }
-
-    func testEmptyLibraryInvitesToBuildACollection() throws {
-        let key = "guided_meditations.empty.message"
-
-        XCTAssertEqual(
-            try self.appTexts(language: "de")[key],
-            "Hole dir Meditationen von Lehrenden, die dir gefallen, in deine persönliche Sammlung."
-        )
-        XCTAssertEqual(
-            try self.appTexts(language: "en")[key],
-            "Bring meditations from your favorite teachers and build a collection that's truly yours."
-        )
     }
 
     // MARK: Private
@@ -274,9 +329,8 @@ final class LibraryHelpWordingTests: XCTestCase {
     }
 
     private let languages = ["de", "en"]
-    private let guideNames = ["browser", "files", "podcasts"]
 
-    /// Schluss jeder Anleitung: was in der Maske nach dem Teilen oder der Dateiauswahl zu tun ist.
+    /// Schluss der Anleitungen fuer Webseite und Podcast: was nach dem Teilen in der Maske zu tun ist.
     private let germanEnding = "Prüfe die Angaben und tippe auf „Hinzufügen“."
     private let englishEnding = "Check the details, then tap “Add”."
 
@@ -289,27 +343,28 @@ final class LibraryHelpWordingTests: XCTestCase {
         "accessibility.appSettings." // Einstellungen der App
     ]
 
-    private func guide(_ name: String, language: String) throws -> Guide {
-        let texts = try self.appTexts(language: language)
-        func text(_ part: String) throws -> String {
-            let key = "guided_meditations.guide.howto.\(name).\(part)"
-            return try XCTUnwrap(texts[key], "\(language): \(key)")
-        }
-        return try Guide(
-            title: text("title"),
-            intro: text("intro"),
-            steps: (1...3).map { try Step(title: text("step\($0).title"), body: text("step\($0).body")) }
+    /// Die Anleitung, wie die App sie zusammensetzt.
+    private func guide(_ guide: ImportGuide, language: String) throws -> Guide {
+        try Guide(
+            title: self.text(guide.titleKey, language: language),
+            intro: self.text(guide.introKey, language: language),
+            steps: guide.steps.map { step in
+                try Step(
+                    title: self.text(step.titleKey, language: language),
+                    body: self.text(step.bodyKey, language: language)
+                )
+            }
         )
+    }
+
+    private func text(_ key: String, language: String) throws -> String {
+        try XCTUnwrap(self.appTexts(language: language)[key], "\(language): \(key)")
     }
 
     /// Text der App, wie ihn die Anleitungen zitieren: in den Anfuehrungszeichen der Sprache.
     private func quotedAppText(_ key: String, language: String) throws -> String {
-        let text = try XCTUnwrap(self.appTexts(language: language)[key], "\(language): \(key)")
-        return self.quoted(text, language: language)
-    }
-
-    private func quoted(_ text: String, language: String) -> String {
-        language == "de" ? "„\(text)“" : "“\(text)”"
+        let text = try self.text(key, language: language)
+        return language == "de" ? "„\(text)“" : "“\(text)”"
     }
 
     private func appTexts(language: String) throws -> [String: String] {

@@ -124,7 +124,10 @@ extension InboxHandlerTests {
         let result = await self.appBecomesActive()
 
         // Then — wie bisher "Schon da"
-        XCTAssertEqual(result, .audioImportFailed(.alreadyImported(name: "Talk", teacher: "Gil")))
+        XCTAssertEqual(
+            result,
+            .audioImportFailed(.alreadyImported(name: "Talk", teacher: "Gil"), endedMeditation: true)
+        )
     }
 
     func testLinkSharedAgainWhileEditingAnotherMeditationIsNotIgnored() async throws {
@@ -138,7 +141,7 @@ extension InboxHandlerTests {
         self.openEditor()
         self.mockMeditationService.meditations = [self.libraryEntry(for: file)]
         _ = await self.closeEditor()
-        self.isEditorOpen = true
+        self.hasOpenImportInLibrary = true
         try self.shareLink(talk25401)
         _ = await self.appBecomesActive()
 
@@ -146,6 +149,9 @@ extension InboxHandlerTests {
         let result = await self.closeEditor()
 
         // Then — der beendete Import zaehlt nicht mehr als laufend: "Schon da"
-        XCTAssertEqual(result, .audioImportFailed(.alreadyImported(name: "Talk", teacher: "Gil")))
+        XCTAssertEqual(
+            result,
+            .audioImportFailed(.alreadyImported(name: "Talk", teacher: "Gil"), endedMeditation: true)
+        )
     }
 }

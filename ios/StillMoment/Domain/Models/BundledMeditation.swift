@@ -9,8 +9,8 @@ import Foundation
 
 /// A recording that ships with the app and is put into the library once.
 ///
-/// After that it is an ordinary `GuidedMeditation`; nothing in the library knows where it
-/// came from. Origin and license: `Resources/BundledMeditations/LICENSE-UCLA-Mindful.txt`.
+/// After that it is an ordinary `GuidedMeditation` that looks like any other. Only its file name
+/// tells it apart (`isRecording`). Origin and license: `Resources/BundledMeditations/LICENSE-UCLA-Mindful.txt`.
 struct BundledMeditation: Equatable {
     // MARK: Internal
 
@@ -62,6 +62,12 @@ struct BundledMeditation: Equatable {
             return .nothing
         }
         return try libraryIsEmpty() ? .addToLibrary : .onlyRememberDecision
+    }
+
+    /// Whether a meditation is one of the two recordings. Title and teacher may have been edited,
+    /// the file name stays.
+    static func isRecording(_ meditation: GuidedMeditation) -> Bool {
+        [self.german, self.english].contains { $0.fileName == meditation.fileName }
     }
 
     // MARK: Private

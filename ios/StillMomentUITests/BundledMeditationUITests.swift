@@ -31,16 +31,45 @@ final class BundledMeditationUITests: XCTestCase {
         self.launch()
 
         // Then
-        XCTAssertTrue(self.app.staticTexts["Breathing Meditation"].waitForExistence(timeout: 5))
+        let row = self.app.cells.containing(.staticText, identifier: "Breathing Meditation").firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
         XCTAssertTrue(self.app.staticTexts["UCLA Mindful"].exists)
-        XCTAssertFalse(self.app.buttons["library.button.import.emptyState"].exists)
-
         XCTAssertEqual(
-            self.app.cells.staticTexts.allElementsBoundByIndex.map(\.label),
-            ["UCLA Mindful", "Breathing Meditation", "5:31"],
-            "One teacher with one meditation: title and duration, nothing else"
+            row.staticTexts.allElementsBoundByIndex.map(\.label),
+            ["Breathing Meditation", "5:31"],
+            "Title and duration, nothing else"
         )
-        XCTAssertEqual(self.app.cells.images.count, 1, "Only the play button")
+        XCTAssertEqual(row.buttons.count, 1, "Only the play button")
+    }
+
+    func testFirstLaunchSaysWhatTheAppIsAndShowsTwoWaysOn() {
+        // Given / When
+        self.launch()
+
+        // Then
+        let intro = self.app.staticTexts["library.intro"]
+        XCTAssertTrue(intro.waitForExistence(timeout: 5))
+        XCTAssertEqual(
+            intro.label,
+            "Your private collection of meditations from teachers you like. "
+                + "You bring them yourself. No subscription, no account. One is already waiting for you."
+        )
+        XCTAssertTrue(self.app.staticTexts["How your collection grows"].exists)
+        XCTAssertEqual(
+            ["find", "own"].map { self.app.buttons["library.path.\($0)"].label },
+            [
+                "I'm looking for meditations, Recommendations to get started",
+                "I already have recordings, On your device, from a website, from a podcast"
+            ]
+        )
+        XCTAssertFalse(self.app.textFields["library.search.field"].exists)
+        XCTAssertFalse(self.app.buttons["library.button.help"].exists)
+
+        // When
+        self.app.buttons["library.button.add"].tap()
+
+        // Then
+        XCTAssertTrue(self.app.buttons["library.addRecordings.files"].waitForExistence(timeout: 3))
     }
 
     func testLibraryIsEmptyWhenTheLaunchAsksForIt() {
@@ -48,7 +77,7 @@ final class BundledMeditationUITests: XCTestCase {
         self.launch(arguments: [TestLaunchArguments.emptyLibrary])
 
         // Then
-        XCTAssertTrue(self.app.buttons["library.button.import.emptyState"].waitForExistence(timeout: 5))
+        XCTAssertTrue(self.app.buttons["library.path.find"].waitForExistence(timeout: 5))
         XCTAssertFalse(self.app.staticTexts["Breathing Meditation"].exists)
     }
 

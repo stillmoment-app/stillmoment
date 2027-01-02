@@ -11,6 +11,7 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 
 | Begriff | Typ | Domäne | Beschreibung |
 |---------|-----|--------|--------------|
+| Anleitung (`ImportGuide`) | Enum | Bibliothek | Wie eine Aufnahme in die Sammlung kommt: aus Dateien, von einer Webseite, aus einem Podcast (nur iOS) |
 | `AppearanceMode` | Enum | App-weit | Darstellungsmodus (System, Hell, Dunkel) |
 | `AppTab` | Enum | App-weit | Die drei Tabs und ihre Reihenfolge |
 | `AudioMetadata` | Value Object | Bibliothek | Metadaten aus den ID3-Tags einer Audiodatei |
@@ -21,6 +22,7 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `DeviceConditions` | Value Object | Bibliothek | Ob das Gerät gerade gesprochenen Text erkennen darf (nur iOS, siehe Gesprochener Text) |
 | `DurationFilter` | Enum | Bibliothek | Die fünf Dauer-Stufen des Bibliotheksfilters |
 | `EditSheetState` | Value Object | Bibliothek | Zustand und Validierung beim Bearbeiten |
+| Empfehlungen | Konzept | Bibliothek | Die Seite mit der Quellenliste, von dort führt jede Quelle über ihre Anleitung nach außen (nur iOS) |
 | Gesprochener Text (`MeditationTranscript`) | Value Object | Bibliothek | Der einmal erkannte Text einer Meditation, für die Suche (nur iOS) |
 | `GongSound` | Value Object | Timer | Wählbarer Gong-Klang |
 | `GuidedMeditation` | Entity | Bibliothek | Eine Meditation in der Bibliothek |
@@ -46,9 +48,10 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `Praxis` | Value Object | Timer | Die eine gespeicherte Timer-Konfiguration |
 | `PraxisRepository` | Protokoll | Timer | Laden und Speichern der Praxis |
 | `PreparationCountdown` | Value Object | Bibliothek | Vorbereitungszeit vor dem Start der Wiedergabe |
-| Quellenliste (`MeditationSourceCatalog`) | Value Object | Bibliothek | Empfohlene Quellen je Sprache in „Wo finde ich Meditationen?" |
+| Quellenliste (`MeditationSourceCatalog`) | Value Object | Bibliothek | Empfohlene Quellen je Sprache (iOS: „Empfehlungen", Android: „Wo finde ich Meditationen?") |
 | `RemainingTimeInWords` | Value Object | Bibliothek | Restzeit einer geführten Meditation in ganzen Minuten oder Sekunden, abgerundet; ohne Wert, wenn nichts übrig ist (nur iOS) |
 | `ResolvedSoundscape` | Value Object | Timer | Aufgelöster Soundscape, Herkunft egal |
+| Seite der Bibliothek (`LibraryRoute`) | Enum | Bibliothek | Was im Stapel über der Bibliothek liegen kann (nur iOS) |
 | `SearchHistory` | Domain Service | Bibliothek | Die Regeln des Suchverlaufs („Zuletzt gesucht") |
 | `ShareOutcome` | Enum | Bibliothek | Was nach dem Teilen an Still Moment erscheint (nur iOS) |
 | `Soundscape` | Konzept | Timer | Hintergrundklang während der stillen Meditation |
@@ -68,9 +71,11 @@ CLAUDE-OPTIMIZED: Strukturiert für schnelles AI-Nachschlagen
 | `TranscriptSnapshot` | Value Object | Bibliothek | Momentaufnahme aller erkannten Texte für die Suche (nur iOS, siehe Gesprochener Text) |
 | `TrimEditorState` | Value Object | Bibliothek | Zustand des Zuschnitt-Editors |
 | Vibration statt Gong | Konzept | Timer | Spürbares Signal anstelle eines hörbaren |
+| Weg (`LibraryPath`) | Enum | Bibliothek | Wie es von der Bibliothek aus weitergeht: suchen oder Aufnahmen hinzufügen (nur iOS) |
 | Wellenform (`MeditationWaveform`) | Value Object | Bibliothek | Vorberechnete Amplituden für den Zuschnitt-Editor |
 | Wiedergabe-Bereich | Konzept | Bibliothek | Die Trim-Punkte als nicht-destruktiver Bereich |
 | Zoom im Zuschnitt-Editor | Konzept | Bibliothek | Ausschnittsvergrößerung beim Setzen der Marken |
+| Zustand der Bibliothek (`LibraryContentState`) | Enum | Bibliothek | Leer, nur die mitgelieferte Meditation oder eigene Sammlung (nur iOS) |
 
 ---
 
@@ -134,7 +139,8 @@ Mitgelieferte Meditation
 **Beschreibung:**
 Die Atem-Meditation von UCLA Mindful, die mit der App kommt, damit eine neue Bibliothek nicht
 leer ist. Beim Start legt die App sie einmal wie einen Import an; danach ist sie ein gewöhnlicher
-`GuidedMeditation`-Eintrag ohne Kennzeichen.
+`GuidedMeditation`-Eintrag ohne Kennzeichen. Nur der Zustand der Bibliothek erkennt sie wieder,
+am Dateinamen der Aufnahme; geänderter Titel oder Lehrer zählen nicht.
 
 **Regel** — die Entscheidung fällt genau einmal je Installation:
 
@@ -154,7 +160,52 @@ App-Sprache, auch wenn die Meditation gelöscht ist.
   `ios/StillMoment/Infrastructure/Services/BundledMeditationDelivery.swift`
 - Android: noch nicht vorhanden
 
-**Siehe auch:** `GuidedMeditation`; Herkunft und Lizenz der Aufnahmen: `audio-sources.md`
+**Siehe auch:** `GuidedMeditation`, Zustand der Bibliothek; Herkunft und Lizenz der Aufnahmen: `audio-sources.md`
+
+---
+
+#### Zustand der Bibliothek (`LibraryContentState`)
+
+**Typ:** Enum — nur iOS
+**Muster:** abgeleiteter Wert
+
+**Beschreibung:**
+Was die Bibliothek um die Meditationen herum zeigt. Folgt allein aus ihrem Inhalt; nichts wird
+gespeichert.
+
+| Wert | Inhalt | Zeigt |
+|------|--------|-------|
+| `empty` | keine Meditation | die Wege „Ich suche Meditationen" und „Ich habe schon Aufnahmen" |
+| `onlyBundledMeditation` | nur die mitgelieferte Meditation | Einleitungssatz, Meditation, dieselben zwei Wege |
+| `ownCollection` | alles andere | die Liste mit Suche, Filter und Hilfe-Knopf |
+
+Der „+"-Knopf ist immer da. Verschwindet die Suche durch Löschen, fallen Suchtext und Filter weg.
+
+Ein **Weg** (`LibraryPath`) ist „Ich suche Meditationen" oder „Ich habe schon Aufnahmen"; beide
+stehen auch auf der Seite „Hilfe".
+
+**Dateireferenzen:**
+- iOS: `ios/StillMoment/Domain/Models/LibraryContentState.swift`, `Domain/Models/LibraryPath.swift`
+- Android: noch nicht vorhanden
+
+**Siehe auch:** Mitgelieferte Meditation, Seite der Bibliothek, `LibrarySearchState`
+
+---
+
+#### Seite der Bibliothek (`LibraryRoute`)
+
+**Typ:** Enum — nur iOS
+
+**Beschreibung:**
+Was im Stapel über der Bibliothek liegen kann: Player, Bearbeiten-Maske, „Empfehlungen",
+„Aufnahmen hinzufügen", „Hilfe", eine Anleitung mit oder ohne Quelle. Den Stapel hält das
+ViewModel; jeder Übergang ist eine einzige Zuweisung. Eine ankommende Meditation ersetzt den
+ganzen Stapel durch die Maske, danach liegt die Bibliothek oben.
+
+**Dateireferenzen:**
+- iOS: `ios/StillMoment/Domain/Models/LibraryRoute.swift`,
+  `Application/ViewModels/GuidedMeditationsListViewModel+Navigation.swift`
+- Android: noch nicht vorhanden
 
 ---
 
@@ -403,9 +454,8 @@ lassen den Verlauf unverändert. Die Liste wird auf eine feste Länge gekappt.
 **Muster:** Kuratierter Katalog, mitgeliefert
 
 **Beschreibung:**
-Die empfohlenen kostenlosen Quellen in „Wo finde ich Meditationen?". Sie stehen in
-`meditation_sources.json`, je Sprache eine Liste; die Datei ist auf beiden Plattformen
-byte-gleich. Eine **Quelle** zeigt untereinander: Name (meist die Lehrerin oder der Lehrer),
+Die empfohlenen kostenlosen Quellen, auf iOS die Seite „Empfehlungen", auf Android „Wo finde ich
+Meditationen?". Sie stehen je Plattform in `meditation_sources.json`, je Sprache eine Liste. Eine **Quelle** zeigt untereinander: Name (meist die Lehrerin oder der Lehrer),
 **Angebot** (`offer`, nur wenn es einen eigenen Namen hat), Beschreibung in der Sprache der
 Quelle, Adresse.
 
@@ -416,6 +466,9 @@ Quelle, Adresse.
 | Eigene Sprache | Die Sprache der App, wenn es dafür Quellen gibt, sonst Englisch. Ihre Quellen stehen aufgeklappt oben. |
 | Sprachgruppen | Jede weitere Sprache ist eine eingeklappte Zeile („Auch auf Englisch · 4 weitere Quellen"). Reihenfolge: eigene Sprache, Englisch, übrige alphabetisch nach angezeigtem Sprachnamen. Innerhalb einer Sprache gilt die Reihenfolge der Datei. |
 | Sprachname | Vom System, in der eigenen Sprache (französisches Gerät → „Also in German"). |
+| Kennung | Über alle Sprachen eindeutig. Dieselbe Anbieterin kann in zwei Listen stehen, mit zwei Kennungen. |
+| Anleitung (nur iOS) | Jede Quelle nennt ihre: Webseite oder Podcast. |
+| „Guter Anfang" (nur iOS) | Etikett einer Quelle, sichtbar nur in der Liste der eigenen Sprache. |
 | Auf-/Zugeklappt | Flüchtig: bleibt beim Öffnen einer Anleitung erhalten, jedes neue Öffnen beginnt eingeklappt. |
 
 **Dateireferenzen:**
@@ -423,6 +476,22 @@ Quelle, Adresse.
   `Domain/Models/MeditationSource.swift`, Daten in `Resources/MeditationSources/meditation_sources.json`
 - Android: `android/app/src/main/kotlin/com/stillmoment/domain/models/MeditationSourceCatalog.kt`,
   `domain/models/MeditationSource.kt`, Daten in `app/src/main/assets/meditation_sources.json`
+
+---
+
+#### Anleitung (`ImportGuide`)
+
+**Typ:** Enum — nur iOS
+
+**Beschreibung:**
+Drei Anleitungen in drei Schritten: Dateien, Webseite, Podcast. Dieselbe Anleitung erscheint mit
+Quelle (aus „Empfehlungen": Knopf und Adresse, der Knopf öffnet die Quelle außerhalb der App) oder
+ohne (aus „Aufnahmen hinzufügen"). Die Datei-Anleitung öffnet die Dateiauswahl.
+
+**Dateireferenzen:**
+- iOS: `ios/StillMoment/Domain/Models/ImportGuide.swift`, Texte und Symbole in
+  `Presentation/Views/GuidedMeditations/ImportGuide+Content.swift`
+- Android: noch nicht vorhanden
 
 ---
 

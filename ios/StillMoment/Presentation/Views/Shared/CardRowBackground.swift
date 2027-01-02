@@ -22,22 +22,27 @@ struct CardRowBackground: View {
     let theme: ThemeColors
     let colorScheme: ColorScheme
 
+    var isHighlighted = false
+
     var body: some View {
-        if self.colorScheme == .dark {
-            self.theme.cardBackground
-                .modifier(LiftedCardShadow(theme: self.theme, isDark: true))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .strokeBorder(self.theme.cardBorder, lineWidth: 0.5)
-                )
-        } else {
-            self.theme.cardBackground
-                .modifier(LiftedCardShadow(theme: self.theme, isDark: false))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .strokeBorder(self.theme.cardBorder, lineWidth: 0.5)
-                )
-        }
+        self.theme.cardBackground
+            .modifier(LiftedCardShadow(theme: self.theme, isDark: self.colorScheme == .dark))
+            .overlay(self.highlight)
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(self.theme.cardBorder, lineWidth: 0.5)
+            )
+    }
+
+    /// Is there at once and fades away; nothing moves.
+    private var highlight: some View {
+        self.theme.accentBubbleBackground
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(self.theme.accentBannerBorder, lineWidth: 1)
+            )
+            .opacity(self.isHighlighted ? 1 : 0)
+            .animation(self.isHighlighted ? nil : .easeOut(duration: 0.6), value: self.isHighlighted)
     }
 }
 
@@ -76,6 +81,8 @@ struct LiftedCardShadow: ViewModifier {
 /// Reads `@Environment(\.themeColors)` and `@Environment(\.colorScheme)`,
 /// then applies the appropriate visual separation style.
 private struct CardRowBackgroundModifier: ViewModifier {
+    let isHighlighted: Bool
+
     @Environment(\.themeColors)
     private var theme
     @Environment(\.colorScheme)
@@ -83,7 +90,11 @@ private struct CardRowBackgroundModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content.listRowBackground(
-            CardRowBackground(theme: self.theme, colorScheme: self.colorScheme)
+            CardRowBackground(
+                theme: self.theme,
+                colorScheme: self.colorScheme,
+                isHighlighted: self.isHighlighted
+            )
         )
     }
 }
@@ -92,7 +103,9 @@ private struct CardRowBackgroundModifier: ViewModifier {
 
 extension View {
     /// Apply themed card row background with visual separation.
-    func cardRowBackground() -> some View {
-        modifier(CardRowBackgroundModifier())
+    ///
+    /// - Parameter isHighlighted: Tints the card, for a meditation that was just added
+    func cardRowBackground(isHighlighted: Bool = false) -> some View {
+        modifier(CardRowBackgroundModifier(isHighlighted: isHighlighted))
     }
 }

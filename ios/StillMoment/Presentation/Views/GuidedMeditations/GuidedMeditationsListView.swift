@@ -6,13 +6,13 @@
 //
 
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// View displaying the guided meditations library
 ///
 /// Features:
 /// - List of meditations grouped by teacher
-/// - Import via DocumentPicker
+/// - Intro and the ways on, as long as there is no collection of one's own
+/// - Ways to add recordings, and help
 /// - Swipe to delete
 /// - Navigation to player
 /// - Edit metadata
@@ -20,11 +20,9 @@ struct GuidedMeditationsListView: View {
     // MARK: Lifecycle
 
     init(
-        navigationPath: Binding<NavigationPath> = .constant(NavigationPath()),
         viewModel: GuidedMeditationsListViewModel,
         dependencies: AppDependencies
     ) {
-        _navigationPath = navigationPath
         _viewModel = StateObject(wrappedValue: viewModel)
         self.dependencies = dependencies
         _settings = State(initialValue: dependencies.guidedSettingsRepository.load())
@@ -38,58 +36,33 @@ struct GuidedMeditationsListView: View {
             self.theme.backgroundGradient
                 .ignoresSafeArea()
 
-            if self.viewModel.meditations.isEmpty {
-                self.emptyStateView
-            } else {
-                self.searchableLibraryContent
-            }
+            self.searchableLibraryContent
 
             if self.viewModel.isMigrating {
                 self.migrationOverlay
             } else if self.viewModel.isLoading {
-                ProgressView()
-                    .scaleEffect(1.5)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(self.theme.textPrimary.opacity(.opacityOverlay))
+                LoadingOverlay()
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            if !self.viewModel.meditations.isEmpty {
-                LibraryHeaderView(
-                    viewModel: self.viewModel,
-                    onAdd: { self.viewModel.showDocumentPicker() },
-                    onInfo: { self.viewModel.openGuideSheet(languageCode: self.currentLanguageCode) },
-                    onSubmit: { self.viewModel.submitSearch() }
-                )
-            }
+            LibraryHeaderView(
+                viewModel: self.viewModel,
+                onAdd: { self.viewModel.open(.addRecordings) },
+                onHelp: { self.viewModel.open(.help) },
+                onSubmit: { self.viewModel.submitSearch() }
+            )
         }
         .toolbar(.hidden, for: .navigationBar)
         .onDisappear {
             self.viewModel.resetSearch()
         }
-        .sheet(isPresented: self.$viewModel.showingDocumentPicker) {
-            DocumentPicker { url in
-                Task {
-                    await self.viewModel.importMeditation(from: url)
-                }
-            }
-        }
-        .sheet(isPresented: self.$viewModel.showingGuideSheet) {
-            ThemeRootView {
-                NavigationStack {
-                    ContentGuideSheet(
-                        groups: self.viewModel.guideSourceGroups,
-                        languageName: self.viewModel.guideLanguageName(for:),
-                        onDismiss: self.viewModel.closeGuideSheet
-                    )
-                }
-            }
-            .environmentObject(self.fileOpenHandler)
-            .presentationDetents([.large])
-            .presentationDragIndicator(.visible)
-        }
-        .navigationDestination(isPresented: self.$viewModel.showingEditSheet) {
-            self.editSheetContent
+        .navigationDestination(for: LibraryRoute.self) { route in
+            LibraryPage(
+                route: route,
+                viewModel: self.viewModel,
+                dependencies: self.dependencies,
+                preparationTimeSeconds: self.settings.preparationTimeSeconds
+            )
         }
         .onChange(of: self.viewModel.showingEditSheet) { isPresented in
             // Editor als Vollbild-Screen (shared-110): jedes Verlassen laeuft ueber
@@ -99,25 +72,6 @@ struct GuidedMeditationsListView: View {
                 return
             }
             self.handleEditSheetDismiss()
-        }
-        .navigationDestination(for: GuidedMeditation.self) { meditation in
-            GuidedMeditationPlayerView(
-                meditation: meditation,
-                preparationTimeSeconds: self.settings.preparationTimeSeconds,
-                dependencies: self.dependencies
-            )
-        }
-        .alert(
-            NSLocalizedString("common.error", comment: ""),
-            isPresented: .constant(self.viewModel.errorMessage != nil)
-        ) {
-            Button(NSLocalizedString("common.ok", comment: "")) {
-                self.viewModel.errorMessage = nil
-            }
-        } message: {
-            if let error = viewModel.errorMessage {
-                Text(error)
-            }
         }
         .alert(
             NSLocalizedString("guided_meditations.delete.title", comment: ""),
@@ -147,9 +101,9 @@ struct GuidedMeditationsListView: View {
         }
         .task {
             await self.viewModel.loadMeditations()
-            // ios-060: Ein Import, der vor dem ersten Aufbau der Bibliothek ankam, hat
-            // `onChange` nie ausgeloest. Erst nach dem Laden uebernehmen, damit der
-            // Lehrer-Vorschlag die bekannten Lehrer kennt.
+            // ios-060: Ein Import, der vor dem Aufbau dieser Ansicht ankam, hat `onChange` nie
+            // ausgeloest. War die Bibliothek schon geladen, aendert sich auch
+            // `canOpenArrivingFile` nicht mehr.
             guard !Task.isCancelled else {
                 return
             }
@@ -158,6 +112,10 @@ struct GuidedMeditationsListView: View {
         .onChange(of: self.fileOpenHandler.pendingImportSignal) { _ in
             self.takeOverPendingImport()
         }
+        .onChange(of: self.viewModel.canOpenArrivingFile) { _ in
+            self.takeOverPendingImport()
+        }
+        .announces(self.viewModel.arrival)
     }
 
     // MARK: Private
@@ -168,18 +126,16 @@ struct GuidedMeditationsListView: View {
     @StateObject private var viewModel: GuidedMeditationsListViewModel
     @State private var meditationToDelete: GuidedMeditation?
     @State private var settings: GuidedMeditationSettings
-    @Binding private var navigationPath: NavigationPath
 
     private let dependencies: AppDependencies
 
-    private var currentLanguageCode: String {
-        Locale.current.language.languageCode?.identifier ?? "en"
-    }
-
     /// Pending-Import-Flow: ViewModel berechnet Prefill, oeffnet Edit-Sheet — genau einmal,
-    /// weil `takePendingImport()` das Signal dabei loescht.
+    /// weil `takePendingImport()` das Signal dabei loescht. Bis
+    /// `canOpenArrivingFile` bleibt es liegen.
     private func takeOverPendingImport() {
-        guard let signal = self.fileOpenHandler.takePendingImport() else {
+        guard self.viewModel.canOpenArrivingFile,
+              let signal = self.fileOpenHandler.takePendingImport()
+        else {
             return
         }
         self.viewModel.beginImport(
@@ -190,30 +146,6 @@ struct GuidedMeditationsListView: View {
     }
 
     // MARK: - Subviews
-
-    private var editSheetContent: some View {
-        ThemeRootView {
-            if let meditation = viewModel.meditationToEdit {
-                let isImport = self.viewModel.pendingImport != nil
-                GuidedMeditationEditSheet(
-                    meditation: meditation,
-                    mode: isImport ? .importMode : .edit,
-                    availableTeachers: self.viewModel.uniqueTeachers,
-                    audioService: self.dependencies.audioService,
-                    waveformProvider: self.dependencies.waveformProvider,
-                    meditationService: self.dependencies.meditationService,
-                    praxisRepository: self.dependencies.praxisRepository,
-                    onSave: { updated in
-                        self.viewModel.handleEditSheetSave(updated)
-                    },
-                    onCancel: {
-                        // Popping the screen flips `showingEditSheet`, whose onChange runs cancelImport.
-                        self.viewModel.showingEditSheet = false
-                    }
-                )
-            }
-        }
-    }
 
     private func handleEditSheetDismiss() {
         // Runs after the editor screen is popped (Cancel-tap or discard confirmation).
@@ -227,8 +159,7 @@ struct GuidedMeditationsListView: View {
         LibrarySearchContentView(
             viewModel: self.viewModel,
             onOpenMeditation: { meditation in
-                self.viewModel.stopPreview()
-                self.navigationPath.append(meditation)
+                self.viewModel.openPlayer(for: meditation)
             },
             onStartPreview: { meditation in
                 self.viewModel.startPreview(for: meditation)
@@ -251,6 +182,10 @@ struct GuidedMeditationsListView: View {
 
     private var meditationsList: some View {
         List {
+            if self.viewModel.contentState.showsIntro {
+                LibraryIntroSection()
+            }
+
             ForEach(self.viewModel.meditationsByTeacher(), id: \.teacher) { section in
                 Section {
                     ForEach(section.meditations) { meditation in
@@ -278,10 +213,15 @@ struct GuidedMeditationsListView: View {
                         .textCase(nil)
                 }
             }
+
+            LibraryPathsSection(state: self.viewModel.contentState) { path in
+                self.viewModel.follow(path)
+            }
         }
         .screenScrollEdges()
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+        .scrollsToHighlighted(self.viewModel.highlightedMeditationId)
     }
 
     private func meditationRow(for meditation: GuidedMeditation) -> some View {
@@ -298,7 +238,12 @@ struct GuidedMeditationsListView: View {
 
                 Spacer()
 
-                self.playButton(for: meditation)
+                MeditationPlayButton(
+                    isPreviewing: isThisPreviewing,
+                    onOpen: { self.viewModel.openPlayer(for: meditation) },
+                    onStartPreview: { self.viewModel.startPreview(for: meditation) },
+                    onStopPreview: { self.viewModel.stopPreview() }
+                )
             }
 
             if isThisPreviewing {
@@ -312,36 +257,9 @@ struct GuidedMeditationsListView: View {
             }
         }
         .padding(.vertical, 4)
-        .cardRowBackground()
+        .cardRowBackground(isHighlighted: self.viewModel.highlightedMeditationId == meditation.id)
         .animation(.easeInOut(duration: 0.25), value: isThisPreviewing)
         .accessibilityIdentifier("library.row.meditation.\(meditation.id.uuidString)")
-    }
-
-    /// Play button with two interactions:
-    /// - Tap → start meditation (navigate to player) or stop preview
-    /// - Long press → start preview
-    private func playButton(for meditation: GuidedMeditation) -> some View {
-        let isThisPreviewing = self.viewModel.previewingMeditationId == meditation.id
-
-        return PlayButtonCircle(isPlaying: isThisPreviewing)
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                if isThisPreviewing {
-                    self.viewModel.stopPreview()
-                } else {
-                    self.viewModel.stopPreview()
-                    self.navigationPath.append(meditation)
-                }
-            }
-            .onLongPressGesture(minimumDuration: 0.5) {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                self.viewModel.startPreview(for: meditation)
-            }
-            .accessibilityLabel(isThisPreviewing ? "accessibility.library.stop" : "accessibility.library.preview")
-            .accessibilityHint(isThisPreviewing ? "accessibility.library.stop.hint" :
-                "accessibility.library.preview.hint")
-            .accessibilityIdentifier("library.button.preview.\(meditation.id.uuidString)")
     }
 }
 
@@ -366,73 +284,6 @@ private extension GuidedMeditationsListView {
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(self.theme.textPrimary.opacity(.opacityOverlay))
-    }
-
-    var emptyStateView: some View {
-        VStack(spacing: 0) {
-            self.waveformGlyph
-                .padding(.bottom, 32)
-
-            Text("guided_meditations.empty.title")
-                .textStyle(.screenTitle, color: \.textPrimary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 280)
-                .padding(.bottom, 14)
-
-            Text("guided_meditations.empty.message")
-                .textStyle(.caption, color: \.textSecondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 300)
-                .padding(.bottom, 36)
-
-            Button {
-                self.viewModel.showDocumentPicker()
-            } label: {
-                Label("guided_meditations.import", systemImage: "plus")
-            }
-            .warmPrimaryButton()
-            .accessibilityHint("accessibility.library.import.hint")
-            .accessibilityIdentifier("library.button.import.emptyState")
-
-            Button {
-                self.viewModel.openGuideSheet(languageCode: self.currentLanguageCode)
-            } label: {
-                Text("guided_meditations.empty.findSources")
-                    .textStyle(.caption, color: \.interactive)
-                    .underline(true, color: self.theme.interactive.opacity(.opacitySecondary))
-                    .padding(.vertical, 8)
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 44)
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 14)
-            .accessibilityIdentifier("library.button.findSources.emptyState")
-        }
-        .padding(.horizontal, 36)
-        .padding(.top, 80)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    }
-
-    var waveformGlyph: some View {
-        ZStack {
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [
-                            self.theme.interactive.opacity(0.18),
-                            self.theme.interactive.opacity(0)
-                        ],
-                        center: .center,
-                        startRadius: 0,
-                        endRadius: 60
-                    )
-                )
-                .frame(width: 120, height: 120)
-            Image(systemName: "waveform")
-                .font(.system(size: 64, weight: .regular))
-                .foregroundColor(self.theme.interactive)
-                .accessibilityHidden(true)
-        }
     }
 }
 

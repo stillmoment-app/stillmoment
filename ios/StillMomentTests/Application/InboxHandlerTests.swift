@@ -29,13 +29,13 @@ final class InboxHandlerTests: XCTestCase {
     // swiftlint:disable:next implicitly_unwrapped_optional
     var inboxDirectory: URL!
     /// Ob in der Bibliothek ein Bearbeiten-Blatt offen ist (shared-138)
-    var isEditorOpen = false
+    var hasOpenImportInLibrary = false
     /// Fuer Handler, deren Tests kein Bearbeiten-Blatt brauchen
     static let noEditorOpen: @MainActor () -> Bool = { false }
 
     /// Der Handler fragt hier ab, ob ein Bearbeiten-Blatt offen ist
     var editorState: @MainActor () -> Bool {
-        { [weak self] in self?.isEditorOpen ?? false }
+        { [weak self] in self?.hasOpenImportInLibrary ?? false }
     }
 
     override func setUp() {
@@ -62,7 +62,7 @@ final class InboxHandlerTests: XCTestCase {
             episodeResolver: self.mockEpisodeResolver,
             fileManager: .default,
             inboxDirectoryURL: self.inboxDirectory,
-            isEditorOpen: self.editorState
+            hasOpenImportInLibrary: self.editorState
         )
     }
 
@@ -75,7 +75,7 @@ final class InboxHandlerTests: XCTestCase {
         self.mockMetadataService = nil
         self.mockMeditationService = nil
         self.inboxDirectory = nil
-        self.isEditorOpen = false
+        self.hasOpenImportInLibrary = false
         super.tearDown()
     }
 
@@ -439,7 +439,7 @@ final class InboxHandlerTests: XCTestCase {
             episodeResolver: self.mockEpisodeResolver,
             fileManager: .default,
             inboxDirectoryURL: nonExistentDir,
-            isEditorOpen: Self.noEditorOpen
+            hasOpenImportInLibrary: Self.noEditorOpen
         )
 
         // When

@@ -66,13 +66,19 @@ final class MeditationSourceRepository: MeditationSourceRepositoryProtocol {
             Logger.infrastructure.error("Invalid URL for source \(dto.id): \(dto.url)")
             return nil
         }
+        guard let guide = dto.guide.flatMap(ImportGuide.init(rawValue:)), guide.canExplainSource else {
+            Logger.infrastructure.error("Invalid guide for source \(dto.id): \(dto.guide ?? "none")")
+            return nil
+        }
         return MeditationSource(
             id: dto.id,
             name: dto.name,
             offer: dto.offer?.nonBlankTrimmed,
             description: dto.description,
             host: dto.host,
-            url: url
+            url: url,
+            guide: guide,
+            isGoodStart: dto.goodStart ?? false
         )
     }
 }
@@ -86,6 +92,8 @@ private struct MeditationSourceDTO: Codable {
     let description: String
     let host: String
     let url: String
+    let guide: String?
+    let goodStart: Bool?
 }
 
 // MARK: - Errors

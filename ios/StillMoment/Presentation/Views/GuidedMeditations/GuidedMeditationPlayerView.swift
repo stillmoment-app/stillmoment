@@ -19,8 +19,10 @@ struct GuidedMeditationPlayerView: View {
     init(
         meditation: GuidedMeditation,
         preparationTimeSeconds: Int? = nil,
-        dependencies: AppDependencies
+        dependencies: AppDependencies,
+        onClose: @escaping () -> Void = {}
     ) {
+        self.onClose = onClose
         _viewModel = StateObject(wrappedValue: dependencies.makePlayerViewModel(
             meditation: meditation,
             preparationTimeSeconds: preparationTimeSeconds
@@ -28,6 +30,7 @@ struct GuidedMeditationPlayerView: View {
     }
 
     init(viewModel: GuidedMeditationPlayerViewModel) {
+        self.onClose = {}
         _viewModel = StateObject(wrappedValue: viewModel)
     }
 
@@ -80,7 +83,7 @@ struct GuidedMeditationPlayerView: View {
             // weiteres Erscheinen nichts — es darf eine laufende Meditation nicht anhalten.
             guard !self.hasAppeared else {
                 if self.viewModel.isClosed {
-                    self.dismiss()
+                    self.onClose()
                 }
                 return
             }
@@ -125,15 +128,17 @@ struct GuidedMeditationPlayerView: View {
             self.viewModel.close()
             // An incoming file interrupts the session and takes us to the
             // import flow — the completion screen is done with (shared-080).
+            // The library takes the player off its stack once the file has been read;
+            // Closing it here first would break the stack (see `closePlayer()`).
             self.marker.clear()
-            self.dismiss()
         }
     }
 
     // MARK: Private
 
-    @Environment(\.dismiss)
-    private var dismiss
+    /// Takes the player — and only the player — off the library's stack. `dismiss()` would close
+    /// whatever page is on top by then, such as the editor of an arriving file.
+    private let onClose: () -> Void
     @Environment(\.themeColors)
     private var theme
     @Environment(\.dynamicTypeSize)
@@ -176,12 +181,12 @@ struct GuidedMeditationPlayerView: View {
     /// Same way for the X, "Fertig" and the VoiceOver escape gesture.
     private func leave() {
         if self.viewModel.isCompleted {
-            self.marker.dismissCompletionScreen { self.dismiss() }
+            self.marker.dismissCompletionScreen { self.onClose() }
         } else {
             // Sofort schliessen: Waehrend die View noch hinausgleitet, darf weder der letzte
             // Tick der Vorbereitung noch das Ladeende die Meditation beginnen lassen.
             self.viewModel.close()
-            self.dismiss()
+            self.onClose()
         }
     }
 

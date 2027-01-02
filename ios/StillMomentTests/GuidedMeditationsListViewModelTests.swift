@@ -36,15 +36,7 @@ final class GuidedMeditationsListViewModelTests: XCTestCase {
         self.mockMeditationSourceRepository = MockMeditationSourceRepository()
         self.mockWaveformProvider = MockWaveformProvider()
         self.mockTranscriptProvider = MockMeditationTranscriptProvider()
-        self.sut = GuidedMeditationsListViewModel(
-            meditationService: self.mockMeditationService,
-            metadataService: self.mockMetadataService,
-            audioService: self.mockAudioService,
-            meditationSourceRepository: self.mockMeditationSourceRepository,
-            searchHistoryStore: MockSearchHistoryStore(),
-            waveformProvider: self.mockWaveformProvider,
-            transcriptProvider: self.mockTranscriptProvider
-        )
+        self.sut = self.makeViewModel()
     }
 
     override func tearDown() {
@@ -58,6 +50,19 @@ final class GuidedMeditationsListViewModelTests: XCTestCase {
         super.tearDown()
     }
 
+    func makeViewModel(highlightDuration: TimeInterval = 3.5) -> GuidedMeditationsListViewModel {
+        GuidedMeditationsListViewModel(
+            meditationService: self.mockMeditationService,
+            metadataService: self.mockMetadataService,
+            audioService: self.mockAudioService,
+            meditationSourceRepository: self.mockMeditationSourceRepository,
+            searchHistoryStore: MockSearchHistoryStore(),
+            waveformProvider: self.mockWaveformProvider,
+            transcriptProvider: self.mockTranscriptProvider,
+            highlightDuration: highlightDuration
+        )
+    }
+
     // MARK: - Initialization Tests
 
     func testInitialization() {
@@ -65,7 +70,6 @@ final class GuidedMeditationsListViewModelTests: XCTestCase {
         XCTAssertTrue(self.sut.meditations.isEmpty)
         XCTAssertFalse(self.sut.isLoading)
         XCTAssertNil(self.sut.errorMessage)
-        XCTAssertFalse(self.sut.showingDocumentPicker)
         XCTAssertFalse(self.sut.showingEditSheet)
         XCTAssertNil(self.sut.meditationToEdit)
     }
@@ -205,14 +209,6 @@ final class GuidedMeditationsListViewModelTests: XCTestCase {
     }
 
     // MARK: - Show/Hide UI Tests
-
-    func testShowDocumentPicker() {
-        // When
-        self.sut.showDocumentPicker()
-
-        // Then
-        XCTAssertTrue(self.sut.showingDocumentPicker)
-    }
 
     func testShowEditSheet() {
         // Given

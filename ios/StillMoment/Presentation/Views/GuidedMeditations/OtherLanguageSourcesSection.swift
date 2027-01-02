@@ -2,7 +2,7 @@
 //  OtherLanguageSourcesSection.swift
 //  Still Moment
 //
-//  Presentation Layer - Collapsible sources of another language (Content Guide, shared-137).
+//  Presentation Layer - Collapsible sources of another language (recommendations, shared-137).
 //
 
 import SwiftUI
@@ -10,7 +10,7 @@ import SwiftUI
 /// Sources of a language other than the user's own: a collapsed row
 /// ("Auch auf Englisch · 4 weitere Quellen") that unfolds the source card below it.
 ///
-/// Tapping the row only toggles; it never leaves the Content Guide.
+/// Tapping the row only toggles; it never leaves the page.
 struct OtherLanguageSourcesSection: View {
     // MARK: Internal
 
@@ -24,7 +24,7 @@ struct OtherLanguageSourcesSection: View {
         VStack(spacing: 12) {
             self.toggleRow
             if self.isExpanded {
-                MeditationSourceCard(sources: self.group.sources, onTap: self.onTapSource)
+                MeditationSourceCard(group: self.group, onTap: self.onTapSource)
             }
         }
         .padding(.top, 14)
@@ -98,6 +98,6 @@ struct OtherLanguageSourcesSection: View {
         .accessibilityLabel(self.accessibilityText)
         .accessibilityValue(self.stateDescription)
         .accessibilityAddTraits(.isButton)
-        .accessibilityIdentifier("library.guideSheet.language.\(self.group.languageCode)")
+        .accessibilityIdentifier("library.recommendations.language.\(self.group.languageCode)")
     }
 }

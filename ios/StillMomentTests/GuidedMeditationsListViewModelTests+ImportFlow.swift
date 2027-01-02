@@ -104,7 +104,6 @@ extension GuidedMeditationsListViewModelTests {
         XCTAssertTrue(self.sut.meditations.isEmpty)
         XCTAssertNil(self.sut.pendingImport)
         XCTAssertFalse(self.sut.showingEditSheet)
-        XCTAssertNil(self.sut.meditationToEdit)
     }
 
     func testSaveImportedMeditationPersistsWithEditedValues() async {

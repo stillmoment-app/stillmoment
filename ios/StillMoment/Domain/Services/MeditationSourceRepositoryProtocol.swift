@@ -2,12 +2,12 @@
 //  MeditationSourceRepositoryProtocol.swift
 //  Still Moment
 //
-//  Domain Service Protocol - Curated meditation sources for the Content Guide.
+//  Domain Service Protocol - Curated meditation sources for the recommendations.
 //
 
 import Foundation
 
-/// Loads the curated meditation sources of all languages (Content Guide).
+/// Loads the curated meditation sources of all languages.
 ///
 /// The catalog is static and ships with the app — no network calls, no per-user state.
 /// Sources are read from `meditation_sources.json` once and cached.

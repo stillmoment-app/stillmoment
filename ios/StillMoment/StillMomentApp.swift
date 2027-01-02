@@ -42,9 +42,6 @@ struct StillMomentApp: App {
     /// First launch (no stored value) lands on AppTab.defaultTab (shared-084).
     @AppStorage private var selectedTab: String
 
-    /// Navigation path for library tab (enables programmatic navigation)
-    @State private var libraryPath = NavigationPath()
-
     /// Scene phase for inbox polling
     @Environment(\.scenePhase)
     private var scenePhase
@@ -99,7 +96,7 @@ struct StillMomentApp: App {
 
         // After seeding, so the screenshot library counts as filled; before the ViewModels,
         // for the same reason as the seeding (shared-151).
-        Self.deliverBundledMeditation(dependencies: dependencies, userDefaults: storage.userDefaults)
+        Self.deliverBundledMeditation(dependencies: dependencies, storage: storage)
 
         _timerViewModel = StateObject(wrappedValue: dependencies.makeTimerViewModel())
         let guidedListViewModel = dependencies.makeGuidedListViewModel()
@@ -107,16 +104,16 @@ struct StillMomentApp: App {
 
         let fileOpenHandler = dependencies.makeFileOpenHandler()
         _fileOpenHandler = StateObject(wrappedValue: fileOpenHandler)
-        // shared-138: while the library shows an editor, a newly shared entry waits.
-        let isEditorOpen: @MainActor () -> Bool = { [weak guidedListViewModel] in
-            guidedListViewModel?.showingEditSheet ?? false
+        // shared-138: while the library is busy with an import, a newly shared entry waits.
+        let hasOpenImport: @MainActor () -> Bool = { [weak guidedListViewModel] in
+            guidedListViewModel?.hasOpenImport ?? false
         }
         _inboxHandler = StateObject(wrappedValue: InboxHandler(
             fileOpenHandler: fileOpenHandler,
             downloadService: dependencies.downloadService,
             episodeResolver: dependencies.episodeResolver,
             inboxDirectoryURL: storage.shareInboxDirectory,
-            isEditorOpen: isEditorOpen
+            hasOpenImportInLibrary: hasOpenImport
         ))
 
         // Background work starts once, after the migrations and seeding above (ios-067: catching
@@ -133,9 +130,8 @@ struct StillMomentApp: App {
                 RootContainerView {
                     TabView(selection: self.$selectedTab) {
                         // Guided Meditations Library Tab — Library = Kernfeature (shared-084).
-                        NavigationStack(path: self.$libraryPath) {
+                        NavigationStack(path: self.$guidedListViewModel.path) {
                             GuidedMeditationsListView(
-                                navigationPath: self.$libraryPath,
                                 viewModel: self.guidedListViewModel,
                                 dependencies: self.dependencies
                             )
@@ -191,17 +187,17 @@ struct StillMomentApp: App {
                     self.appBecameActive()
                 }
             }
-            // shared-138: A share that arrived while the editor was open has waited — it starts now.
-            .onChange(of: self.guidedListViewModel.showingEditSheet) { isEditorOpen in
-                if !isEditorOpen {
+            // shared-138: A share that arrived during another import has waited — it starts now.
+            .onChange(of: self.guidedListViewModel.hasOpenImport) { hasOpenImport in
+                if !hasOpenImport {
                     self.checkInbox()
                 }
             }
             // ios-041: Verlaesst der User den Library-Tab waehrend einer Suche,
             // wird die Eingabe zurueckgesetzt — die Historie bleibt erhalten.
-            // shared-081: Der Tab-Wechsel ist zugleich der einzige Punkt, an dem der
-            // Dauer-Filter fallt. Ein Ausflug in den Player laesst ihn bestehen, weil
-            // `GuidedMeditationsListView.onDisappear` ihn bewusst nicht anfasst.
+            // shared-081: Mit dem Tab-Wechsel faellt auch der Dauer-Filter. Ein Ausflug
+            // in den Player laesst ihn bestehen, weil `GuidedMeditationsListView.onDisappear`
+            // ihn bewusst nicht anfasst.
             .onChange(of: self.selectedTab) { newTab in
                 if newTab != AppTab.library.rawValue {
                     self.guidedListViewModel.resetSearchAndFilter()
@@ -227,6 +223,19 @@ struct StillMomentApp: App {
                     .easeInOut(duration: 0.2),
                     value: self.inboxHandler.isDownloading
                 )
+            }
+            // Here and not in the library: it also shows above its pages and in every tab.
+            .alert(
+                NSLocalizedString("common.error", comment: ""),
+                isPresented: .constant(self.guidedListViewModel.shownErrorMessage != nil)
+            ) {
+                Button(NSLocalizedString("common.ok", comment: "")) {
+                    self.guidedListViewModel.dismissError()
+                }
+            } message: {
+                if let error = self.guidedListViewModel.shownErrorMessage {
+                    Text(error)
+                }
             }
             .alert(
                 NSLocalizedString(self.inboxHandler.importError?.alertTitleKey ?? "common.error", comment: ""),
@@ -340,14 +349,25 @@ struct StillMomentApp: App {
     private func handleInboxResult(_ result: InboxResult) {
         switch result {
         case .audioFile,
-             .downloadCompleted,
-             .audioImportFailed:
+             .downloadCompleted:
             self.selectedTab = AppTab.library.rawValue
+        case let .audioImportFailed(_, endedMeditation):
+            self.selectedTab = AppTab.library.rawValue
+            if endedMeditation {
+                // The message appears in the same moment; an animated way back would get lost
+                self.withoutAnimation { self.guidedListViewModel.closePlayer() }
+            }
         case .empty,
              .downloadStarted,
              .error:
             break
         }
+    }
+
+    private func withoutAnimation(_ change: () -> Void) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction, change)
     }
 
     /// UI tests and the empty-state screenshot start without any meditation.
@@ -358,12 +378,16 @@ struct StillMomentApp: App {
     }
 
     /// Puts the meditation that ships with the app into an empty library, once per installation.
-    private static func deliverBundledMeditation(dependencies: AppDependencies, userDefaults: UserDefaults) {
+    private static func deliverBundledMeditation(dependencies: AppDependencies, storage: StorageLocation) {
+        #if DEBUG
+        UITestLibrary.addOwnMeditationIfRequested(to: dependencies.meditationService)
+        UITestLibrary.shareInBackgroundIfRequested(into: storage.shareInboxDirectory)
+        #endif
         guard !self.startsWithEmptyLibrary else {
             return
         }
         let delivered = BundledMeditationDelivery.deliverIfNeeded(
-            userDefaults: userDefaults,
+            userDefaults: storage.userDefaults,
             meditationService: dependencies.meditationService,
             appLocalization: Bundle.main.preferredLocalizations.first
         )

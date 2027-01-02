@@ -119,12 +119,9 @@ final class ScreenshotTests: XCTestCase {
         // Always tap the tab to ensure we're on it (even if isSelected, tap again to be sure)
         libraryTab.tap()
 
-        // Verify we're on the Library tab by checking for either add button or empty state
+        // The add button is there in every state of the library
         let addButton = self.app.buttons["library.button.add"]
-        let emptyStateButton = self.app.buttons["library.button.import.emptyState"]
-
-        let libraryVisible = addButton.waitForExistence(timeout: 5.0) || emptyStateButton.exists
-        XCTAssertTrue(libraryVisible, "Library content not visible after navigation")
+        XCTAssertTrue(addButton.waitForExistence(timeout: 5.0), "Library content not visible after navigation")
     }
 
     /// Navigate to App Settings tab (appearance + language + attributions)
@@ -222,17 +219,17 @@ final class ScreenshotTests: XCTestCase {
         // Navigate to Library tab
         self.navigateToLibraryTab()
 
-        // Open the player via the play button. It is an image that carries the row's
+        // Open the player via the play button. It is a button that carries the row's
         // identifier (library.row.meditation.<id>); a tap navigates into the player,
         // a long press would start an in-list preview instead.
-        let playButtons = self.app.images.matching(
+        let playButtons = self.app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH 'library.row.meditation'")
         )
         let firstPlayButton = playButtons.firstMatch
-        let emptyState = self.app.buttons["library.button.import.emptyState"]
+        let wayOn = self.app.buttons["library.path.find"]
         XCTAssertTrue(
             firstPlayButton.waitForExistence(timeout: 5.0),
-            "No meditation play button found. Empty state visible: \(emptyState.exists)"
+            "No meditation play button found. Ways on visible: \(wayOn.exists)"
         )
         firstPlayButton.tap()
 
@@ -402,21 +399,25 @@ final class ScreenshotTests: XCTestCase {
         snapshot("12_LibrarySearch", timeWaitingForIdle: 0)
     }
 
-    /// Screenshot 13: Import guide sheet (how to add own MP3s)
+    /// Screenshot 13: Recommendations (where to find meditations), opened from the help page
     func testScreenshot13_importGuide() {
         self.navigateToLibraryTab()
 
-        let guideButton = self.app.buttons["library.button.guide"]
-        XCTAssertTrue(guideButton.waitForExistence(timeout: 5.0), "Guide button not found")
-        guideButton.tap()
+        let helpButton = self.app.buttons["library.button.help"]
+        XCTAssertTrue(helpButton.waitForExistence(timeout: 5.0), "Help button not found")
+        helpButton.tap()
 
-        let browserBanner = self.app.buttons["library.guideSheet.banner.browser"]
-        XCTAssertTrue(browserBanner.waitForExistence(timeout: 5.0), "Guide sheet did not appear")
+        let findPath = self.app.buttons["library.help.path.find"]
+        XCTAssertTrue(findPath.waitForExistence(timeout: 5.0), "Help page did not appear")
+        for element in ["library.help.path.own", "library.help.hint.edit", "library.help.hint.delete"] {
+            XCTAssertTrue(self.app.descendants(matching: .any)[element].firstMatch.exists, "\(element) missing")
+        }
+        findPath.tap()
 
-        // shared-133: all three import banners (browser, files, Apple Podcasts) must be in the shot.
-        let podcastsBanner = self.app.buttons["library.guideSheet.banner.podcasts"]
-        XCTAssertTrue(podcastsBanner.waitForExistence(timeout: 5.0), "Podcasts banner not found")
-        XCTAssertTrue(podcastsBanner.isHittable, "Podcasts banner should be on screen without scrolling")
+        let sources = self.app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'library.recommendations.row'")
+        )
+        XCTAssertTrue(sources.firstMatch.waitForExistence(timeout: 5.0), "Recommendations did not appear")
 
         Thread.sleep(forTimeInterval: 0.4)
 
@@ -472,15 +473,15 @@ final class ScreenshotTests: XCTestCase {
         snapshot("15_Completion", timeWaitingForIdle: 0)
     }
 
-    /// Screenshot 16: Empty library (first launch, before any import).
+    /// Screenshot 16: Empty library (every meditation deleted).
     ///
     /// The library is cleared via the `-EmptyLibrary` launch argument (set in setUp for
     /// this test); a later launch without the flag re-seeds, so test order does not matter.
     func testScreenshot16_emptyLibrary() {
         self.navigateToLibraryTab()
 
-        let emptyImport = self.app.buttons["library.button.import.emptyState"]
-        XCTAssertTrue(emptyImport.waitForExistence(timeout: 5.0), "Empty library state did not appear")
+        let findPath = self.app.buttons["library.path.find"]
+        XCTAssertTrue(findPath.waitForExistence(timeout: 5.0), "Empty library state did not appear")
 
         Thread.sleep(forTimeInterval: 0.4)
 

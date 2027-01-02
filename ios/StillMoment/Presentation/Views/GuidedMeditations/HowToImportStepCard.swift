@@ -2,7 +2,7 @@
 //  HowToImportStepCard.swift
 //  Still Moment
 //
-//  Presentation Layer - Numbered step card used in HowToImport*View (shared-039b).
+//  Presentation Layer - Numbered step card used in ImportGuideView (shared-039b).
 //
 
 import SwiftUI
@@ -42,12 +42,18 @@ struct HowToImportStepCard: View {
 
     @Environment(\.themeColors)
     private var theme
+    @ScaledMetric(relativeTo: .body)
+    private var scaledBadgeDiameter = StepBadge.diameter
+
+    private var badgeDiameter: CGFloat {
+        StepBadge.limited(self.scaledBadgeDiameter)
+    }
 
     private var badge: some View {
         ZStack {
             Circle()
                 .fill(self.theme.accentBubbleBackground)
-                .frame(width: 32, height: 32)
+                .frame(width: self.badgeDiameter, height: self.badgeDiameter)
             Text("\(self.stepNumber)")
                 .textStyle(.body, color: \.interactive)
         }
@@ -81,18 +87,29 @@ struct HowToImportStepCard: View {
     }
 }
 
+/// The number badge grows with the text, up to the size a single digit needs at the largest setting.
+private enum StepBadge {
+    static let diameter: CGFloat = 32
+
+    static func limited(_ scaledDiameter: CGFloat) -> CGFloat {
+        min(scaledDiameter, 60)
+    }
+}
+
 // MARK: - Connector
 
 /// Vertical line drawn between two step cards in a how-to guide.
 ///
-/// Aligned with the badge centre (left padding 14 + badge radius 16 = 30pt).
+/// Aligned with the badge centre (left padding 14 + badge radius).
 struct HowToImportStepConnector: View {
     @Environment(\.themeColors)
     private var theme
+    @ScaledMetric(relativeTo: .body)
+    private var scaledBadgeDiameter = StepBadge.diameter
 
     var body: some View {
         HStack(spacing: 0) {
-            Spacer().frame(width: 30)
+            Spacer().frame(width: 14 + StepBadge.limited(self.scaledBadgeDiameter) / 2)
             Rectangle()
                 .fill(self.theme.cardBorder)
                 .frame(width: 1, height: 14)

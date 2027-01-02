@@ -2,7 +2,7 @@
 id: shared-152
 title: "Einstieg in die Bibliothek für neue Nutzer"
 status:
-  ios: todo
+  ios: done
   android: todo
 phase: 3-Feature
 priority: mittel
@@ -10,6 +10,8 @@ depends_on: [shared-150, shared-151]
 ---
 
 # Ticket shared-152: Einstieg in die Bibliothek für neue Nutzer
+
+**Plan (iOS)**: `dev-docs/tickets/plans/shared-152-ios.md`
 
 ## Was
 
@@ -25,12 +27,11 @@ Heute zeigt die leere Bibliothek viel Text und einen Hilfe-Link, den man leicht 
 
 ### Drei Zustände der Bibliothek
 
-- [ ] Enthält die Bibliothek nur die mitgelieferte Meditation, steht über ihr: „Deine private Sammlung mit Meditationen von Lehrenden, die dir gefallen. Ohne Abo, ohne Konto. Eine erste ist schon da."
-- [ ] In diesem Zustand steht unter der Meditation der Abschnitt „So wächst deine Sammlung" mit drei Zeilen:
+- [ ] Enthält die Bibliothek nur die mitgelieferte Meditation, steht über ihr: „Deine private Sammlung mit Meditationen von Lehrenden, die dir gefallen. Du bringst sie selbst mit. Ohne Abo, ohne Konto. Eine liegt schon für dich bereit."
+- [ ] In diesem Zustand steht unter der Meditation der Abschnitt „So wächst deine Sammlung" mit zwei Zeilen:
   - „Ich suche Meditationen" · „Empfehlungen für den Anfang"
   - „Ich habe schon Aufnahmen" · „Auf dem Gerät, von einer Webseite, aus einem Podcast"
-  - „Still meditieren" · „Timer mit Gong, ganz ohne Aufnahme" (wechselt zum Timer)
-- [ ] Ist die Bibliothek leer, zeigt sie „So wächst deine Sammlung" mit den ersten beiden Zeilen.
+- [ ] Ist die Bibliothek leer, zeigt sie „So wächst deine Sammlung" mit denselben beiden Zeilen.
 - [ ] In jedem anderen Zustand zeigt die Bibliothek die gewohnte Liste ohne Einleitungssatz und ohne die Zeilen.
 - [ ] Der Zustand richtet sich allein nach dem Inhalt der Bibliothek: Wer alles bis auf die mitgelieferte Meditation löscht, sieht Satz und Zeilen wieder.
 
@@ -92,7 +93,7 @@ Heute zeigt die leere Bibliothek viel Text und einen Hilfe-Link, den man leicht 
 - Kein gespeichertes „schon gesehen": Der Zustand der Bibliothek entscheidet, was sie zeigt. Ein Begrüßungsbildschirm wurde verworfen, weil er vor dem ersten Ton eine Hürde aufbaut.
 - Ein Text je Anleitung: Die Fassungen mit und ohne Knopf unterscheiden sich nur durch Knopf und Adresse. Die Texte kommen aus shared-150.
 - Die Anleitung für Dateien beginnt heute mit dem Knopf „Meditation hinzufügen" oder dem „+". Das stimmt nicht mehr, sobald das „+" die drei Wege öffnet; daher der neue Schritt 1.
-- „Still meditieren" fehlt in der leeren Bibliothek bewusst: Wer dort landet, hat die mitgelieferte Meditation selbst gelöscht und kennt den Timer.
+- Jedes erfolgreiche Hinzufügen einer Meditation setzt den Dauer-Filter zurück, damit sie sicher zu sehen ist. Abbrechen der Maske lässt ihn stehen.
 - Eine Quelle kann in der deutschen und in der englischen Liste stehen (UCLA Mindful). Beide Einträge müssen für sich unterscheidbar bleiben, auch für Vorlese- und Testkennungen.
 - Welche Anleitung zu einer Quelle gehört (Webseite oder Podcast), muss je Quelle feststehen.
 - In Texten für Nutzer heißt die Bibliothek „Sammlung". Der Fachbegriff im Glossar bleibt Bibliothek.

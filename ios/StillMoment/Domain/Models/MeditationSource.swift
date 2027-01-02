@@ -2,16 +2,16 @@
 //  MeditationSource.swift
 //  Still Moment
 //
-//  Domain - Curated source for guided meditations (Content Guide).
+//  Domain - Curated source for guided meditations (recommendations).
 //
 
 import Foundation
 
-/// A curated, free source for guided meditations shown in the Content Guide.
+/// A curated, free source for guided meditations recommended by the app.
 ///
 /// Source content is loaded from `meditation_sources.json` per language at runtime.
 /// The Domain layer holds the resolved strings — no localization-key lookup in views.
-struct MeditationSource: Identifiable, Equatable {
+struct MeditationSource: Identifiable, Hashable {
     /// Stable identifier (e.g. `tara-brach`). Useful for tests and accessibility ids.
     let id: String
 
@@ -30,4 +30,10 @@ struct MeditationSource: Identifiable, Equatable {
 
     /// HTTPS URL opened outside the app.
     let url: URL
+
+    /// The guide that explains how a recording of this source gets into the library.
+    let guide: ImportGuide
+
+    /// Whether the source is recommended as a first step.
+    let isGoodStart: Bool
 }

@@ -17,8 +17,9 @@ enum InboxResult: Equatable {
     /// A shared audio file was handed to the editor (pending import, persisted on "Save")
     case audioFile(URL)
     /// An audio file was recognized but cannot be imported (duplicate, unreadable);
-    /// the message is published via `importError`
-    case audioImportFailed(FileOpenError)
+    /// the message is published via `importError`. `endedMeditation`: reading the file had
+    /// already ended a running meditation.
+    case audioImportFailed(FileOpenError, endedMeditation: Bool)
     /// A download was started for a URL reference
     case downloadStarted
     /// A download completed and the resulting file was handed to the editor
@@ -37,30 +38,30 @@ enum InboxResult: Equatable {
 ///
 /// **What the app has begun, it finishes (shared-138).** While an import is open — it loads,
 /// its editor is shown, or its message stands (`hasOpenImport`) — entries shared meanwhile
-/// wait in the inbox. When the import ends, the app calls back (`processInbox()` after the
-/// editor closed, `closeMessage()`, or "Cancel" in the loading window) and the newest waiting
+/// wait in the inbox. When the import ends, the app calls back (`processInbox()` once the
+/// library is done, `closeMessage()`, or "Cancel" in the loading window) and the newest waiting
 /// entry starts by itself. The entry in progress is moved out of the inbox when it starts,
 /// so the inbox holds waiting entries only (see `InboxDirectory`).
 @MainActor
 final class InboxHandler: ObservableObject {
     // MARK: Lifecycle
 
-    /// - Parameter isEditorOpen: Whether the library shows an editor — for a share, a file
-    ///   from the document picker, or a meditation already in the library. Every editor counts.
+    /// - Parameter hasOpenImportInLibrary: Whether the library reads a picked file, shows an
+    ///   editor (for whatever meditation) or a message.
     init(
         fileOpenHandler: FileOpenHandler,
         downloadService: AudioDownloadServiceProtocol,
         episodeResolver: PodcastEpisodeResolverProtocol,
         fileManager: FileManager = .default,
         inboxDirectoryURL: URL,
-        isEditorOpen: @escaping @MainActor () -> Bool
+        hasOpenImportInLibrary: @escaping @MainActor () -> Bool
     ) {
         self.fileOpenHandler = fileOpenHandler
         self.downloadService = downloadService
         self.episodeResolver = episodeResolver
         self.fileManager = fileManager
         self.inbox = InboxDirectory(url: inboxDirectoryURL, fileManager: fileManager)
-        self.isEditorOpen = isEditorOpen
+        self.hasOpenImportInLibrary = hasOpenImportInLibrary
     }
 
     // MARK: Internal
@@ -191,7 +192,7 @@ final class InboxHandler: ObservableObject {
     private let episodeResolver: PodcastEpisodeResolverProtocol
     private let fileManager: FileManager
     private let inbox: InboxDirectory
-    private let isEditorOpen: @MainActor () -> Bool
+    private let hasOpenImportInLibrary: @MainActor () -> Bool
 
     /// Whether an import the app has begun is still open: it loads, its editor is about to
     /// open or shown, or its message stands. Derived from the actual state, nothing to reset.
@@ -200,7 +201,7 @@ final class InboxHandler: ObservableObject {
             || self.downloadError != nil
             || self.importError != nil
             || self.fileOpenHandler.pendingImportSignal != nil
-            || self.isEditorOpen()
+            || self.hasOpenImportInLibrary()
     }
 
     /// Takes over and processes the newest waiting entry; an import that ends silently
@@ -270,7 +271,9 @@ final class InboxHandler: ObservableObject {
         self.retryableSharedLink = nil
         let isAudioFile = Self.supportedAudioExtensions.contains(inboxEntry.pathExtension.lowercased())
         guard let entry = self.inbox.takeOver(inboxEntry) else {
-            return isAudioFile ? self.failImport(.importFailed) : self.fail(.downloadFailed)
+            return isAudioFile
+                ? self.failImport(.importFailed, endedMeditation: false)
+                : self.fail(.downloadFailed)
         }
         self.runningEntry = self.identity(of: entry)
         return isAudioFile ? await self.processAudioFile(at: entry) : await self.processURLReference(at: entry)
@@ -297,7 +300,7 @@ final class InboxHandler: ObservableObject {
             return .downloadCompleted(url)
         case let .failure(error):
             self.discardFile(at: url)
-            return self.failImport(error)
+            return self.failImport(error, endedMeditation: error.hasEndedMeditation)
         }
     }
 
@@ -322,7 +325,7 @@ final class InboxHandler: ObservableObject {
             return .audioFile(url)
         case let .failure(error):
             self.discardFile(at: url)
-            return self.failImport(error)
+            return self.failImport(error, endedMeditation: error.hasEndedMeditation)
         }
     }
 
@@ -458,8 +461,8 @@ final class InboxHandler: ObservableObject {
     }
 
     /// Publishes the error for the import alert and returns it as result.
-    private func failImport(_ error: FileOpenError) -> InboxResult {
+    private func failImport(_ error: FileOpenError, endedMeditation: Bool) -> InboxResult {
         self.importError = error
-        return .audioImportFailed(error)
+        return .audioImportFailed(error, endedMeditation: endedMeditation)
     }
 }

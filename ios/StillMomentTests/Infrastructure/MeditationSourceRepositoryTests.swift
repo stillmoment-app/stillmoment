@@ -2,7 +2,7 @@
 //  MeditationSourceRepositoryTests.swift
 //  Still Moment
 //
-//  Tests for the JSON-driven Content Guide source catalog.
+//  Tests for the JSON-driven catalog of recommended sources.
 //
 
 import XCTest
@@ -47,7 +47,8 @@ final class MeditationSourceRepositoryTests: XCTestCase {
                   "offer": "   ",
                   "description": "d",
                   "host": "h",
-                  "url": "https://example.com/"
+                  "url": "https://example.com/",
+                  "guide": "website"
                 }
               ]
             }
@@ -66,7 +67,8 @@ final class MeditationSourceRepositoryTests: XCTestCase {
                   "offer": null,
                   "description": "d",
                   "host": "h",
-                  "url": "javascript:alert(1)"
+                  "url": "javascript:alert(1)",
+                  "guide": "website"
                 },
                 {
                   "id": "good",
@@ -74,7 +76,32 @@ final class MeditationSourceRepositoryTests: XCTestCase {
                   "offer": null,
                   "description": "d",
                   "host": "h",
-                  "url": "https://example.com/"
+                  "url": "https://example.com/",
+                  "guide": "website"
+                }
+              ]
+            }
+            """
+        let catalog = try MeditationSourceRepository.decodeCatalog(from: Data(json.utf8))
+        XCTAssertEqual(catalog.sourcesByLanguage["en"]?.map(\.id), ["good"])
+    }
+
+    func testSourceWithoutGuideForSourcesIsLeftOut() throws {
+        let json = """
+            {
+              "en": [
+                { "id": "none", "name": "N", "description": "d", "host": "h", "url": "https://example.com/" },
+                {
+                  "id": "unknown", "name": "N", "description": "d", "host": "h", "url": "https://example.com/",
+                  "guide": "radio"
+                },
+                {
+                  "id": "files", "name": "N", "description": "d", "host": "h", "url": "https://example.com/",
+                  "guide": "files"
+                },
+                {
+                  "id": "good", "name": "N", "description": "d", "host": "h", "url": "https://example.com/",
+                  "guide": "podcast"
                 }
               ]
             }
@@ -90,16 +117,18 @@ final class MeditationSourceRepositoryTests: XCTestCase {
         XCTAssertEqual(tara.description, "Guided meditations, RAIN practice.")
         XCTAssertEqual(tara.host, "tarabrach.com")
         XCTAssertEqual(tara.url.absoluteString, "https://example.com/tara")
+        XCTAssertEqual(tara.guide, .website)
+        XCTAssertFalse(tara.isGoodStart)
     }
 
     // MARK: - Shipped catalog (meditation_sources.json in the app bundle)
 
-    func testShippedCatalogOffersFourGermanAndFourEnglishSources() {
+    func testShippedCatalogOffersFiveGermanAndFourEnglishSourcesInOrder() {
         let catalog = MeditationSourceRepository(bundle: .main).catalog()
 
         XCTAssertEqual(
             catalog.sourcesByLanguage["de"]?.map(\.name),
-            ["Kirsten Tofahrn", "Christine Brähler", "Jörg Mangold", "Melissa Gein"]
+            ["Melissa Gein", "Kirsten Tofahrn", "Christine Brähler", "Jörg Mangold", "UCLA Mindful"]
         )
         XCTAssertEqual(
             catalog.sourcesByLanguage["en"]?.map(\.name),
@@ -109,16 +138,17 @@ final class MeditationSourceRepositoryTests: XCTestCase {
 
     func testShippedCatalogNamesTheOfferOnlyWhereItHasItsOwnName() {
         let sources = self.shippedSources()
-        let offers = Dictionary(uniqueKeysWithValues: sources.map { ($0.name, $0.offer) })
+        let offers = Dictionary(uniqueKeysWithValues: sources.map { ($0.id, $0.offer) })
 
-        XCTAssertEqual(offers["Kirsten Tofahrn"], "Zentrum für Achtsamkeit Köln")
-        XCTAssertEqual(offers["Christine Brähler"], .some(nil))
-        XCTAssertEqual(offers["Jörg Mangold"], "Achtsamkeit & Selbstmitgefühl")
-        XCTAssertEqual(offers["Melissa Gein"], "Podcast \u{201E}Einfach meditieren\u{201C}")
-        XCTAssertEqual(offers["Tara Brach"], .some(nil))
-        XCTAssertEqual(offers["Audio Dharma"], "Insight Meditation Center")
-        XCTAssertEqual(offers["UCLA Mindful"], "UCLA Health")
-        XCTAssertEqual(offers["Free Mindfulness Project"], .some(nil))
+        XCTAssertEqual(offers["koeln"], "Zentrum für Achtsamkeit Köln")
+        XCTAssertEqual(offers["braehler"], .some(nil))
+        XCTAssertEqual(offers["mangold"], "Achtsamkeit & Selbstmitgefühl")
+        XCTAssertEqual(offers["gein"], "Podcast \u{201E}Einfach meditieren\u{201C}")
+        XCTAssertEqual(offers["tara-brach"], .some(nil))
+        XCTAssertEqual(offers["audio-dharma"], "Insight Meditation Center")
+        XCTAssertEqual(offers["ucla-mindful"], "UCLA Health")
+        XCTAssertEqual(offers["ucla-mindful-de"], "UCLA Health")
+        XCTAssertEqual(offers["free-mindfulness"], .some(nil))
     }
 
     func testMelissaGeinLeadsToHerPodcastInApplePodcasts() throws {
@@ -142,7 +172,9 @@ final class MeditationSourceRepositoryTests: XCTestCase {
             "Kirsten Tofahrn": "Kurze Übungen für den Einstieg und für den Alltag. Auch aus dem MBSR-Kurs.",
             "Christine Brähler": "Meditationen für mehr Freundlichkeit mit dir selbst.",
             "Jörg Mangold": "Achtsamkeit und Selbstmitgefühl, von kurz bis lang. Auch aus dem MBSR-Kurs.",
-            "Melissa Gein": "Großes Archiv mit kurzen und langen Übungen, auch zur Entspannung."
+            "Melissa Gein": "Großes Archiv mit kurzen und langen Übungen, auch zur Entspannung.",
+            "UCLA Mindful": "Atem, Body-Scan, liebevolle Güte. "
+                + "Englische Seite — die deutschen Aufnahmen stehen unter „German“."
         ])
     }
 
@@ -153,6 +185,37 @@ final class MeditationSourceRepositoryTests: XCTestCase {
             "UCLA Mindful": "Research-based mindfulness. Available in many languages.",
             "Free Mindfulness Project": "Body scans, breathing, sitting meditations. Creative-commons licensed."
         ])
+    }
+
+    // MARK: - Recommendations (shared-152)
+
+    func testUCLAMindfulLeadsToItsMeditationsInBothLanguages() {
+        let addresses = Dictionary(uniqueKeysWithValues: self.shippedSources()
+            .filter { $0.name == "UCLA Mindful" }
+            .map { ($0.id, $0.url.absoluteString) })
+
+        XCTAssertEqual(addresses, [
+            "ucla-mindful-de": "https://www.uclahealth.org/uclamindful/guided-meditations",
+            "ucla-mindful": "https://www.uclahealth.org/uclamindful/free-guided-meditations"
+        ])
+    }
+
+    func testEveryShippedSourceCanBeToldApart() {
+        let ids = self.shippedSources().map(\.id)
+
+        XCTAssertEqual(ids.count, 9)
+        XCTAssertEqual(Set(ids).count, ids.count, "\(ids)")
+    }
+
+    func testOnlyMelissaGeinIsExplainedAsAPodcast() {
+        let podcasts = self.shippedSources().filter { $0.guide == .podcast }.map(\.name)
+
+        XCTAssertEqual(podcasts, ["Melissa Gein"])
+        XCTAssertTrue(self.shippedSources().allSatisfy { $0.guide != .files })
+    }
+
+    func testOnlyMelissaGeinIsAGoodStart() {
+        XCTAssertEqual(self.shippedSources().filter(\.isGoodStart).map(\.name), ["Melissa Gein"])
     }
 
     // MARK: Private
@@ -166,7 +229,8 @@ final class MeditationSourceRepositoryTests: XCTestCase {
               "offer": "Achtsamkeit & Selbstmitgefühl",
               "description": "MBSR, MSC, Körperscans.",
               "host": "example.de",
-              "url": "https://example.de/mangold"
+              "url": "https://example.de/mangold",
+              "guide": "website"
             },
             {
               "id": "braehler",
@@ -174,7 +238,8 @@ final class MeditationSourceRepositoryTests: XCTestCase {
               "offer": null,
               "description": "Selbstmitgefühl mit Tiefe.",
               "host": "example.de",
-              "url": "https://example.de/braehler"
+              "url": "https://example.de/braehler",
+              "guide": "website"
             }
           ],
           "en": [
@@ -184,7 +249,8 @@ final class MeditationSourceRepositoryTests: XCTestCase {
               "offer": null,
               "description": "Guided meditations, RAIN practice.",
               "host": "tarabrach.com",
-              "url": "https://example.com/tara"
+              "url": "https://example.com/tara",
+              "guide": "website"
             }
           ]
         }

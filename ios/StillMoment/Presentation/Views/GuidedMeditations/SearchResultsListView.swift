@@ -19,6 +19,7 @@ struct SearchResultsListView: View {
     let query: String
     /// Ausschnitt aus dem gesprochenen Text je Meditation — nur fuer Treffer, die ihn brauchen (ios-067).
     let snippets: [UUID: String]
+    let highlightedMeditationId: UUID?
     let previewingMeditationId: UUID?
     let previewCurrentTime: TimeInterval
     let previewDuration: TimeInterval
@@ -60,6 +61,7 @@ struct SearchResultsListView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
+        .scrollsToHighlighted(self.highlightedMeditationId)
     }
 
     /// „2 von 7 Meditationen" — die Plural-Form richtet sich nach dem Gesamtbestand.
@@ -94,7 +96,12 @@ struct SearchResultsListView: View {
                     }
                 }
                 Spacer()
-                self.playButton(for: meditation)
+                MeditationPlayButton(
+                    isPreviewing: isThisPreviewing,
+                    onOpen: { self.onOpenMeditation(meditation) },
+                    onStartPreview: { self.onStartPreview(meditation) },
+                    onStopPreview: self.onStopPreview
+                )
             }
 
             if isThisPreviewing {
@@ -107,7 +114,7 @@ struct SearchResultsListView: View {
             }
         }
         .padding(.vertical, 4)
-        .cardRowBackground()
+        .cardRowBackground(isHighlighted: self.highlightedMeditationId == meditation.id)
         .animation(.easeInOut(duration: 0.25), value: isThisPreviewing)
         .accessibilityIdentifier("library.search.row.\(meditation.id.uuidString)")
     }
@@ -124,26 +131,5 @@ struct SearchResultsListView: View {
                 ),
                 snippet
             ))
-    }
-
-    private func playButton(for meditation: GuidedMeditation) -> some View {
-        let isThisPreviewing = self.previewingMeditationId == meditation.id
-        return PlayButtonCircle(isPlaying: isThisPreviewing)
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                if isThisPreviewing {
-                    self.onStopPreview()
-                } else {
-                    self.onStopPreview()
-                    self.onOpenMeditation(meditation)
-                }
-            }
-            .onLongPressGesture(minimumDuration: 0.5) {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                self.onStartPreview(meditation)
-            }
-            .accessibilityLabel(isThisPreviewing ? "accessibility.library.stop" : "accessibility.library.preview")
-            .accessibilityIdentifier("library.search.button.preview.\(meditation.id.uuidString)")
     }
 }

@@ -22,7 +22,7 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 | [shared-149](shared/shared-149-heller-modus-ruhiges-papier.md) | Heller Modus: ruhiger Grund, ruhige Ränder beim Scrollen, lesbare Abschnittsüberschriften | 4-Polish | [x] | [ ] |
 | [shared-150](shared/shared-150-hilfe-texte-in-einfacher-sprache.md) | Hilfe-Texte in einfacher Sprache | 4-Polish | [x] | [ ] |
 | [shared-151](shared/shared-151-mitgelieferte-meditation.md) | Mitgelieferte Meditation in der Bibliothek | 3-Feature | [x] | [ ] |
-| [shared-152](shared/shared-152-einstieg-in-die-bibliothek.md) | Einstieg in die Bibliothek für neue Nutzer | 3-Feature | [ ] | [ ] |
+| [shared-152](shared/shared-152-einstieg-in-die-bibliothek.md) | Einstieg in die Bibliothek für neue Nutzer | 3-Feature | [x] | [ ] |
 | [shared-153](shared/shared-153-store-texte-und-website-in-einfacher-sprache.md) | Store-Texte und Website in einfacher Sprache | 4-Polish | [ ] | [ ] |
 
 ### iOS
@@ -30,6 +30,7 @@ Status: `[ ]` offen · `[~]` in Arbeit · `[x]` erledigt · `[-]` wontfix · `-`
 | Nr | Ticket | Phase | Status | Abhaengigkeit |
 |----|--------|-------|--------|---------------|
 | [ios-072](ios/ios-072-cover-vorab-erzeugen.md) | Cover der Kulisse vorab erzeugen statt bei jedem Öffnen schneiden | 2-Architektur | [ ] | - |
+| [ios-075](ios/ios-075-testlaeufe-stabiler-und-schneller.md) | Testläufe stabiler und schneller | 5-QA | [ ] | - |
 
 ### Android
 

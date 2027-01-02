@@ -29,7 +29,8 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         meditationSourceRepository: MeditationSourceRepositoryProtocol,
         searchHistoryStore: SearchHistoryStore,
         waveformProvider: WaveformProviderProtocol,
-        transcriptProvider: MeditationTranscriptProviderProtocol
+        transcriptProvider: MeditationTranscriptProviderProtocol,
+        highlightDuration: TimeInterval = 3.5
     ) {
         self.meditationService = meditationService
         self.metadataService = metadataService
@@ -38,6 +39,7 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         self.searchHistoryStore = searchHistoryStore
         self.waveformProvider = waveformProvider
         self.transcriptProvider = transcriptProvider
+        self.highlightDuration = highlightDuration
         self.searchHistory = searchHistoryStore.load()
 
         // Mirror the running preview's playback state for the UI scrub-slider (shared-098).
@@ -71,19 +73,37 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     // MARK: - Published Properties
 
     @Published var meditations: [GuidedMeditation] = [] {
-        didSet { self.updateSearchHits() }
+        didSet {
+            self.updateSearchHits()
+            // Without search and filter in the header, neither may keep hiding meditations.
+            if !self.contentState.showsSearchAndHelp {
+                self.resetSearchAndFilter()
+            }
+        }
+    }
+
+    /// What the library shows follows from its content alone.
+    var contentState: LibraryContentState {
+        LibraryContentState(meditations: self.meditations)
     }
 
     @Published var isLoading = false
+    /// Whether the library was read from storage at least once, successfully or not
+    @Published private(set) var hasLoaded = false
+    /// Whether the editor is still to be seen; it outlasts `showingEditSheet` by the way back
+    @Published var isEditorOnScreen = false
+    /// A file from the document picker is being read; its editor opens next
+    @Published var isImportingFile = false
     @Published var isMigrating = false
-    @Published var errorMessage: String?
-    @Published var showingDocumentPicker = false
-    @Published var showingEditSheet = false
-    @Published var showingGuideSheet = false
-    /// Curated sources by language for the Content Guide; the first group is the user's own language.
-    @Published var guideSourceGroups: [MeditationSourceGroup] = []
+    @Published var libraryError: LibraryError?
+    /// The pages on top of the library. Changed in `GuidedMeditationsListViewModel+Navigation.swift`
+    /// and by the navigation stack itself when the user goes back.
+    @Published var path: [LibraryRoute] = []
     @Published var meditationToEdit: GuidedMeditation?
     @Published var previewingMeditationId: UUID?
+    /// The meditation that was just added, as long as it is highlighted.
+    /// Changed in `GuidedMeditationsListViewModel+Highlight.swift`.
+    @Published var arrival: Arrival?
 
     /// Aktuelle Wiedergabeposition der laufenden Vorhoer-Wiedergabe in Sekunden.
     /// Wird vom AudioService gefuettert, Ruecksetzung auf 0 bei Stop.
@@ -98,10 +118,13 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     /// Save im Edit-Sheet. Cancel verwirft den Pending-State ohne Persistenz.
     @Published var pendingImport: PendingImport?
 
-    // Internal rather than private: the preview playback lives in
-    // `GuidedMeditationsListViewModel+Preview.swift`.
+    // Internal rather than private: used in the extensions of this type
+    // (`+Preview.swift`, `+Recommendations.swift`, `+Highlight.swift`).
     let meditationService: GuidedMeditationServiceProtocol
     let audioService: AudioServiceProtocol
+    let meditationSourceRepository: MeditationSourceRepositoryProtocol
+    let highlightDuration: TimeInterval
+    var highlightTask: Task<Void, Never>?
 
     // MARK: - Suche (ios-041)
 
@@ -233,79 +256,28 @@ final class GuidedMeditationsListViewModel: ObservableObject {
     /// Performs the actual load operation
     private func performLoad() async {
         self.isLoading = true
-        defer { self.isLoading = false }
-        self.errorMessage = nil
+        defer {
+            self.isLoading = false
+            self.hasLoaded = true
+        }
 
         do {
             self.meditations = try self.meditationService.loadMeditations()
+            // Only the own message: the library also reloads right after an import has failed
+            if self.libraryError == .loadFailed {
+                self.libraryError = nil
+            }
             Logger.guidedMeditation.info("Loaded \(self.meditations.count) meditations")
         } catch {
             Logger.guidedMeditation.error("Failed to load meditations", error: error)
-            self.errorMessage = NSLocalizedString("error.meditationsLoadFailed", comment: "Failed to load meditations")
+            self.libraryError = .loadFailed
         }
     }
 
-    /// Startet einen Import via DocumentPicker.
+    /// Cancel im Edit-Sheet im Import-Modus: verwirft den Import, gibt Security-Scope frei.
     ///
-    /// Extrahiert Metadaten und uebergibt an `beginImport` — die Persistenz erfolgt
-    /// erst beim Save im Edit-Sheet (`handleEditSheetSave`).
-    func importMeditation(from url: URL) async {
-        self.isLoading = true
-        self.errorMessage = nil
-
-        Logger.guidedMeditation.info("Importing meditation", metadata: ["file": url.lastPathComponent])
-
-        let didStartAccessing = url.startAccessingSecurityScopedResource()
-
-        do {
-            let metadata = try await metadataService.extractMetadata(from: url)
-            Logger.guidedMeditation.debug(
-                "Extracted metadata",
-                metadata: [
-                    "artist": metadata.artist ?? "none",
-                    "title": metadata.title ?? "none",
-                    "duration": metadata.duration
-                ]
-            )
-            self.beginImport(url: url, metadata: metadata, didStartAccessing: didStartAccessing)
-        } catch {
-            if didStartAccessing {
-                url.stopAccessingSecurityScopedResource()
-            }
-            Logger.guidedMeditation.error("Failed to import meditation", error: error)
-            self.errorMessage = NSLocalizedString("error.importFailed", comment: "Failed to import meditation")
-        }
-
-        self.isLoading = false
-    }
-
-    /// Oeffnet das Edit-Sheet mit einem Draft fuer einen ausstehenden Import.
-    ///
-    /// Wird sowohl vom DocumentPicker-Pfad (`importMeditation(from:)`) als auch vom
-    /// FileOpenHandler-Pfad (Share/Open-in) aufgerufen.
-    func beginImport(url: URL, metadata: AudioMetadata, didStartAccessing: Bool) {
-        let prefill = ImportPrefill.compute(
-            metadata: metadata,
-            fileName: url.lastPathComponent,
-            knownTeachers: Array(Set(self.meditations.map(\.teacher)))
-        )
-        let draft = GuidedMeditation(
-            localFilePath: "",
-            fileName: url.lastPathComponent,
-            duration: metadata.duration,
-            teacher: prefill.teacher ?? "",
-            name: prefill.name ?? ""
-        )
-        self.pendingImport = PendingImport(
-            url: url,
-            didStartAccessing: didStartAccessing,
-            draftId: draft.id
-        )
-        self.meditationToEdit = draft
-        self.showingEditSheet = true
-    }
-
-    /// Cancel im Edit-Sheet im Import-Modus: verwirft Draft, gibt Security-Scope frei.
+    /// `meditationToEdit` bleibt stehen, wie beim Speichern: Ohne Inhalt meldet sich die Maske auf
+    /// iOS 17 schon ab, waehrend sie noch hinausgleitet, und die naechste ginge verloren.
     func cancelImport() {
         guard let pending = self.pendingImport else {
             return
@@ -314,7 +286,6 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             pending.url.stopAccessingSecurityScopedResource()
         }
         self.pendingImport = nil
-        self.meditationToEdit = nil
         self.showingEditSheet = false
     }
 
@@ -353,6 +324,9 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             // operation (ios-062, like Android shared-106).
             let imported = try self.meditationService.addMeditation(from: pending.url, draft: edited)
             self.meditations = try self.meditationService.loadMeditations()
+            // An active filter could hide the new meditation
+            self.resetDurationFilter()
+            self.highlight(imported)
             // Precompute the waveform in the background so the trim editor opens instantly
             // later (shared-107). Fire-and-forget — the import does not wait for it.
             self.waveformProvider.precompute(for: imported)
@@ -365,7 +339,7 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             )
         } catch {
             Logger.guidedMeditation.error("Failed to persist imported meditation", error: error)
-            self.errorMessage = NSLocalizedString("error.importFailed", comment: "Failed to import meditation")
+            self.libraryError = .importFailed
         }
     }
 
@@ -376,6 +350,9 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         do {
             try self.meditationService.deleteMeditation(id: meditation.id)
             self.meditations.removeAll { $0.id == meditation.id }
+            if self.highlightedMeditationId == meditation.id {
+                self.endHighlight()
+            }
             // Drop the cached waveform alongside the audio file (shared-107).
             self.waveformProvider.removeCached(id: meditation.id)
             // ... and its stored spoken text (ios-067).
@@ -383,21 +360,8 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             Logger.guidedMeditation.info("Deleted meditation", metadata: ["id": meditation.id.uuidString])
         } catch {
             Logger.guidedMeditation.error("Failed to delete meditation", error: error)
-            self.errorMessage = NSLocalizedString("error.deleteFailed", comment: "Failed to delete meditation")
+            self.libraryError = .deleteFailed
         }
-    }
-
-    /// Shows the document picker for importing
-    func showDocumentPicker() {
-        self.showingDocumentPicker = true
-    }
-
-    /// Shows the edit sheet for a meditation
-    ///
-    /// - Parameter meditation: Meditation to edit
-    func showEditSheet(for meditation: GuidedMeditation) {
-        self.meditationToEdit = meditation
-        self.showingEditSheet = true
     }
 
     /// Updates a meditation with new metadata
@@ -413,37 +377,8 @@ final class GuidedMeditationsListViewModel: ObservableObject {
             Logger.guidedMeditation.info("Updated meditation", metadata: ["id": meditation.id.uuidString])
         } catch {
             Logger.guidedMeditation.error("Failed to update meditation", error: error)
-            self.errorMessage = NSLocalizedString("error.updateFailed", comment: "Failed to update meditation")
+            self.libraryError = .updateFailed
         }
-    }
-
-    /// Loads the curated meditation sources of all languages and shows the guide sheet.
-    ///
-    /// The user's own language comes first (English when it has no sources), then English,
-    /// then all other languages alphabetically by their name in the user's language.
-    ///
-    /// - Parameter languageCode: Active language code (`"de"`, `"en"`, …).
-    func openGuideSheet(languageCode: String) {
-        let catalog = self.meditationSourceRepository.catalog()
-        let ownLanguageCode = catalog.resolvedLanguageCode(for: languageCode)
-        self.guideSourceGroups = catalog.groups(ownLanguageCode: languageCode) { code in
-            Self.languageName(for: code, in: ownLanguageCode)
-        }
-        self.showingGuideSheet = true
-    }
-
-    /// Name of a source language as shown in the Content Guide, e.g. "Englisch" for a German user.
-    ///
-    /// Named in the language of the first (own) group, so a French device that shows the
-    /// English list reads "German", not "allemand".
-    func guideLanguageName(for languageCode: String) -> String {
-        let ownLanguageCode = self.guideSourceGroups.first?.languageCode ?? MeditationSourceCatalog.fallbackLanguageCode
-        return Self.languageName(for: languageCode, in: ownLanguageCode)
-    }
-
-    /// Hides the Content Guide sheet.
-    func closeGuideSheet() {
-        self.showingGuideSheet = false
     }
 
     // MARK: - Suche (ios-041)
@@ -537,8 +472,7 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         didSet { self.updateSearchHits() }
     }
 
-    private let metadataService: AudioMetadataServiceProtocol
-    private let meditationSourceRepository: MeditationSourceRepositoryProtocol
+    let metadataService: AudioMetadataServiceProtocol
     private let searchHistoryStore: SearchHistoryStore
     private let waveformProvider: WaveformProviderProtocol
     private let transcriptProvider: MeditationTranscriptProviderProtocol
@@ -554,13 +488,5 @@ final class GuidedMeditationsListViewModel: ObservableObject {
         if hits != self.searchHits {
             self.searchHits = hits
         }
-    }
-
-    /// System name of a language in another language, first letter upper-cased
-    /// (`"en"` in `"de"` → "Englisch"). Falls back to the code if the system has no name.
-    private static func languageName(for languageCode: String, in displayLanguageCode: String) -> String {
-        let name = Locale(identifier: displayLanguageCode).localizedString(forLanguageCode: languageCode)
-            ?? languageCode
-        return name.prefix(1).uppercased() + name.dropFirst()
     }
 }

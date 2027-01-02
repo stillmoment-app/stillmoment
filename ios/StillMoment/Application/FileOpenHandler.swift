@@ -21,6 +21,16 @@ enum FileOpenError: Error, Equatable, LocalizedError {
 
     // MARK: Internal
 
+    /// Whether `FileOpenHandler.importFile` had already ended a running meditation when it
+    /// rejected the file with this error. A file of an unknown format does not get that far.
+    var hasEndedMeditation: Bool {
+        switch self {
+        case .unsupportedFormat: false
+        case .importFailed,
+             .alreadyImported: true
+        }
+    }
+
     /// Alert title: a duplicate is no error — the recording is already there.
     var alertTitleKey: String {
         switch self {

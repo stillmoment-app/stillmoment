@@ -65,25 +65,32 @@ final class LibraryFlowUITests: XCTestCase {
             libraryTab.tap()
         }
         // Wait for Library content to load
-        let importButton = self.app.buttons["library.button.import.emptyState"]
-        let addButton = self.app.buttons["library.button.add"]
-        _ = importButton.waitForExistence(timeout: 2.0) || addButton.waitForExistence(timeout: 1.0)
+        _ = self.app.buttons["library.button.add"].waitForExistence(timeout: 3.0)
     }
 
-    /// Open the Content Guide sheet via the empty-state "find sources" link.
-    /// These tests launch with an empty library (`emptyLibrary`), so the header
-    /// bar (with its info pill) is hidden by design (ios-051). The empty state
-    /// exposes the same guide sheet via the underlined CTA.
-    private func openContentGuideSheet() {
-        self.navigateToLibraryTab()
-        let findSourcesButton = self.app.buttons["library.button.findSources.emptyState"]
-        XCTAssertTrue(
-            findSourcesButton.waitForExistence(timeout: 2.0),
-            "Find sources button should exist in empty state"
-        )
-        findSourcesButton.tap()
-        let closeButton = self.app.buttons["library.guideSheet.close"]
-        XCTAssertTrue(closeButton.waitForExistence(timeout: 2.0), "Guide sheet should appear")
+    /// Tap a button and wait for it first.
+    private func tapButton(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) {
+        let button = self.app.buttons[identifier]
+        XCTAssertTrue(button.waitForExistence(timeout: 3.0), "\(identifier) missing", file: file, line: line)
+        button.tap()
+    }
+
+    /// The back button is the leading button in the navigation bar.
+    private func goBack() {
+        let backButton = self.app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(backButton.waitForExistence(timeout: 2.0), "Back button should exist")
+        backButton.tap()
+    }
+
+    private func assertText(
+        _ identifier: String,
+        reads text: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let element = self.app.descendants(matching: .any)[identifier].firstMatch
+        XCTAssertTrue(element.waitForExistence(timeout: 3.0), "\(identifier) missing", file: file, line: line)
+        XCTAssertEqual(element.label, text, file: file, line: line)
     }
 
     // MARK: - Flow Test 1: Tab Navigation
@@ -112,12 +119,9 @@ final class LibraryFlowUITests: XCTestCase {
             // Library tab should be selected
             XCTAssertTrue(libraryTab.waitForExistence(timeout: 2.0))
 
-            // Import button should be visible (Library view)
-            let importButton = self.app.buttons["library.button.import.emptyState"]
-            let addButton = self.app.buttons["library.button.add"]
             XCTAssertTrue(
-                importButton.waitForExistence(timeout: 2.0) || addButton.waitForExistence(timeout: 2.0),
-                "Import button should be visible on Library tab"
+                self.app.buttons["library.button.add"].waitForExistence(timeout: 3.0),
+                "Add button should be visible on Library tab"
             )
         }
 
@@ -133,52 +137,22 @@ final class LibraryFlowUITests: XCTestCase {
         }
     }
 
-    // MARK: - Flow Test 2: Library Empty State
+    // MARK: - Flow Test 2: Empty library (shared-152)
 
-    /// Tests Library empty state UI elements
-    func testLibraryEmptyStateFlow() {
-        // Navigate to Library tab
+    func testEmptyLibraryShowsTwoWaysOnAndOnlyThePlusInTheHeader() {
         self.navigateToLibraryTab()
 
-        XCTContext.runActivity(named: "Verify Library content") { _ in
-            // Wait for Library view to load
-            let importButton = self.app.buttons["library.button.import.emptyState"]
-            let addButton = self.app.buttons["library.button.add"]
+        self.assertText("library.path.find", reads: "I'm looking for meditations, Recommendations to get started")
+        self.assertText(
+            "library.path.own",
+            reads: "I already have recordings, On your device, from a website, from a podcast"
+        )
+        self.assertText("library.button.add", reads: "Add meditation")
+        XCTAssertTrue(self.app.staticTexts["How your collection grows"].exists)
 
-            // Either empty state or list with add button should be visible
-            let hasImportButton = importButton.waitForExistence(timeout: 3.0)
-            let hasAddButton = addButton.waitForExistence(timeout: 1.0)
-
-            XCTAssertTrue(hasImportButton || hasAddButton, "Library should show import or add button")
-        }
-
-        XCTContext.runActivity(named: "Verify import button is tappable") { _ in
-            // Check if empty state is shown
-            let importButton = self.app.buttons["library.button.import.emptyState"]
-            if importButton.exists {
-                XCTAssertTrue(importButton.isEnabled, "Import button should be enabled")
-                // Note: Actually tapping would open file picker, which we can't control in UI tests
-            }
-        }
-    }
-
-    // MARK: - Flow Test: Library Header Empty State (ios-051)
-
-    /// Verifies the always-visible Library header bar is hidden when the library
-    /// is empty — the empty state already provides its own import CTA.
-    func testLibraryHeaderHiddenInEmptyState() {
-        self.navigateToLibraryTab()
-
-        let importButton = self.app.buttons["library.button.import.emptyState"]
-        XCTAssertTrue(importButton.waitForExistence(timeout: 3.0), "Empty state should be visible")
-
-        let searchField = self.app.textFields["library.search.field"]
-        let addButton = self.app.buttons["library.button.add"]
-        let guideButton = self.app.buttons["library.button.guide"]
-
-        XCTAssertFalse(searchField.exists, "Search field should be hidden in empty state")
-        XCTAssertFalse(addButton.exists, "Add button (header) should be hidden in empty state")
-        XCTAssertFalse(guideButton.exists, "Guide button (header) should be hidden in empty state")
+        XCTAssertFalse(self.app.staticTexts["library.intro"].exists)
+        XCTAssertFalse(self.app.textFields["library.search.field"].exists, "Nothing to search")
+        XCTAssertFalse(self.app.buttons["library.button.help"].exists, "The ways on are already there")
     }
 
     // MARK: - Flow Test 3: Setting Rows
@@ -250,10 +224,8 @@ final class LibraryFlowUITests: XCTestCase {
             self.libraryTab().tap()
 
             // Library should show its content
-            let importButton = self.app.buttons["library.button.import.emptyState"]
-            let addButton = self.app.buttons["library.button.add"]
             XCTAssertTrue(
-                importButton.waitForExistence(timeout: 2.0) || addButton.waitForExistence(timeout: 1.0),
+                self.app.buttons["library.button.add"].waitForExistence(timeout: 3.0),
                 "Library content should be visible"
             )
         }
@@ -271,103 +243,67 @@ final class LibraryFlowUITests: XCTestCase {
         }
     }
 
-    // MARK: - Flow Test 5: Content Guide Import Banners (shared-039b)
+    // MARK: - Flow Test 5: Add recordings (shared-152)
 
-    /// Tests that the Content Guide sheet shows both import banners above the source list.
-    func testGuideSheetShowsImportBanners() {
-        self.openContentGuideSheet()
-
-        let browserBanner = self.app.buttons["library.guideSheet.banner.browser"]
-        let filesBanner = self.app.buttons["library.guideSheet.banner.files"]
-        let podcastsBanner = self.app.buttons["library.guideSheet.banner.podcasts"]
-
-        XCTAssertTrue(browserBanner.waitForExistence(timeout: 2.0), "Browser banner should be visible")
-        XCTAssertTrue(filesBanner.waitForExistence(timeout: 2.0), "Files banner should be visible")
-        XCTAssertTrue(podcastsBanner.waitForExistence(timeout: 2.0), "Podcasts banner should be visible")
-        XCTAssertLessThan(
-            filesBanner.frame.minY,
-            podcastsBanner.frame.minY,
-            "Podcasts banner should sit below the files banner"
+    /// The "+" and the row lead to the same page; a guide from there names no source.
+    func testAddRecordingsOffersThreeWaysWithTheirGuides() {
+        self.navigateToLibraryTab()
+        self.tapButton("library.button.add")
+        self.assertText("library.addRecordings.files", reads: "From your files, Recordings already on your device")
+        self.assertText(
+            "library.addRecordings.website",
+            reads: "From a website, For example from your course's page"
         )
+        self.assertText("library.addRecordings.podcast", reads: "From a podcast, Add a single episode")
+        self.goBack()
+        self.tapButton("library.path.own")
+
+        for guide in ["website", "podcast"] {
+            self.tapButton("library.addRecordings.\(guide)")
+            XCTAssertTrue(self.app.staticTexts["library.guide.\(guide).title"].waitForExistence(timeout: 3.0))
+            XCTAssertFalse(self.app.buttons["library.guide.open"].exists, "\(guide): there is no source to open")
+            XCTAssertFalse(self.app.staticTexts["library.guide.address"].exists, guide)
+            self.goBack()
+        }
+
+        self.tapButton("library.addRecordings.files")
+        XCTAssertTrue(self.app.staticTexts["library.guide.files.title"].waitForExistence(timeout: 3.0))
+        self.assertText("library.guide.open", reads: "Open Files")
     }
 
-    /// Tests that tapping the browser banner pushes the browser how-to view, and the
-    /// back button returns to the source list.
-    func testBrowserBannerPushesHowtoAndBackReturns() {
-        self.openContentGuideSheet()
+    // MARK: - Flow Test 6: Recommendations (shared-152)
 
-        let browserBanner = self.app.buttons["library.guideSheet.banner.browser"]
-        XCTAssertTrue(browserBanner.waitForExistence(timeout: 2.0), "Browser banner should be visible")
-        browserBanner.tap()
+    /// UI tests run in English, so the list starts with the English sources.
+    func testRecommendationLeadsToItsGuideAndBack() {
+        self.navigateToLibraryTab()
+        self.tapButton("library.path.find")
+        self.tapButton("library.recommendations.row.tara-brach")
 
-        let howtoTitle = self.app.staticTexts["library.guideSheet.howto.browser.title"]
-        XCTAssertTrue(howtoTitle.waitForExistence(timeout: 2.0), "Browser how-to should be pushed")
+        XCTAssertTrue(self.app.staticTexts["library.guide.website.title"].waitForExistence(timeout: 3.0))
+        self.assertText("library.guide.open", reads: "Open website")
+        self.assertText("library.guide.address", reads: "tarabrach.com")
 
-        // Native back button is the leading button in the navigation bar.
-        let backButton = self.app.navigationBars.buttons.element(boundBy: 0)
-        XCTAssertTrue(backButton.waitForExistence(timeout: 2.0), "Back button should exist")
-        backButton.tap()
+        // Another tab leaves the page where it is
+        self.timerTab().tap()
+        XCTAssertTrue(self.app.buttons["timer.button.start"].waitForExistence(timeout: 3.0))
+        self.libraryTab().tap()
+        XCTAssertTrue(self.app.staticTexts["library.guide.website.title"].waitForExistence(timeout: 3.0))
 
-        XCTAssertTrue(
-            browserBanner.waitForExistence(timeout: 2.0),
-            "Browser banner should be visible again after back"
-        )
+        self.goBack()
+        XCTAssertTrue(self.app.buttons["library.recommendations.row.tara-brach"].waitForExistence(timeout: 3.0))
+        self.goBack()
+        XCTAssertTrue(self.app.buttons["library.path.find"].waitForExistence(timeout: 3.0))
     }
 
-    /// Tests that tapping the files banner pushes the files how-to view, and the
-    /// back button returns to the source list.
-    func testFilesBannerPushesHowtoAndBackReturns() {
-        self.openContentGuideSheet()
-
-        let filesBanner = self.app.buttons["library.guideSheet.banner.files"]
-        XCTAssertTrue(filesBanner.waitForExistence(timeout: 2.0), "Files banner should be visible")
-        filesBanner.tap()
-
-        let howtoTitle = self.app.staticTexts["library.guideSheet.howto.files.title"]
-        XCTAssertTrue(howtoTitle.waitForExistence(timeout: 2.0), "Files how-to should be pushed")
-
-        let backButton = self.app.navigationBars.buttons.element(boundBy: 0)
-        XCTAssertTrue(backButton.waitForExistence(timeout: 2.0), "Back button should exist")
-        backButton.tap()
-
-        XCTAssertTrue(
-            filesBanner.waitForExistence(timeout: 2.0),
-            "Files banner should be visible again after back"
-        )
-    }
-
-    /// Tests that tapping the Apple Podcasts banner pushes the podcasts how-to view
-    /// (shared-133), and the back button returns to the source list.
-    func testPodcastsBannerPushesHowtoAndBackReturns() {
-        self.openContentGuideSheet()
-
-        let podcastsBanner = self.app.buttons["library.guideSheet.banner.podcasts"]
-        XCTAssertTrue(podcastsBanner.waitForExistence(timeout: 2.0), "Podcasts banner should be visible")
-        podcastsBanner.tap()
-
-        let howtoTitle = self.app.staticTexts["library.guideSheet.howto.podcasts.title"]
-        XCTAssertTrue(howtoTitle.waitForExistence(timeout: 2.0), "Podcasts how-to should be pushed")
-
-        let backButton = self.app.navigationBars.buttons.element(boundBy: 0)
-        XCTAssertTrue(backButton.waitForExistence(timeout: 2.0), "Back button should exist")
-        backButton.tap()
-
-        XCTAssertTrue(
-            podcastsBanner.waitForExistence(timeout: 2.0),
-            "Podcasts banner should be visible again after back"
-        )
-    }
-
-    // MARK: - Flow Test 6: Sources of other languages (shared-137)
-
-    /// Own-language sources are open; another language unfolds and folds again without
-    /// leaving the guide sheet. UI tests run in English, so German is the other language.
+    /// Own-language sources are open; another language unfolds and folds again (shared-137).
+    /// UI tests run in English, so German is the other language.
     func testOtherLanguageRowUnfoldsAndFoldsItsSources() {
-        self.openContentGuideSheet()
+        self.navigateToLibraryTab()
+        self.tapButton("library.path.find")
 
-        let ownSource = self.app.descendants(matching: .any)["library.guideSheet.row.tara-brach"]
-        let otherSource = self.app.descendants(matching: .any)["library.guideSheet.row.koeln"]
-        let germanRow = self.app.buttons["library.guideSheet.language.de"]
+        let ownSource = self.app.buttons["library.recommendations.row.tara-brach"]
+        let otherSource = self.app.buttons["library.recommendations.row.koeln"]
+        let germanRow = self.app.buttons["library.recommendations.language.de"]
 
         XCTAssertTrue(ownSource.waitForExistence(timeout: 2.0), "English sources should be open")
         XCTAssertTrue(germanRow.waitForExistence(timeout: 2.0), "German row should be shown")
@@ -379,13 +315,133 @@ final class LibraryFlowUITests: XCTestCase {
         XCTAssertEqual(germanRow.value as? String, "expanded")
 
         germanRow.tap()
-        XCTAssertTrue(
-            otherSource.waitForNonExistence(timeout: 2.0),
-            "German sources should fold again"
+        XCTAssertTrue(otherSource.waitForNonExistence(timeout: 2.0), "German sources should fold again")
+    }
+
+    // MARK: - Flow Test 7: Own collection (shared-152)
+
+    private func relaunchWithOwnMeditation(_ argument: String = TestLaunchArguments.ownMeditation) {
+        self.app.terminate()
+        self.app.launchArguments.append(argument)
+        self.app.launch()
+        self.navigateToLibraryTab()
+        XCTAssertTrue(self.app.staticTexts["Evening Rest"].waitForExistence(timeout: 5.0))
+    }
+
+    func testHelpOfAFilledLibraryShowsTwoWaysOnAndTwoHints() {
+        self.relaunchWithOwnMeditation()
+        XCTAssertFalse(self.app.buttons["library.path.find"].exists, "The ways on have moved to the help")
+
+        self.tapButton("library.button.help")
+        XCTAssertTrue(self.app.navigationBars.staticTexts["Help"].waitForExistence(timeout: 3.0))
+        self.assertText(
+            "library.help.path.find",
+            reads: "I'm looking for meditations, Recommendations to get started"
         )
-        XCTAssertTrue(
-            self.app.buttons["library.guideSheet.close"].exists,
-            "Guide sheet should stay open"
+        self.assertText(
+            "library.help.path.own",
+            reads: "I already have recordings, On your device, from a website, from a podcast"
         )
+        self.assertText("library.help.hint.edit", reads: "How to edit a meditation, Swipe left, then “Edit”")
+        self.assertText("library.help.hint.delete", reads: "How to delete a meditation, Swipe left, then “Delete”")
+
+        self.tapButton("library.help.path.find")
+        XCTAssertTrue(self.app.buttons["library.recommendations.row.tara-brach"].waitForExistence(timeout: 3.0))
+        self.goBack()
+        XCTAssertTrue(self.app.buttons["library.help.path.find"].waitForExistence(timeout: 3.0))
+    }
+
+    func testPlusOfAFilledLibraryOpensAddRecordings() {
+        self.relaunchWithOwnMeditation()
+        self.tapButton("library.button.add")
+        XCTAssertTrue(self.app.buttons["library.addRecordings.files"].waitForExistence(timeout: 3.0))
+    }
+
+    func testPlayButtonSaysThatItStartsTheMeditation() {
+        self.relaunchWithOwnMeditation()
+        let playButton = self.app.buttons["Start meditation"]
+        XCTAssertTrue(playButton.waitForExistence(timeout: 3.0))
+
+        playButton.tap()
+
+        XCTAssertTrue(self.app.staticTexts["player.text.remainingTime"].waitForExistence(timeout: 12.0))
+    }
+
+    // MARK: - Flow Test 8: Another tab ends the player (shared-152)
+
+    /// The tab bar only shows while nothing plays, so the meditation has no audio file here.
+    func testComingBackAfterAnotherTabShowsTheLibraryInsteadOfAnEndedPlayer() {
+        self.relaunchWithOwnMeditation(TestLaunchArguments.ownMeditationWithoutAudio)
+        self.tapButton("Start meditation")
+        let alert = self.app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 20.0), "The missing audio file is reported")
+        alert.buttons.firstMatch.tap()
+        XCTAssertTrue(self.app.buttons["player.button.close"].waitForExistence(timeout: 3.0))
+
+        self.timerTab().tap()
+        XCTAssertTrue(self.app.buttons["timer.button.start"].waitForExistence(timeout: 3.0))
+        self.libraryTab().tap()
+
+        XCTAssertTrue(self.app.buttons["player.button.close"].waitForNonExistence(timeout: 3.0))
+        XCTAssertTrue(self.app.staticTexts["Evening Rest"].isHittable)
+        XCTAssertTrue(self.app.buttons["library.button.add"].isHittable)
+    }
+
+    // MARK: - Flow Test 9: A second recording waits for the first (shared-138, shared-152)
+
+    private func leaveAndReturn() {
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(self.app.wait(for: .runningBackground, timeout: 5.0))
+        self.app.activate()
+    }
+
+    private func assertEditorShows(_ fileName: String, line: UInt = #line) {
+        let file = self.app.descendants(matching: .any)
+            .matching(identifier: "editSheet.fileInfo")
+            .matching(NSPredicate(format: "label CONTAINS %@", fileName))
+            .firstMatch
+        XCTAssertTrue(file.waitForExistence(timeout: 8.0), "\(fileName) is not shown", line: line)
+    }
+
+    /// The first recording's page is open, the second recording waits behind it.
+    private func shareTwoRecordings() {
+        self.app.terminate()
+        self.app.launchArguments.append(TestLaunchArguments.shareInBackground)
+        self.app.launch()
+        self.navigateToLibraryTab()
+        self.leaveAndReturn()
+        self.assertEditorShows("shared-1.mp3")
+        self.leaveAndReturn()
+        self.assertEditorShows("shared-1.mp3")
+    }
+
+    private func assertSecondRecordingOpensAndStays(line: UInt = #line) {
+        self.assertEditorShows("shared-2.mp3", line: line)
+        XCTAssertFalse(
+            self.app.buttons["editSheet.button.save"].waitForNonExistence(timeout: 3.0),
+            "The second page must stay",
+            line: line
+        )
+    }
+
+    /// On iOS 17 the second page closed again at once: it opened while the first was leaving.
+    func testARecordingThatWaitedOpensWhenTheFirstOneIsCancelledAndStays() {
+        self.shareTwoRecordings()
+
+        self.tapButton("editSheet.button.cancel")
+
+        self.assertSecondRecordingOpensAndStays()
+    }
+
+    func testARecordingThatWaitedOpensWhenTheFirstOneIsSavedAndStays() {
+        self.shareTwoRecordings()
+
+        let teacher = self.app.textFields["editSheet.field.teacher"]
+        XCTAssertTrue(teacher.waitForExistence(timeout: 3.0))
+        teacher.tap()
+        teacher.typeText("Anna")
+        self.tapButton("editSheet.button.save")
+
+        self.assertSecondRecordingOpensAndStays()
     }
 }

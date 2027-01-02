@@ -68,8 +68,8 @@ extension ThemeColors {
     static let dark = ThemeColors(
         // textPrimary #E5DCCD (unchanged)
         textPrimary: Color(red: 0.898, green: 0.863, blue: 0.804),
-        // textSecondary #A68A80 (unchanged)
-        textSecondary: Color(red: 0.651, green: 0.541, blue: 0.502),
+        // textSecondary #D0ACA0 — lesbar auch am hellen unteren Ende des Verlaufs
+        textSecondary: Color(red: 0.816, green: 0.675, blue: 0.627),
         // textOnInteractive #1A100C (unchanged)
         textOnInteractive: Color(red: 0.102, green: 0.063, blue: 0.047),
         // interactive #C77D63 (unchanged)
@@ -102,14 +102,14 @@ extension ThemeColors {
         playheadAccentHi: Color(red: 0.655, green: 0.761, blue: 0.694),
         // backdropAccent #D68A6E (= playGradientTop)
         backdropAccent: Color(red: 0.839, green: 0.541, blue: 0.431),
-        // backdropTextSmall #A68A80 (= textSecondary)
+        // backdropTextSmall #A68A80 — vor dem dunklen Himmel reicht ein leiserer Ton
         backdropTextSmall: Color(red: 0.651, green: 0.541, blue: 0.502),
         // nowPoint #FFE3C2 — warmes Kerzenlicht
         nowPoint: Color(red: 1.000, green: 0.890, blue: 0.761),
         // nowPointGlow rgba(255, 214, 170, 0.60)
         nowPointGlow: Color(red: 255 / 255, green: 214 / 255, blue: 170 / 255, opacity: 0.60),
-        // sectionHeading #A68A80 (= textSecondary)
-        sectionHeading: Color(red: 0.651, green: 0.541, blue: 0.502),
+        // sectionHeading #D0ACA0 (= textSecondary)
+        sectionHeading: Color(red: 0.816, green: 0.675, blue: 0.627),
         inactiveRowOpacity: 0.45
     )
 }

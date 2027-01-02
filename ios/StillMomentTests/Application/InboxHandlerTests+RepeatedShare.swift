@@ -102,7 +102,10 @@ extension InboxHandlerTests {
         let result = await self.sut.processInbox()
 
         // Then — der Hinweis "Schon da", keine zweite Meditation
-        XCTAssertEqual(result, .audioImportFailed(.alreadyImported(name: "Vortrag", teacher: "Lehrerin")))
+        XCTAssertEqual(
+            result,
+            .audioImportFailed(.alreadyImported(name: "Vortrag", teacher: "Lehrerin"), endedMeditation: true)
+        )
         XCTAssertNil(self.mockFileOpenHandler.pendingImportSignal)
     }
 }

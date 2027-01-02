@@ -5,16 +5,17 @@
 //  Presentation - Kombinierte Aktion-Pille im Library-Header (ios-051).
 //
 //  Sitzt rechts im Library-Header neben der Such-Pille. Enthaelt zwei Buttons
-//  ("+" fuer Import, "i" fuer Content-Guide), visuell verbunden durch eine
-//  1pt-Trennlinie. Im aktiven Such-Zustand wird die Pille vom Header
+//  ("i" fuer die Hilfe, "+" zum Hinzufuegen), visuell verbunden durch eine
+//  1pt-Trennlinie; ohne eigene Sammlung nur das "+". Im aktiven Such-Zustand wird die Pille vom Header
 //  ausgeblendet — ein "Abbrechen"-Button nimmt ihren Platz ein.
 //
 
 import SwiftUI
 
 struct LibraryActionPill: View {
+    /// `nil` leaves only the "+"
+    let onHelp: (() -> Void)?
     let onAdd: () -> Void
-    let onInfo: () -> Void
 
     @Environment(\.themeColors)
     private var theme
@@ -23,24 +24,26 @@ struct LibraryActionPill: View {
 
     var body: some View {
         HStack(spacing: 0) {
+            if let onHelp = self.onHelp {
+                self.iconButton(
+                    systemName: "info.circle",
+                    accessibilityLabel: "guided_meditations.help.title",
+                    accessibilityHint: nil,
+                    accessibilityIdentifier: "library.button.help",
+                    action: onHelp
+                )
+
+                Rectangle()
+                    .fill(self.theme.divider)
+                    .frame(width: 1, height: 18)
+            }
+
             self.iconButton(
                 systemName: "plus",
                 accessibilityLabel: "guided_meditations.add",
                 accessibilityHint: "accessibility.library.add.hint",
                 accessibilityIdentifier: "library.button.add",
                 action: self.onAdd
-            )
-
-            Rectangle()
-                .fill(self.theme.divider)
-                .frame(width: 1, height: 18)
-
-            self.iconButton(
-                systemName: "info.circle",
-                accessibilityLabel: "guided_meditations.guide.info",
-                accessibilityHint: nil,
-                accessibilityIdentifier: "library.button.guide",
-                action: self.onInfo
             )
         }
         .frame(height: 40)
