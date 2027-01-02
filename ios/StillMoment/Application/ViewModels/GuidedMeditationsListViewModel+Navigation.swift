@@ -37,9 +37,10 @@ extension GuidedMeditationsListViewModel {
         self.open(.player(meditation))
     }
 
-    /// For an arriving file that ended a running meditation and is not added after all.
-    /// If it is added, the editor takes the player's place in a single step: closing the player
-    /// first and opening the editor a moment later breaks the navigation stack (seen on iOS 26).
+    /// Takes the player, and only the player, off the stack: for the X and "Done", for a player
+    /// that another tab has ended, and for an arriving file that is not added after all.
+    /// If the file is added, the editor takes the player's place in a single step: closing the
+    /// player first and opening the editor a moment later breaks the stack (seen on iOS 26).
     func closePlayer() {
         self.path = self.path.closingPlayer()
     }

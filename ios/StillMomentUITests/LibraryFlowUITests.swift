@@ -320,9 +320,9 @@ final class LibraryFlowUITests: XCTestCase {
 
     // MARK: - Flow Test 7: Own collection (shared-152)
 
-    private func relaunchWithOwnMeditation() {
+    private func relaunchWithOwnMeditation(_ argument: String = TestLaunchArguments.ownMeditation) {
         self.app.terminate()
-        self.app.launchArguments.append(TestLaunchArguments.ownMeditation)
+        self.app.launchArguments.append(argument)
         self.app.launch()
         self.navigateToLibraryTab()
         XCTAssertTrue(self.app.staticTexts["Evening Rest"].waitForExistence(timeout: 5.0))
@@ -365,5 +365,25 @@ final class LibraryFlowUITests: XCTestCase {
         playButton.tap()
 
         XCTAssertTrue(self.app.staticTexts["player.text.remainingTime"].waitForExistence(timeout: 12.0))
+    }
+
+    // MARK: - Flow Test 8: Another tab ends the player (shared-152)
+
+    /// The tab bar only shows while nothing plays, so the meditation has no audio file here.
+    func testComingBackAfterAnotherTabShowsTheLibraryInsteadOfAnEndedPlayer() {
+        self.relaunchWithOwnMeditation(TestLaunchArguments.ownMeditationWithoutAudio)
+        self.tapButton("Start meditation")
+        let alert = self.app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 20.0), "The missing audio file is reported")
+        alert.buttons.firstMatch.tap()
+        XCTAssertTrue(self.app.buttons["player.button.close"].waitForExistence(timeout: 3.0))
+
+        self.timerTab().tap()
+        XCTAssertTrue(self.app.buttons["timer.button.start"].waitForExistence(timeout: 3.0))
+        self.libraryTab().tap()
+
+        XCTAssertTrue(self.app.buttons["player.button.close"].waitForNonExistence(timeout: 3.0))
+        XCTAssertTrue(self.app.staticTexts["Evening Rest"].isHittable)
+        XCTAssertTrue(self.app.buttons["library.button.add"].isHittable)
     }
 }

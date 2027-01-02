@@ -21,4 +21,8 @@ enum TestLaunchArguments {
     /// Puts one meditation of the user's own into the library; only together with
     /// `useTestStorage`. Must match `UITestLibrary.ownMeditationArgument` in the app.
     static let ownMeditation = "-OwnMeditation"
+
+    /// Like `ownMeditation`, but the audio file is missing: the player opens and nothing plays,
+    /// so the tab bar stays. Must match `UITestLibrary.ownMeditationWithoutAudioArgument`.
+    static let ownMeditationWithoutAudio = "-OwnMeditationWithoutAudio"
 }
