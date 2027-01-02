@@ -27,8 +27,6 @@
 
 // MARK: - Settings
 
-"settings.backgroundAudio.volume" = "Lautstärke";
-
 "settings.intervalGongs.title" = "Intervall-Gongs";
 "settings.intervalGongs.interval" = "Intervall";
 "settings.intervalGongs.stepper" = "%d Min.";
@@ -117,7 +115,6 @@
 "accessibility.preparationTime.hint" = "Aktiviere oder deaktiviere die Vorbereitungszeit vor der Meditation";
 "accessibility.preparationTimeDuration" = "Vorbereitungsdauer";
 "accessibility.preparationTimeDuration.hint" = "Wähle die Dauer der Vorbereitungszeit in Sekunden";
-"accessibility.backgroundVolume.hint" = "Lautstärke der Hintergrundgeräusche anpassen";
 "accessibility.gongVolume.hint" = "Lautstärke der Gong-Klänge anpassen";
 "accessibility.editSheet.cancel.hint" = "Schließt das Formular ohne zu speichern";
 "accessibility.editSheet.save.hint" = "Speichert die Änderungen und schließt das Formular";
@@ -427,8 +424,6 @@
 "custom.audio.section.mySounds" = "Meine Klänge";
 
 "custom.audio.import.button" = "Eigene Datei importieren";
-
-"custom.audio.empty.sounds" = "Keine eigenen Dateien importiert";
 
 "custom.audio.delete.confirm.title" = "Datei löschen?";
 "custom.audio.delete.confirm.message" = "Diese Datei wird dauerhaft gelöscht.";

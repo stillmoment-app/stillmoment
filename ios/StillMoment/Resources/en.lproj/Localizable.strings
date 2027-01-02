@@ -27,8 +27,6 @@
 
 // MARK: - Settings
 
-"settings.backgroundAudio.volume" = "Volume";
-
 "settings.intervalGongs.title" = "Interval Gongs";
 "settings.intervalGongs.interval" = "Interval";
 "settings.intervalGongs.stepper" = "%d min";
@@ -117,7 +115,6 @@
 "accessibility.preparationTime.hint" = "Enable or disable preparation time before meditation";
 "accessibility.preparationTimeDuration" = "Preparation duration";
 "accessibility.preparationTimeDuration.hint" = "Select the duration of preparation time in seconds";
-"accessibility.backgroundVolume.hint" = "Adjust the volume of background sounds";
 "accessibility.gongVolume.hint" = "Adjust the volume of gong sounds";
 "accessibility.editSheet.cancel.hint" = "Closes the form without saving changes";
 "accessibility.editSheet.save.hint" = "Saves your changes and closes the form";
@@ -427,8 +424,6 @@
 "custom.audio.section.mySounds" = "My Sounds";
 
 "custom.audio.import.button" = "Import own file";
-
-"custom.audio.empty.sounds" = "No custom files imported";
 
 "custom.audio.delete.confirm.title" = "Delete file?";
 "custom.audio.delete.confirm.message" = "This file will be permanently deleted.";
