@@ -2,7 +2,7 @@
 id: shared-152
 title: "Einstieg in die Bibliothek für neue Nutzer"
 status:
-  ios: in-progress
+  ios: done
   android: todo
 phase: 3-Feature
 priority: mittel
